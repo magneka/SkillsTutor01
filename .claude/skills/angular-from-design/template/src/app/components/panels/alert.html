@@ -1,0 +1,5 @@
+<svg ds-icon [name]="icon()"></svg>
+<div>@if (heading()) {<span class="alert-title">{{ heading() }}</span>}<p><ng-content /></p></div>
+@if (dismissible()) {
+  <button type="button" class="alert-close" [attr.aria-label]="t('actions.dismiss')" (click)="dismiss()"><svg ds-icon name="x"></svg></button>
+}

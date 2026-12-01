@@ -1,0 +1,10 @@
+@let l = t('common:loading');
+<ds-page-shell [heading]="t('title')" [intro]="t('intro')">
+  <ds-demo [heading]="t('inline')" row>
+    <ds-spinner size="sm" [label]="l" /><ds-spinner [label]="l" /><ds-spinner size="lg" [label]="l" /><ds-spinner color="accent" [label]="l" /><ds-spinner color="secondary" [label]="l" /><ds-spinner variant="dots" [label]="l" />
+  </ds-demo>
+  <ds-demo row>
+    <button ds-button (click)="overlay()">{{ t('overlay') }}</button>
+    <button ds-button appearance="outline" [loading]="busy()" (click)="buttonLoad()">{{ t('button') }}</button>
+  </ds-demo>
+</ds-page-shell>

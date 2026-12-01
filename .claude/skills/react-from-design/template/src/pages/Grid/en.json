@@ -1,0 +1,12 @@
+{
+  "title": "Grid system",
+  "intro": "A mobile-first, 12-column grid with Bootstrap class names, as <Container>, <Row> and <Col>.",
+  "tier": "Tier",
+  "min": "Min width",
+  "prefix": "Class prefix",
+  "container": "Container",
+  "spans": "Spans: 12 × 1, 3 × 4, 2 × 6",
+  "responsive": "Responsive: stacked on phones, 2 up on tablets, 4 up on desktops",
+  "auto": "Auto layout, offsets and nesting",
+  "gutters": "Gutters"
+}

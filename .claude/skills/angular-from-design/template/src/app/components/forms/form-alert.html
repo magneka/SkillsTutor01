@@ -1,0 +1,6 @@
+@if (count()) {
+  <div class="alert alert-danger form-alert show" role="alert">
+    <svg ds-icon name="alert"></svg>
+    <div><span class="alert-title">{{ t('form.errorsTitle') }}</span><p>{{ t('form.errorsCount', { count: count() }) }}</p></div>
+  </div>
+}

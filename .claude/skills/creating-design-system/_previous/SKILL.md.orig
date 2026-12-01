@@ -1,0 +1,146 @@
+---
+name: creating-design-system
+description: Create a design system from scratch, including design tokens, component libraries, documentation, and usage guidelines. Use this when the user wants to build, scaffold, or define a new design system.
+---
+
+# Creating a Design System
+Produce ONE self-contained `.html` file .
+CSS lives in a `<style>` block and all behavior in a `<script>` block.
+
+## Overview
+The html files should showcase the design system, and how to use it.
+
+## Look and feel
+- If a website is given, use the website's look and feel as a reference for the design system, especially for color palettes, typography, and spacing, it should look as the same designer has created the design-template.
+- If no website is given, use your own judgment to create a visually appealing and cohesive design system. Be creative with the color palette and use it to create a visually appealing design system.
+
+### Extracting colors and fonts from a given website (REQUIRED — do not guess)
+When a website is given, you MUST derive the palette and typography from the site's **actual rendered styles**, not from memory, brand assumptions, or any pre-existing `*-design*.html` file in the workspace. Text-only page fetches do NOT contain colors — plain `fetch_webpage` returns prose, so it is never sufficient on its own.
+
+Use this order of preference to obtain real values:
+1. **Open the site in a browser and read computed styles (preferred).** Open the page, then evaluate JavaScript to read `getComputedStyle` on the key elements and collect the real values:
+   - `color` and `background-color` of `body`, the header/nav, primary buttons/CTAs, links (`a`), headings (`h1`–`h3`), and footer.
+   - Any CSS custom properties on `:root` (e.g. `getComputedStyle(document.documentElement)` for `--*` design tokens).
+   - `font-family`, `font-weight`, and `font-size` of headings vs. body text.
+   - Enumerate `document.styleSheets` rules to find recurring brand hex/rgb values and `@font-face`/Google Fonts imports.
+2. **Fetch the site's linked CSS files directly** (the `<link rel="stylesheet">` URLs) and grep for `color`, `background`, `--*`, `font-family`, and `@import`/`fonts.googleapis` declarations.
+3. **Take a screenshot and sample pixel colors** of prominent brand areas (header, hero, primary buttons) as a fallback when styles are obfuscated or inlined.
+4. Click on several menu items, to check hover states, active states, and other interactive elements for additional colors.
+
+Then:
+- Convert the sampled `rgb()`/`rgba()` values to hex and pick the most frequent brand color as `--primary`, the dominant dark/neutral UI color as `--secondary`, and a distinct highlight/CTA color as `--accent`; derive light/dark variants and matching semantic colors from these.
+- Reuse the site's real fonts. If they are custom/licensed and unavailable, choose the closest Google Fonts match and note the substitution in a CSS comment.
+- Add a short CSS comment next to the token block listing the source (URL) and how each brand color was obtained (computed style / stylesheet / sampled), so the mapping is auditable.
+- Never copy tokens from another generated design file in the workspace as a shortcut — those are prior inferences, not ground truth.
+
+## Required sections, demo each one
+
+# Grid system
+- Define a responsive grid system that mirrors the Bootstrap grid: a flex-based container of `.row` wrappers holding 12 columns, using the same breakpoint tiers and class naming as Bootstrap:
+    xs (extra small - phones, screens less than 576px wide) - use the class infix-less form `.col-xs-*`
+    sm (small - landscape phones, screens equal to or greater than 576px wide) - `.col-sm-*`
+    md (medium - tablets, screens equal to or greater than 768px wide) - `.col-md-*`
+    lg (large - laptops/desktops, screens equal to or greater than 992px wide) - `.col-lg-*`
+    xl (extra large - large desktops, screens equal to or greater than 1200px wide) - `.col-xl-*`
+    xxl (extra extra large - larger desktops, screens equal to or greater than 1400px wide) - `.col-xxl-*`
+- Each tier scales up (mobile-first): a class applies to its breakpoint and every larger one, so to set the same widths for xs and sm you only need to specify the smallest tier.
+- The grid must be flexible and support column spans, offsets (`.offset-*`), auto-layout columns (`.col`), and configurable gutters (Bootstrap-style `.g-*`, `.gx-*`, `.gy-*` utilities).
+- Columns are created by specifying how many of the 12 available columns to span. For example, three equal columns would use three `.col-md-3`.
+- Column widths are expressed in percentages, so they are always fluid and sized relative to their parent `.row`.
+
+# Panels
+- Create panels for displaying content.
+- Create diferent panels with diffent colors and borders (no shadows).
+- Use a responsive grid system to create different layouts within each panel.
+- Create panels for alerts, notifications, and other types of content.
+- Create jumbotrons in different colors and styles and sizes, one for almost entire screen width.  A jumbotron is a large, prominent box used in web design to draw extra attention to key content, hero images, or marketing messages. It features large typography and generous padding. 
+- Create alerts.
+
+# Colors
+- If site is specified, use the colors from the site, if not, use your own judgment to create a visually appealing color palette.
+- Define a color palette with primary, secondary, and accent colors, and a couple of extras with matching colors.
+- Use the color palette consistently throughout the design system.
+- Spacing scale (e.g. 4/8/12/16/24/32), border-radius scale.
+
+# Fonts
+- Define a font stack with a primary font and a secondary font.
+- Use google fonts or other web-safe fonts for the font stack.
+- Display each font in all weights and styles (e.g., headers, regular, bold, italic, etc.).
+- Showcase headers and running text below.
+- I need a font for displaying program code as well.
+
+# Tab contols
+- Create tab controls for switching between different content sections (with disable options).
+- create bordered tabs with different colors and styles.
+- Create border around the connent.
+
+# Form controls
+- Create form controls for all html form elements, inputs, selects, textareas, checkboxes, and radio buttons.
+- Each control has a label above, and helper text below in smaller letters.
+- Invalid form controls should have a red border and an error message instead of helper helper text.
+- Disabled controls should be grayed out, both the label, helper text and the control itself. 
+- Indicate required fields with an asterisk next to the label.
+- If form is invalid state, the submit button should be disabled, and alert shown on top of the form with a message indicating that there are errors in the form.
+- When hovering over a control, control should be slightly larger.
+- Use larger font size for form controls, and larger padding for touch devices.
+
+# Buttons
+- Create buttons with different styles, sizes, and states.
+- Buttons may have icons, text, or both.
+- Buttons should have a hover message.
+
+# Tables
+- Create tables with different styles, sizes, and states.
+- Tables have a header row with column names, and a body with data rows.
+- Tables should be responsive and adapt to different screen sizes.
+- Tables should have a header with filter and sort options, and a footer with pagination controls.  
+
+# Header
+- Page should have a header with a logo, navigation menu, and search bar.
+- Menu should have dropdowns for submenus.
+- Menu should be responsive and adapt to different screen sizes, hamburger dropdown menu on mobile.
+- Header should be sticky at the top of the page.
+- Header should be visually distinct.
+- Use icons and logo from original website, or use fontawesome icons if no icons are available.
+
+# Footer
+- Page should have a footer with copyright information.
+
+# Modal panels
+- Create modal panels for displaying content.
+- Create modals for ok/cancel, confirm, and alert messages.
+- Create modals for forms, with a form with validation inside the modal.
+
+# Spinner and overlay
+- Create a spinner with overlay for indicating loading state
+- disable the page when spinner is active.
+
+# Panels for displaying images and videos
+- Create panels for displaying images and videos in different sizes and styles.
+- Image panels should have a caption below the image, and a lightbox effect when clicking on the image.
+- Image panels should have a hover effect, with a zoom-in effect when hovering over the image.
+- image panels should have a menu, on right click.
+- Image panels should be responsive and adapt to different screen sizes, and use grid system to create different layouts within each panel.
+
+# Dashboard
+- Create a dashboard layout with panels, charts, and tables.
+
+# Steps
+
+1. **Determine the source.** Check whether a reference website was given. If so, the palette and fonts MUST come from that site's real rendered styles (see "Extracting colors and fonts from a given website"). If not, design a cohesive palette from your own judgment.
+2. **Extract the brand tokens.** Open the site in a browser and read computed styles / CSS custom properties (or fetch its CSS, or sample a screenshot as fallback). Record the real hex colors and font families before writing any code.
+3. **Map to design tokens.** Assign `--primary`, `--secondary`, `--accent`, light/dark variants, semantic colors, spacing scale, and radius scale from the extracted values. Add a CSS comment documenting the source URL and how each color was obtained.
+4. **Build the single HTML file.** Put all CSS in one `<style>` block and all behavior in one `<script>` block. Apply the tokens consistently across every component.
+5. **Implement every required section** listed above, and demo each one with live examples.  Save file after each section is completed to avoid losing work.
+6. **Validate in a browser.** Open the finished file, screenshot it, and check the console for errors. Confirm the palette and fonts visibly match the reference site; fix any mismatches.
+
+## Guidelines
+
+- Produce exactly ONE self-contained `.html` file — no external CSS/JS files, no build step.
+- Use Web Content Accessibility Guidelines (WCAG) 2.  If possible add aria tags to all controls, and ensure that the design system is accessible to users with disabilities.
+- When a reference site is given, do NOT guess colors, rely on brand memory, or copy tokens from another generated `*-design*.html` file in the workspace. Always extract from the site's actual styles.
+- A plain text page fetch is never enough to obtain colors — always read computed styles, the linked stylesheets, or sampled pixels.
+- Keep the palette consistent: derive all variants and semantic colors from the extracted brand colors rather than introducing unrelated hues.
+- Use CSS custom properties (`:root` tokens) for all colors, spacing, radius, and fonts so the system is themeable.
+- Prefer Google Fonts (or web-safe stacks) and note any substitution when the site's real font is unavailable.
+- Ensure the result is responsive and accessible (sufficient color contrast, focus states, keyboard-operable controls).

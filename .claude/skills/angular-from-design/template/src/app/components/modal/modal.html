@@ -1,0 +1,6 @@
+<dialog #dialog class="modal" [class.modal-lg]="size() === 'lg'" [attr.aria-label]="heading()" (cancel)="onCancel($event)" (click)="onBackdrop($event)">
+  <div class="modal-header"><h2>{{ heading() }}</h2>
+    <button type="button" class="btn btn-ghost btn-icon btn-sm" [attr.aria-label]="t('actions.close')" (click)="closed.emit()"><svg ds-icon name="x"></svg></button></div>
+  <div class="modal-body"><ng-content /></div>
+  @if (footer(); as f) {<div class="modal-footer"><ng-container [ngTemplateOutlet]="f" /></div>}
+</dialog>

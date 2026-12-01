@@ -1,0 +1,49 @@
+@let v = form.values();
+@let o = opts();
+<ds-page-shell [heading]="t('title')" [intro]="t('intro')">
+  <div class="demo mb-5" style="border-radius:var(--radius-lg)">
+    <form novalidate (submit)="submit($event)">
+      <ds-form-alert [count]="form.errorCount()" />
+      <div ds-row>
+        <div ds-col xs="12" md="6"><ds-text-field [label]="t('name')" required [help]="t('nameH')" [error]="err('name')" [value]="v.name" (valueChange)="set('name', $event)" autocomplete="name" /></div>
+        <div ds-col xs="12" md="6"><ds-text-field [label]="t('email')" type="email" required [help]="t('emailH')" [error]="err('email')" [value]="v.email" (valueChange)="set('email', $event)" autocomplete="email" /></div>
+        <div ds-col xs="12" md="6"><ds-text-field [label]="t('password')" type="password" required [help]="t('passwordH')" [error]="err('password')" [value]="v.password" (valueChange)="set('password', $event)" autocomplete="new-password" /></div>
+        <div ds-col xs="12" md="6"><ds-text-field [label]="t('phone')" type="tel" [help]="t('phoneH')" [error]="err('phone')" [value]="v.phone" (valueChange)="set('phone', $event)" /></div>
+        <div ds-col xs="12" md="4"><ds-text-field [label]="t('team')" type="number" min="1" max="500" [help]="t('teamH')" [error]="err('team')" [value]="v.team" (valueChange)="set('team', $event)" /></div>
+        <div ds-col xs="12" md="4"><ds-text-field [label]="t('start')" type="date" required [help]="t('startH')" [error]="err('start')" [value]="v.start" (valueChange)="set('start', $event)" /></div>
+        <div ds-col xs="12" md="4"><ds-text-field [label]="t('website')" type="url" placeholder="https://" [help]="t('websiteH')" [error]="err('website')" [value]="v.website" (valueChange)="set('website', $event)" /></div>
+        <div ds-col xs="12" md="6"><ds-select-field [label]="t('country')" required [placeholder]="t('choose')" [help]="t('countryH')" [error]="err('country')" [value]="v.country" (valueChange)="set('country', $event)" [options]="o.country" /></div>
+        <div ds-col xs="12" md="6"><ds-select-field [label]="t('skills')" multiple [help]="t('skillsH')" [value]="v.skills" (valueChange)="set('skills', $event)" [options]="o.skills" /></div>
+        <div ds-col xs="12"><ds-dual-list [label]="t('members')" required [labels]="[t('people'), t('teamList')]" [help]="t('membersH')" [error]="err('members')"
+          [value]="v.members" (valueChange)="set('members', $event)" (blurred)="form.touch('members')" [options]="o.people" /></div>
+        <div ds-col xs="12"><ds-textarea-field [label]="t('message')" required [help]="t('messageH')" [error]="err('message')" [value]="v.message" (valueChange)="set('message', $event)" /></div>
+        <div ds-col xs="12" md="4"><ds-choice-group type="radio" [legend]="t('contact')" required [help]="t('contactH')" [error]="err('contact')" [value]="v.contact" (valueChange)="set('contact', $event)" [options]="o.contact" /></div>
+        <div ds-col xs="12" md="4"><ds-choice-group type="checkbox" [legend]="t('interests')" [value]="v.interests" (valueChange)="set('interests', $event)" [options]="o.interests" /></div>
+        <div ds-col xs="12" md="4">
+          <ds-choice-group type="switch" [legend]="t('prefs')" [value]="v.prefs" (valueChange)="set('prefs', $event)" [options]="o.prefs" />
+          <ds-choice-group type="checkbox" [legend]="t('terms')" required [error]="err('terms')" [value]="v.terms" (valueChange)="set('terms', $event)" [options]="o.terms" />
+        </div>
+      </div>
+      <div class="d-flex gap-3 flex-wrap">
+        <button ds-button type="submit" [disabled]="!form.isValid()">{{ t('common:actions.save') }}</button>
+        <button ds-button appearance="outline" (click)="reset()">{{ t('common:actions.reset') }}</button>
+        <button ds-button appearance="ghost" (click)="cancel()">{{ t('common:actions.cancel') }}</button>
+      </div>
+    </form>
+  </div>
+  <ds-demo [heading]="t('dualTitle')">
+    <p>{{ t('dualIntro') }}</p>
+    <div ds-row>
+      <div ds-col xs="12" lg="6"><ds-dual-list [label]="t('cols')" ordered [labels]="[t('hidden'), t('shown')]" [help]="t('colsH')" [(value)]="columns" [options]="o.columns" /></div>
+      <div ds-col xs="12" lg="6"><ds-dual-list [label]="t('perms')" disabled [labels]="[t('availableP'), t('granted')]" [help]="t('permsH')" [value]="['write', 'share']" [options]="o.perms" /></div>
+    </div>
+  </ds-demo>
+  <ds-demo [heading]="t('states')">
+    <div ds-row>
+      <div ds-col xs="12" md="6"><ds-text-field [label]="t('username')" required [help]="t('usernameH')" [error]="t('common:form.minLength', { n: 3 })" value="ab" /></div>
+      <div ds-col xs="12" md="6"><ds-text-field [label]="t('org')" disabled [help]="t('orgH')" [value]="t('orgV')" /></div>
+      <div ds-col xs="12" md="6"><ds-select-field [label]="t('planL')" disabled [help]="t('planH')" value="b" [options]="o.plan" /></div>
+      <div ds-col xs="12" md="6"><ds-choice-group type="checkbox" [legend]="t('interests')" disabled [value]="['news']" [options]="o.news" /></div>
+    </div>
+  </ds-demo>
+</ds-page-shell>

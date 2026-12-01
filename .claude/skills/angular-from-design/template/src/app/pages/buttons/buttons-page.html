@@ -1,0 +1,32 @@
+<ds-page-shell [heading]="t('title')" [intro]="t('intro')">
+  <ds-demo [heading]="t('variants')" row>
+    @for (v of variants; track v) {<button ds-button [variant]="v" [tooltip]="t('tip', { name: v })">{{ v }}</button>}
+  </ds-demo>
+  <ds-demo [heading]="t('outline')" row>
+    <button ds-button appearance="outline" [tooltip]="t('outlineL')">{{ t('outlineL') }}</button>
+    <button ds-button appearance="outline" variant="secondary" [tooltip]="t('outlineL') + ' secondary'">{{ t('outlineL') }} secondary</button>
+    <button ds-button appearance="outline" variant="danger" [tooltip]="t('outlineL') + ' danger'">{{ t('outlineL') }} danger</button>
+    <button ds-button appearance="ghost" [tooltip]="t('ghost')">{{ t('ghost') }}</button>
+    <button ds-button appearance="link" [tooltip]="t('link')">{{ t('link') }}</button>
+  </ds-demo>
+  <ds-demo [heading]="t('sizes')" row>
+    <button ds-button size="sm" [tooltip]="t('small')">{{ t('small') }}</button>
+    <button ds-button [tooltip]="t('default')">{{ t('default') }}</button>
+    <button ds-button size="lg" [tooltip]="t('large')">{{ t('large') }}</button>
+    <button ds-button icon="plus" [tooltip]="t('new')">{{ t('new') }}</button>
+    <button ds-button appearance="outline" iconRight="download" [tooltip]="t('download')">{{ t('download') }}</button>
+    <button ds-button iconOnly icon="edit" [attr.aria-label]="t('edit')" [tooltip]="t('edit')"></button>
+    <button ds-button iconOnly icon="trash" appearance="outline" variant="danger" [attr.aria-label]="t('common:actions.delete')" [tooltip]="t('common:actions.delete')"></button>
+    <button ds-button iconOnly icon="heart" appearance="ghost" [attr.aria-label]="t('fav')" [tooltip]="t('fav')"></button>
+    <button ds-button disabled>{{ t('disabled') }}</button>
+    <button ds-button variant="secondary" [loading]="loading()" (click)="fakeSave()" [tooltip]="t('loading')">{{ t('loading') }}</button>
+  </ds-demo>
+  <ds-demo [heading]="t('group')">
+    <div ds-button-group [label]="t('view')">
+      @for (v of views; track v) {
+        <button ds-button [appearance]="view() === v ? 'solid' : 'outline'" [attr.aria-pressed]="view() === v" (click)="view.set(v)" [tooltip]="t(v)">{{ t(v) }}</button>
+      }
+    </div>
+    <button ds-button block class="mt-4" [tooltip]="t('full')">{{ t('full') }}</button>
+  </ds-demo>
+</ds-page-shell>

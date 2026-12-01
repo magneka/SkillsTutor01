@@ -1,0 +1,28 @@
+{
+  "title": "Dialoger",
+  "intro": "Innebygd <dialog>: fokus holdes i dialogen, Esc lukker, og fokus går tilbake til knappen som åpnet den.",
+  "okcancel": "OK / Avbryt",
+  "confirm": "Bekreft sletting",
+  "alert": "Varsel",
+  "form": "Skjema i dialog",
+  "saveT": "Lagre endringene?",
+  "saveM": "Endringene lagres i utkastet.",
+  "deleteT": "Slette prosjektet?",
+  "deleteM": "Prosjektet og alle filene slettes for godt. Dette kan ikke angres.",
+  "alertT": "Økten utløper",
+  "alertM": "Du logges ut om 2 minutter på grunn av inaktivitet.",
+  "closed": "Dialogen ble lukket med: {{r}}",
+  "inviteT": "Inviter en kollega",
+  "name": "Navn",
+  "nameH": "Fullt navn.",
+  "email": "E-post",
+  "emailH": "Invitasjonen sendes hit.",
+  "role": "Rolle",
+  "roleH": "Kan endres senere.",
+  "choose": "Velg …",
+  "r": {
+    "viewer": "Leser",
+    "editor": "Redaktør",
+    "admin": "Administrator"
+  }
+}

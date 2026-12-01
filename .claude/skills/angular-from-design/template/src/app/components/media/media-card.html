@@ -1,0 +1,6 @@
+<figure class="media-card" [class]="variant() !== 'default' ? 'media-' + variant() : ''" [style.--ar]="ratio() ?? null">
+  <button type="button" class="media-frame" [attr.aria-label]="openLabel() + ': ' + heading()" (click)="opened.emit()" (contextmenu)="onContext($event)" (keydown)="onKey($event)">
+    <img [src]="src()" [alt]="alt()" />
+  </button>
+  <figcaption><b>{{ heading() }}</b>{{ caption() ?? '' }}</figcaption>
+</figure>

@@ -1,0 +1,9 @@
+<div class="icon-sprite-host" [innerHTML]="sprite" aria-hidden="true"></div>
+<a class="skip-link" href="#main">{{ t('app.skip') }}</a>
+<div id="page">
+  <ds-top-menu />
+  <main id="main"><router-outlet /></main>
+  <ds-footer />
+</div>
+<ds-toaster />
+<ds-loading-overlay />

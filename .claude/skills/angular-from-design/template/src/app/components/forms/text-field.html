@@ -1,0 +1,8 @@
+<div class="field" [class.is-invalid]="!!error()" [class.is-disabled]="disabled()">
+  <label class="field-label" [for]="fid()">{{ label() }}@if (required()) {<span class="req" aria-hidden="true">*</span>}</label>
+  <input [id]="fid()" [type]="type()" [value]="value()" [required]="required()" [disabled]="disabled()" [attr.aria-invalid]="!!error()"
+    [attr.aria-describedby]="describedBy()" [attr.placeholder]="placeholder() ?? null" [attr.autocomplete]="autocomplete() ?? null"
+    [attr.min]="min() ?? null" [attr.max]="max() ?? null" (input)="onInput($event)" />
+  @if (help()) {<small class="field-help" [id]="fid() + '-h'">{{ help() }}</small>}
+  @if (error()) {<small class="field-error" [id]="fid() + '-e'" role="alert">{{ error() }}</small>}
+</div>

@@ -1,0 +1,3 @@
+<div class="scale-strip" role="img" [attr.aria-label]="name() + ' 50–900'">
+  @for (s of steps; track s) {<span [style.background]="'var(--' + name() + '-' + s + ')'" [style.color]="s < 500 ? 'var(--' + name() + '-900)' : '#fff'">{{ s }}</span>}
+</div>

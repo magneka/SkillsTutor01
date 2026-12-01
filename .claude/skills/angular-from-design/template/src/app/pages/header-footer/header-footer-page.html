@@ -1,0 +1,24 @@
+<ds-page-shell [heading]="t('title')" [intro]="t('intro')">
+  <h3>{{ t('original') }}</h3>
+  <div class="site-header site-header-demo" role="presentation">
+    <div class="header-inner">
+      <span class="brand"><ds-logo /></span>
+      <nav class="main-nav" [attr.aria-label]="t('original')">
+        <ul class="nav-list">
+          @for (n of siteNav; track $index; let i = $index) {
+            @if (n.children?.length) {
+              <li class="nav-item has-sub">
+                <button type="button" class="nav-link" aria-haspopup="true" [attr.aria-expanded]="open() === i" [attr.aria-current]="i === 0 ? 'page' : null" (click)="toggle(i)">
+                  {{ n.label }}<svg ds-icon name="chevron"></svg>
+                </button>
+                <ul class="sub-menu">@for (c of n.children; track $index) {<li><a href="#top" (click)="$event.preventDefault()">{{ c }}</a></li>}</ul>
+              </li>
+            } @else {
+              <li class="nav-item"><a class="nav-link" href="#top" [attr.aria-current]="i === 0 ? 'page' : null" (click)="$event.preventDefault()">{{ n.label }}</a></li>
+            }
+          }
+        </ul>
+      </nav>
+    </div>
+  </div>
+</ds-page-shell>

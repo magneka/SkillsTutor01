@@ -1,0 +1,6 @@
+<dialog #dialog class="modal lightbox" [attr.aria-label]="labels().viewer" (cancel)="onCancel($event)" (keydown)="onKey($event)" (click)="onBackdrop($event)">
+  @if (img(); as i) {<img [src]="i.src" [alt]="i.alt" /><p>{{ i.title }}</p>}
+  <button type="button" class="lb-btn lb-prev" [attr.aria-label]="labels().previous" (click)="go(-1)"><svg ds-icon name="arrow" style="transform:rotate(180deg)"></svg></button>
+  <button type="button" class="lb-btn lb-next" [attr.aria-label]="labels().next" (click)="go(1)"><svg ds-icon name="arrow"></svg></button>
+  <button type="button" class="lb-btn lb-close" [attr.aria-label]="labels().close" (click)="closed.emit()"><svg ds-icon name="x"></svg></button>
+</dialog>

@@ -1,0 +1,38 @@
+<ng-template #pane let-k>
+  <div class="dl-pane" [class]="'dl-' + k">
+    <div class="dl-head"><span [id]="uid + '-' + k + 'h'">{{ nameOf(k) }}</span>
+      <span class="badge badge-neutral dl-count">{{ count(k) }}</span></div>
+    <input type="search" class="dl-filter" [placeholder]="t('dualList.filter')" [attr.aria-label]="t('dualList.filterList', { list: nameOf(k) })"
+      [attr.aria-controls]="uid + '-' + k" [value]="filterOf(k)" (input)="setFilter(k, $event)" [disabled]="disabled()" />
+    <ul class="dl-list" [id]="uid + '-' + k" role="listbox" aria-multiselectable="true" [attr.aria-labelledby]="labelId + ' ' + uid + '-' + k + 'h'"
+      [tabIndex]="disabled() ? -1 : 0" [attr.aria-activedescendant]="activeOf(k) ? optId(activeOf(k)!) : null"
+      [attr.aria-invalid]="k === 'b' && error() ? true : null" (keydown)="onKey(k, $event)" (focus)="onFocus(k)"
+      (dragover)="onDragOver($event)" (dragleave)="onDragLeave($event)" (drop)="onDrop(k, $event)">
+      @for (o of visOf(k); track o.value) {
+        <li [id]="optId(o.value)" role="option" [attr.aria-selected]="isHl(k, o.value)" [attr.aria-disabled]="fixed(o.value) || null"
+          [class.active]="o.value === activeOf(k)" [draggable]="!disabled() && !fixed(o.value)"
+          (click)="onItemClick(k, o.value, $event)" (dblclick)="onDblClick(k, o.value)" (dragstart)="onDragStart(k, o.value, $event)">{{ o.label }}</li>
+      } @empty {
+        <li class="dl-empty" role="presentation">{{ filterOf(k) ? t('dualList.noMatches') : t('dualList.noItems') }}</li>
+      }
+    </ul>
+  </div>
+</ng-template>
+
+<div class="field" [class.is-invalid]="!!error()" [class.is-disabled]="disabled()">
+  <span class="field-label" [id]="labelId">{{ label() }}@if (required()) {<span class="req" aria-hidden="true">*</span>}</span>
+  <div class="dual-list" [class.is-disabled]="disabled()" role="group" [attr.aria-labelledby]="labelId" [attr.aria-describedby]="describedByIds()" (focusout)="onFocusOut($event)">
+    <ng-container [ngTemplateOutlet]="pane" [ngTemplateOutletContext]="{ $implicit: 'a' }" />
+    <div class="dl-actions">
+      @for (a of actions(); track a.act) {
+        @if (a.act === 'up') {<hr />}
+        <button ds-button appearance="outline" size="sm" iconOnly [icon]="a.icon" [attr.data-dl]="a.act" [attr.aria-label]="a.text" [tooltip]="a.text"
+          [disabled]="disabled() || a.off" (click)="a.run()"></button>
+      }
+    </div>
+    <ng-container [ngTemplateOutlet]="pane" [ngTemplateOutletContext]="{ $implicit: 'b' }" />
+    <span class="sr-only" aria-live="polite">{{ announce() }}</span>
+  </div>
+  @if (help()) {<small class="field-help" [id]="uid + '-h'">{{ help() }}</small>}
+  @if (error()) {<small class="field-error" [id]="uid + '-e'" role="alert">{{ error() }}</small>}
+</div>

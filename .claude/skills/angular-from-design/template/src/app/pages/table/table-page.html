@@ -1,0 +1,28 @@
+<ng-template #activeBadge let-r>
+  <span class="badge" [class]="r.active ? 'badge-success' : 'badge-neutral'">{{ r.active ? t('active') : t('inactive') }}</span>
+</ng-template>
+<ng-template #departmentFilter>
+  <select [attr.aria-label]="t('department')" (change)="table.setDepartment(value($event))">
+    <option value="" [selected]="table.department() === ''">{{ t('department') }}: {{ t('common:table.all') }}</option>
+    @for (d of departments; track d) {<option [value]="d" [selected]="table.department() === d">{{ d }}</option>}
+  </select>
+</ng-template>
+
+@let view = table.view();
+<ds-page-shell [heading]="t('title')" [intro]="t('intro')">
+  <div class="demo-row mb-4">
+    <button ds-button icon="download" (click)="load()" [loading]="table.status() === 'loading'">{{ t('reload') }}</button>
+    <button ds-button appearance="outline" variant="danger" (click)="load(true)">{{ t('fail') }}</button>
+  </div>
+  <ds-data-table [columns]="columns(activeBadge)" [caption]="t('caption')" [rows]="view.rows" [total]="view.total" [page]="view.page" [pageCount]="view.pageCount"
+    [pageSize]="table.pageSize()" [pageSizes]="pageSizes" [sort]="table.sort()" [search]="table.search()" [loading]="table.status() === 'loading'"
+    [filters]="departmentFilter" (sortChange)="sortBy($event)" (searchChange)="table.setSearch($event)" (pageChange)="table.setPage($event)" (pageSizeChange)="table.setPageSize($event)" />
+  <ds-demo [heading]="t('styles')">
+    <div ds-row g="4">
+      <div ds-col xs="12" lg="6"><h4>{{ t('s.default') }}</h4><ds-simple-table [caption]="t('s.default')" [head]="head()" [rows]="sample()" /></div>
+      <div ds-col xs="12" lg="6"><h4>{{ t('s.striped') }}</h4><ds-simple-table variant="table-striped table-hover" [caption]="t('s.striped')" [head]="head()" [rows]="sample()" /></div>
+      <div ds-col xs="12" lg="6"><h4>{{ t('s.bordered') }}</h4><ds-simple-table variant="table-bordered table-head-primary" [caption]="t('s.bordered')" [head]="head()" [rows]="sample()" /></div>
+      <div ds-col xs="12" lg="6"><h4>{{ t('s.compact') }}</h4><ds-simple-table variant="table-sm table-head-dark" [caption]="t('s.compact')" [head]="head()" [rows]="sample()" /></div>
+    </div>
+  </ds-demo>
+</ds-page-shell>

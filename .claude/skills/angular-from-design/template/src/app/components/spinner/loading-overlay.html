@@ -1,0 +1,3 @@
+<div class="overlay" [class.show]="ui.overlay().visible" role="alert" aria-live="assertive" [attr.aria-hidden]="!ui.overlay().visible">
+  @if (ui.overlay().visible) {<ds-spinner size="lg" [label]="ui.overlay().text" /><span class="overlay-text">{{ ui.overlay().text }}</span>}
+</div>

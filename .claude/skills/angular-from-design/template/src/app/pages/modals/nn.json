@@ -1,0 +1,28 @@
+{
+  "title": "Dialogar",
+  "intro": "Innebygd <dialog>: fokus vert halde i dialogen, Esc lukkar, og fokus går tilbake til knappen som opna han.",
+  "okcancel": "OK / Avbryt",
+  "confirm": "Stadfest sletting",
+  "alert": "Varsel",
+  "form": "Skjema i dialog",
+  "saveT": "Lagre endringane?",
+  "saveM": "Endringane vert lagra i utkastet.",
+  "deleteT": "Slette prosjektet?",
+  "deleteM": "Prosjektet og alle filene vert sletta for godt. Dette kan ikkje angrast.",
+  "alertT": "Økta går ut",
+  "alertM": "Du vert logga ut om 2 minutt på grunn av inaktivitet.",
+  "closed": "Dialogen vart lukka med: {{r}}",
+  "inviteT": "Inviter ein kollega",
+  "name": "Namn",
+  "nameH": "Fullt namn.",
+  "email": "E-post",
+  "emailH": "Invitasjonen vert send hit.",
+  "role": "Rolle",
+  "roleH": "Kan endrast seinare.",
+  "choose": "Vel …",
+  "r": {
+    "viewer": "Lesar",
+    "editor": "Redaktør",
+    "admin": "Administrator"
+  }
+}

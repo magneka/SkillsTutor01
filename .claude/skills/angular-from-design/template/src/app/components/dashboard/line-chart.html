@@ -1,0 +1,6 @@
+<svg class="chart" [attr.viewBox]="'0 0 ' + W + ' ' + H" role="img" [attr.aria-label]="label()">
+  <svg:defs><svg:linearGradient [attr.id]="gid" x1="0" x2="0" y1="0" y2="1"><svg:stop offset="0" [attr.stop-color]="color()" stop-opacity=".35" /><svg:stop offset="1" [attr.stop-color]="color()" stop-opacity="0" /></svg:linearGradient></svg:defs>
+  <svg:path [attr.d]="path() + ' L' + W + ' ' + H + ' L0 ' + H + 'Z'" [attr.fill]="'url(#' + gid + ')'" />
+  <svg:path [attr.d]="path()" fill="none" [attr.stroke]="color()" stroke-width="3" stroke-linejoin="round" />
+  @for (p of pts(); track $index) {<svg:circle [attr.cx]="p[0]" [attr.cy]="p[1]" r="3.5" fill="var(--surface)" [attr.stroke]="color()" stroke-width="2" />}
+</svg>

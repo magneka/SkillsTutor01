@@ -1,0 +1,14 @@
+Vi har følgende oppgave til deg:
+
+Vi skal lage et nytt system, 
+spesifikasjonene er ikke helt klare ennå.
+Vi skal ha samme farger og layout som på "uc.no".
+
+Kan du begynne med å få opp et rammeverk i React.
+Lag et komponentbibliotek for de vanligste html
+komponentene, med uc.no, farger og fonter.
+Det må støtte flere språk, ha støtte for store tabeller,
+kunne sortere disse i henhold til ulike lands standarder.
+
+Det tar sikkert litt tid, så har du noe å gjøre på
+mens vi ferdigstiller spesifikasjonene.

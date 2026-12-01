@@ -1,0 +1,10 @@
+<div class="field" [class.is-invalid]="!!error()" [class.is-disabled]="disabled()">
+  <label class="field-label" [for]="fid()">{{ label() }}@if (required()) {<span class="req" aria-hidden="true">*</span>}</label>
+  <select [id]="fid()" [multiple]="multiple()" [required]="required()" [disabled]="disabled()" [attr.aria-invalid]="!!error()"
+    [attr.aria-describedby]="describedBy()" (change)="onChange($event)">
+    @if (placeholder() && !multiple()) {<option value="" [selected]="value() === ''">{{ placeholder() }}</option>}
+    @for (o of options(); track o.value) {<option [value]="o.value" [selected]="isSel(o.value)">{{ o.label }}</option>}
+  </select>
+  @if (help()) {<small class="field-help" [id]="fid() + '-h'">{{ help() }}</small>}
+  @if (error()) {<small class="field-error" [id]="fid() + '-e'" role="alert">{{ error() }}</small>}
+</div>

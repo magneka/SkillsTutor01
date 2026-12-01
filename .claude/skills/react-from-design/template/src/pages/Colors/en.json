@@ -1,0 +1,31 @@
+{
+  "title": "Colours",
+  "intro": "Every colour is a CSS variable from design.config.json. Change one value and the whole system follows.",
+  "brand": "Brand",
+  "scales": "Scales",
+  "neutral": "Neutrals and semantic",
+  "surfaces": "Surfaces used on the site",
+  "surfacesIntro": "Section and card backgrounds from the reference site. Use them with the classes below.",
+  "sources": "Where the colours come from",
+  "token": "Token",
+  "how": "How it was obtained",
+  "spacing": "Spacing scale",
+  "radius": "Border radius",
+  "n": {
+    "primary": "Primary",
+    "secondary": "Secondary",
+    "accent": "Accent",
+    "extra1": "Extra 1",
+    "extra2": "Extra 2",
+    "bg": "Background",
+    "surface": "Surface",
+    "surface-2": "Surface 2",
+    "text": "Text",
+    "muted": "Muted",
+    "border": "Border",
+    "success": "Success",
+    "warning": "Warning",
+    "danger": "Danger",
+    "info": "Info"
+  }
+}

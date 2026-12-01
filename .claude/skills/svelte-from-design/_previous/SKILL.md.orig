@@ -1,0 +1,70 @@
+---
+name: svelte-from-design
+description: Create a Svelte application from a design system file. Use this when the user wants to scaffold or generate a Svelte app that implements the components, tokens, and styles defined in an existing design system HTML/CSS file.
+---
+
+# Svelte From Design
+
+- User wants to turn a design system into a Svelte application with components for the design.
+
+## Overview
+
+- Create a new Svelte + Vite application (SvelteKit optional; plain Svelte + Vite + `svelte-routing` / `@sveltejs/kit` router is fine — prefer SvelteKit for routing unless the user asks otherwise).
+- Add a store for shared state (use Svelte's built-in stores in `src/lib/stores/`; reach for a heavier state library only if the user asks).
+- Create reusable components for each design system component defined in the input file.
+- Each component family has its **own routed page**.
+- A persistent **top menu** (nav bar) links to every page using the router.
+- Create a subfolder for each component, with a separate file for the component, its styles, and its tests.
+- **Cover every section that exists in the source design system.** For the full `design-system` skill this means: Headers, Typography, Buttons, Panels, Tabs, Form Controls, Dashboard, Table, Modals, Spinner, Grid System, and Colors. Do not omit a section that the source demonstrates.
+- Provide a config file for all colors, fonts, etc., so they can be modified in one place, and the changes will be reflected in all components.
+
+## Target Project Structure
+
+```
+design-system-svelte/
+├── index.html
+├── package.json
+├── svelte.config.js
+├── vite.config.js
+└── src/
+    ├── main.js                  # Root render + config injection (or app.html for SvelteKit)
+    ├── app.css                  # Design tokens + base + layout helpers
+    ├── App.svelte               # Layout: <TopMenu /> + <slot /> / router outlet
+    ├── design.config.json       # Editable fonts + colors
+    ├── lib/
+    │   ├── stores/              # Svelte stores, one file per slice of state
+    │   │   └── tableStore.js    # Example table data + sort/filter/paginate
+    │   ├── components/
+    │   │   ├── ComponentFamily1/
+    │   │   │   ├── Component1.svelte
+    │   │   │   └── Component1.test.js
+    │   │   └── ComponentFamily2/
+    │   │       └── ...
+    │   └── applyConfig.js       # Injects design.config.json values into CSS variables
+    └── routes/ (SvelteKit) or pages/ (Svelte + router)
+        ├── +page.svelte / HomePage.svelte
+        └── ...                  # One page per component family
+```
+
+## Steps
+
+1. **Read the source design system file.** Identify every section it demonstrates (grid, colors, typography, buttons, panels, tabs, forms, tables, modals, spinner, dashboard, header, footer). Extract the CSS custom properties (design tokens), font stacks, and component markup.
+2. **Scaffold the project.** Create a Svelte + Vite app in `design-system-svelte/` (prefer `npm create vite@latest design-system-svelte -- --template svelte`, or SvelteKit via `npm create svelte@latest`). Install router, testing (Vitest + `@testing-library/svelte`), and any needed dev dependencies.
+3. **Create the config file.** Put every color, font, spacing, radius, and shadow token into `src/design.config.json`. Write `applyConfig.js` to map those values onto CSS custom properties on `:root` at startup so a single edit updates the whole app.
+4. **Author base styles.** Move the design tokens and global/base styles into `src/app.css` using CSS variables that reference the config. Keep layout helpers (grid, containers, utilities) here.
+5. **Build components.** For each design system component family, create a folder under `src/lib/components/` with a `.svelte` component and a matching `.test.js`. Scope component-specific styles inside the component's `<style>` block; keep shared tokens in `app.css`. Use props, slots, and events idiomatically.
+6. **Wire up state.** Model interactive data (e.g., the table's sort/filter/paginate) with Svelte stores in `src/lib/stores/`. Keep derived state in `derived` stores.
+7. **Create pages and routing.** One routed page per component family, plus a persistent `TopMenu` linking to each. Use SvelteKit routes (`src/routes/`) or the chosen router's page components.
+8. **Test.** Add component tests with Vitest + `@testing-library/svelte`. Verify each component renders and its key interactions work.
+9. **Verify.** Run the dev server and the test suite; fix any errors. Confirm every source section is represented by a component and reachable from the top menu.
+
+## Guidelines
+
+- **One component per file.** Keep each component in its own `.svelte` file inside a family folder, with its test alongside it.
+- **Single source of truth for design tokens.** All colors, fonts, spacing, radii, and shadows live in `design.config.json` and are applied as CSS custom properties. Components reference `var(--token)` — never hardcode values.
+- **Idiomatic Svelte.** Use props (`export let`), slots for composition, `on:` event forwarding, reactive statements (`$:`), and stores instead of prop-drilling. Prefer `<style>` blocks (scoped by default) for component styles; use `:global()` only when necessary.
+- **Accessibility.** Preserve the roles, `aria-*` attributes, labels, and keyboard behavior present in the source (tabs, modals, form validation, disabled states, required-field indicators).
+- **Responsiveness.** Keep the responsive grid, sticky header, hamburger menu, and touch-friendly form sizing from the source.
+- **Parity with the source.** Every section the source demonstrates must have a corresponding component and page. Do not drop sections.
+- **Testing.** Use Vitest + `@testing-library/svelte`. Each component gets at least a render test plus tests for its interactive behavior (e.g., tab switching, form validation, table sort/filter/paginate, modal open/close).
+- **Naming.** Use PascalCase for component files/folders, camelCase for stores and helpers, and keep page names aligned with the component family they showcase.

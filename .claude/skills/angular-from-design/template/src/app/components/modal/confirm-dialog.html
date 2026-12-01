@@ -1,0 +1,8 @@
+<ds-modal [open]="open()" [heading]="heading()" [footer]="footer" (closed)="cancelled.emit()">
+  <div class="modal-icon" [class]="kind()"><svg ds-icon [name]="icon()"></svg></div>
+  <p>{{ message() }}</p>
+</ds-modal>
+<ng-template #footer>
+  @if (!alert()) {<button ds-button appearance="outline" (click)="cancelled.emit()">{{ cancelLabel() ?? t('actions.cancel') }}</button>}
+  <button ds-button [variant]="variant()" (click)="confirmed.emit()">{{ confirmLabel() ?? t('actions.ok') }}</button>
+</ng-template>

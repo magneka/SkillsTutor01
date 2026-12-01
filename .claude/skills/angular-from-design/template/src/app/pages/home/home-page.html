@@ -1,0 +1,15 @@
+<section ds-jumbotron full variant="soft" [eyebrow]="t('eyebrow')" [heading]="t('title', { name: brand.name })" [text]="brand.tagline" [actions]="actions"></section>
+<ng-template #actions>
+  <button ds-button size="lg" iconRight="arrow" (click)="router.navigate(['/colors'])">{{ t('explore') }}</button>
+  <button ds-button size="lg" appearance="outline" (click)="router.navigate(['/buttons'])">{{ t('components') }}</button>
+</ng-template>
+<div class="container-xl page">
+  <h2>{{ t('overview') }}</h2>
+  <div ds-row g="4" class="home-cards">
+    @for (p of pages; track p.key) {
+      <div ds-col xs="12" sm="6" lg="4">
+        <a [routerLink]="p.path"><section ds-panel [heading]="t('common:menu.' + p.key)">{{ t('desc.' + p.key) }}</section></a>
+      </div>
+    }
+  </div>
+</div>

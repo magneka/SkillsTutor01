@@ -1,0 +1,17 @@
+<figure class="m-0">
+  <svg class="chart" [attr.viewBox]="'0 0 ' + W + ' ' + H" role="img" [attr.aria-label]="label()">
+    @for (f of ticks; track f) {
+      <svg:g><svg:line [attr.x1]="P" [attr.x2]="W" [attr.y1]="H - 20 - f * max() * k()" [attr.y2]="H - 20 - f * max() * k()" stroke="var(--border)" />
+        <svg:text x="0" [attr.y]="H - 16 - f * max() * k()">{{ round(f * max()) }}</svg:text></svg:g>
+    }
+    @for (l of labels(); track $index; let i = $index) {
+      <svg:g>
+        @for (s of series(); track s.name; let j = $index) {
+          <svg:rect [attr.x]="P + i * bw() + 4 + j * gw()" [attr.y]="H - 20 - s.values[i] * k()" [attr.width]="gw() - 3" [attr.height]="s.values[i] * k()" rx="3" [attr.fill]="s.color"><svg:title>{{ s.name }} {{ l }}: {{ s.values[i] }}</svg:title></svg:rect>
+        }
+        <svg:text [attr.x]="P + i * bw() + bw() / 2 - 3" [attr.y]="H - 4">{{ l }}</svg:text>
+      </svg:g>
+    }
+  </svg>
+  <figcaption class="legend">@for (s of series(); track s.name) {<span><i [style.background]="s.color"></i>{{ s.name }}</span>}</figcaption>
+</figure>

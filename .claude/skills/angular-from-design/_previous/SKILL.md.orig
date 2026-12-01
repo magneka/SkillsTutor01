@@ -1,0 +1,79 @@
+---
+name: angular-from-design
+description: Create an Angular application from a design system file. Use this when the user wants to scaffold or generate an Angular app that implements the components, tokens, and styles defined in an existing design system HTML/CSS file.
+---
+
+# Angular From Design
+
+- User wants to turn a design system into an Angular application with components for the design.
+
+## Overview
+
+- Create a new Angular application (use the Angular CLI: `ng new design-system-angular`; prefer standalone components and the modern control flow).
+- Add a store for shared state (use Angular signals in a service, or NgRx / `@ngrx/signals` if the user asks for a heavier solution).
+- Create reusable components for each design system component defined in the input file.
+- Each component family has its **own routed page**.
+- A persistent **top menu** (nav bar) links to every page using the Angular Router.
+- Create a subfolder for each component, with a separate file for the component, its template, its styles, and its tests.
+- **Cover every section that exists in the source design system.** For the full `design-system` skill this means: Headers, Typography, Buttons, Panels, Tabs, Form Controls, Dashboard, Table, Modals, Spinner, Grid System, and Colors. Do not omit a section that the source demonstrates.
+- Provide a config file for all colors, fonts, etc., so they can be modified in one place, and the changes will be reflected in all components.
+
+## Target Project Structure
+
+```
+design-system-angular/
+├── index.html
+├── package.json
+├── angular.json
+├── tsconfig.json
+└── src/
+    ├── main.ts                  # Bootstrap standalone app + config injection
+    ├── styles.css               # Design tokens + base + layout helpers
+    ├── index.html               # App shell host
+    └── app/
+        ├── app.component.ts     # Layout: <app-top-menu /> + <router-outlet />
+        ├── app.component.html
+        ├── app.config.ts        # Providers (router, etc.)
+        ├── app.routes.ts        # One route per component family
+        ├── design.config.json   # Editable fonts + colors
+        ├── apply-config.ts       # Injects design.config.json values into CSS variables
+        ├── store/               # Signal-based services, one file per slice of state
+        │   └── table.store.ts   # Example table data + sort/filter/paginate
+        ├── components/
+        │   ├── component-family1/
+        │   │   ├── component1.component.ts
+        │   │   ├── component1.component.html
+        │   │   ├── component1.component.css
+        │   │   └── component1.component.spec.ts
+        │   └── component-family2/
+        │       └── ...
+        └── pages/
+            ├── home-page/
+            │   ├── home-page.component.ts
+            │   └── ...
+            └── ...              # One page per component family
+```
+
+## Steps
+
+1. **Read the source design system file.** Identify every section it demonstrates (grid, colors, typography, buttons, panels, tabs, forms, tables, modals, spinner, dashboard, header, footer). Extract the CSS custom properties (design tokens), font stacks, and component markup.
+2. **Scaffold the project.** Create an Angular app in `design-system-angular/` with the Angular CLI (`ng new design-system-angular --routing --style=css --standalone`). Ensure the router and testing setup (Karma/Jasmine by default, or Vitest/Jest if the user prefers) are in place.
+3. **Create the config file.** Put every color, font, spacing, radius, and shadow token into `src/app/design.config.json`. Write `apply-config.ts` to map those values onto CSS custom properties on `:root` at bootstrap so a single edit updates the whole app.
+4. **Author base styles.** Move the design tokens and global/base styles into `src/styles.css` using CSS variables that reference the config. Keep layout helpers (grid, containers, utilities) here.
+5. **Build components.** For each design system component family, create a folder under `src/app/components/` with a standalone component (`.component.ts` + `.component.html` + `.component.css`) and a matching `.component.spec.ts`. Keep component-specific styles in the component's stylesheet (view-encapsulated); keep shared tokens in `styles.css`. Use `@Input()`/`input()`, `@Output()`/`output()`, and content projection (`<ng-content>`) idiomatically.
+6. **Wire up state.** Model interactive data (e.g., the table's sort/filter/paginate) with signal-based services in `src/app/store/`. Use `computed()` for derived state.
+7. **Create pages and routing.** One routed page component per component family under `src/app/pages/`, plus a persistent `TopMenu` component linking to each via `routerLink`. Register routes in `app.routes.ts`.
+8. **Test.** Add component specs with Angular's `TestBed`. Verify each component renders and its key interactions work.
+9. **Verify.** Run the dev server (`ng serve`) and the test suite (`ng test`); fix any errors. Confirm every source section is represented by a component and reachable from the top menu.
+
+## Guidelines
+
+- **One component per folder.** Keep each component in its own folder with separate template, style, and spec files inside a family folder.
+- **Standalone components.** Prefer standalone components with explicit `imports`; avoid NgModules unless the user asks for them. Use the modern control flow (`@if`, `@for`, `@switch`).
+- **Single source of truth for design tokens.** All colors, fonts, spacing, radii, and shadows live in `design.config.json` and are applied as CSS custom properties. Components reference `var(--token)` — never hardcode values.
+- **Idiomatic Angular.** Use signals (`signal`, `computed`, `effect`) for state, `input()`/`output()` for component I/O, dependency injection with `inject()`, and content projection for composition instead of prop-drilling.
+- **Accessibility.** Preserve the roles, `aria-*` attributes, labels, and keyboard behavior present in the source (tabs, modals, form validation, disabled states, required-field indicators).
+- **Responsiveness.** Keep the responsive grid, sticky header, hamburger menu, and touch-friendly form sizing from the source.
+- **Parity with the source.** Every section the source demonstrates must have a corresponding component and page. Do not drop sections.
+- **Testing.** Use Angular's `TestBed` with Jasmine/Karma (or Vitest/Jest if the user prefers). Each component gets at least a render test plus tests for its interactive behavior (e.g., tab switching, form validation, table sort/filter/paginate, modal open/close).
+- **Naming.** Use PascalCase for component classes, kebab-case for file and folder names and selectors, and keep page names aligned with the component family they showcase.

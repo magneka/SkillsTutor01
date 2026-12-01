@@ -1,0 +1,16 @@
+<div [class]="classes()">
+  <div class="tab-list" role="tablist" tabindex="-1" [attr.aria-label]="label()" (keydown)="onKey($event)">
+    @for (tab of items(); track tab.id) {
+      <button type="button" role="tab" class="tab" [id]="uid + '-t-' + tab.id" [attr.aria-controls]="uid + '-p-' + tab.id"
+        [attr.aria-selected]="active() === tab.id" [attr.aria-disabled]="tab.disabled || null" [tabIndex]="active() === tab.id ? 0 : -1"
+        (click)="!tab.disabled && select(tab.id)">{{ tab.label }}</button>
+    }
+  </div>
+  @for (tab of items(); track tab.id) {
+    <div class="tab-panel" role="tabpanel" [id]="uid + '-p-' + tab.id" [attr.aria-labelledby]="uid + '-t-' + tab.id" [hidden]="active() !== tab.id">
+      @if (active() === tab.id && tab.content) {
+        @if (asTemplate(tab.content); as tpl) {<ng-container [ngTemplateOutlet]="tpl" />} @else {<p>{{ tab.content }}</p>}
+      }
+    </div>
+  }
+</div>

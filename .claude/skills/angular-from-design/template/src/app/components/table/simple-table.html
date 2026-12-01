@@ -1,0 +1,19 @@
+<div class="table-wrap">
+  <table class="table" [class]="variant()">
+    <caption class="sr-only">{{ caption() }}</caption>
+    <thead><tr>@for (h of head(); track $index) {<th scope="col">{{ h }}</th>}</tr></thead>
+    <tbody>
+      @for (r of rows(); track $index) {
+        <tr>
+          @for (c of r; track $index; let j = $index) {
+            <td [attr.data-label]="head()[j]">
+              @if (obj(c); as o) {
+                @if (o.badge) {<span class="badge" [class]="o.badge">{{ o.text }}</span>} @else if (o.code) {<code>{{ o.text }}</code>} @else { {{ o.text }} }
+              } @else { {{ c }} }
+            </td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

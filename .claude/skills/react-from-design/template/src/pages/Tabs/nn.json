@@ -1,0 +1,16 @@
+{
+  "title": "Faner",
+  "intro": "Bruk piltastane for å flytte mellom faner. Deaktiverte faner vert hoppa over.",
+  "underline": "Understreka",
+  "bordered": "Med kant rundt innhaldet",
+  "primary": "Kant i primærfarge",
+  "filled": "Fylt",
+  "pills": "Piller",
+  "overview": "Oversyn",
+  "details": "Detaljar",
+  "history": "Historikk",
+  "disabled": "Deaktivert",
+  "overviewText": "Oversynet viser eit samandrag.",
+  "detailsText": "Detaljane viser alle felt og innstillingar.",
+  "historyText": "Historikken viser kven som endra kva, og når."
+}

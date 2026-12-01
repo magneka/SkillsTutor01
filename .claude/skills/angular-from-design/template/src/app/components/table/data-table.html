@@ -1,0 +1,49 @@
+<div class="table-card">
+  <div class="table-toolbar">
+    <input type="search" [value]="search()" [placeholder]="t('table.search')" [attr.aria-label]="t('table.search')" (input)="searchChange.emit(value($event))" />
+    @if (filters(); as f) {<ng-container [ngTemplateOutlet]="f" />}
+    <span class="badge badge-neutral" aria-live="polite">{{ t('table.rowsCount', { count: total() }) }}</span>
+  </div>
+  <div class="table-wrap" [attr.aria-busy]="loading() || null">
+    <table class="table table-hover table-stack">
+      <caption class="sr-only">{{ caption() }}</caption>
+      <thead>
+        <tr>
+          @for (c of columns(); track c.key) {
+            <th scope="col" [attr.aria-sort]="ariaSort(c.key)" [style.text-align]="c.align === 'right' ? 'right' : null">
+              @if (c.sortable === false) { {{ c.label }} } @else {
+                <button type="button" class="sort-btn" [attr.aria-label]="t('table.sortBy', { col: c.label })" (click)="sortChange.emit(c.key)">{{ c.label }}<svg ds-icon name="sort"></svg></button>
+              }
+            </th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @if (loading()) {
+          <tr><td [attr.colspan]="columns().length" class="text-center"><ds-spinner [label]="t('table.loading')" /> {{ t('table.loading') }}</td></tr>
+        } @else {
+          @for (r of rows(); track r.id) {
+            <tr>
+              @for (c of columns(); track c.key) {
+                <td [attr.data-label]="c.label" [style.text-align]="c.align === 'right' ? 'right' : null">
+                  @if (c.cell) {<ng-container [ngTemplateOutlet]="c.cell" [ngTemplateOutletContext]="{ $implicit: r }" />} @else { {{ text(c, r) }} }
+                </td>
+              }
+            </tr>
+          } @empty {
+            <tr><td [attr.colspan]="columns().length" class="text-center text-muted">{{ t('table.noRows') }}</td></tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+  <div class="table-footer">
+    <label>{{ t('table.rows') }}
+      <select (change)="pageSizeChange.emit(Number(value($event)))">
+        @for (n of pageSizes(); track n) {<option [value]="n" [selected]="n === pageSize()">{{ n }}</option>}
+      </select>
+    </label>
+    <span>{{ t('table.range', { from: from(), to: to(), total: total() }) }}</span>
+    <ds-pagination [page]="page()" [pageCount]="pageCount()" (pageChange)="pageChange.emit($event)" />
+  </div>
+</div>

@@ -1,0 +1,68 @@
+---
+name: react-from-design
+description: Create a React application from a design system file. Use this when the user wants to scaffold or generate a React app that implements the components, tokens, and styles defined in an existing design system HTML/CSS file.
+---
+
+# React From Design
+
+- User wants to turn design system into a React application with components for design.
+
+## Overview
+
+- Create a new React Vite application.
+- Add Redux to the application.
+- Create reusable components for each design system component defined in the input file.
+- Each component family has its **own routed page**
+- A persistent **top menu** (nav bar) links to every page using React Router
+- Create a subfolder for each component, with a separate file for the component, its styles, and its tests.
+- **Cover every section that exists in the source design system.** For the full `design-system` skill this means: Headers, Typography, Buttons, Panels, Tabs, Form Controls, Dashboard, Table, Modals, Spinner, Grid System, and Colors. Do not omit a section that the source demonstrates.
+- I want a config file for all colors etc, so they can be modified in one place, and the changes will be reflected in all components.
+
+## Target Project Structure
+
+```
+design-system-react/
+├── index.html
+├── package.json
+├── vite.config.js
+└── src/
+    ├── main.jsx                 # Router + root render + config injection
+    ├── index.css                # Design tokens + base + layout helpers
+    ├── App.jsx                  # Layout: <TopMenu /> + <Outlet />
+    ├── design.config.json       # Editable fonts + colors
+    ├── reduxstore               # Redux store with subfolders for each slice
+    │   └── tableSlice.js        # Example Table data + sort/filter/paginate
+    ├── components/
+    │   ├── ComponentFamily1/
+    │   │   ├── Component1.jsx
+    │   │   ├── Component1.css
+    │   │   └── Component1.test.jsx
+    └── pages/
+        ├── page..               # Page for a route, with a subfolder containing page  
+        └── page..
+```
+
+## Steps
+
+- Analyze colors for fonts, backgrounds, borders, and other elements. Create a config file for all colors and fonts.
+- Scaffold the React Vite application.
+- Install Redux and React Router.
+- Create the folder structure for components, pages, and redux store.
+- Implement the top menu and routing.
+- Implement each component family as per the design system.
+- Implement pages for each component family.
+- Connect components to Redux store as needed.
+
+## Guidelines
+
+- Use Typescript for all files.
+- The components should be reusable and easy to use, and have parameters for all the things that can be changed in the design system. For example, a button should have parameters for color, size, and text.
+- The pages should have hooks with TypeScript to handle state and events. The hooks should be in separate files in the page subfolder.
+- The tables with sort/filter/paginate should be implemented using Redux Toolkit, with the state stored in the redux store.  There should be a dropdown controlling number of rows displayed in the table (10, 50, 100). These numbers should be in the applications config file, so they can be changed in one place. The table should have a search box that filters the rows by the search term. The table should have a sort button for each column, and the sort order should be stored in the redux store. The sort algorithm should take care of differences in sorting special characters different in countries (ÆØÅ is handled different in English and Norwegian countries, also decimal sign is different). The table should have a pagination control that allows the user to navigate between pages of rows. The pagination control should be stored in the redux store.  The table shoud format data according to locale (numbers and dates). Produce demo data that showcases all these features. The table should be able to handle large data sets (10000+ rows) without performance issues.  Sorting and filering should be done in the redux store, not in the component. 
+- The application should be internationalized, using react-i18next, with all text in a separate file that can be translated into other languages. The text should be stored in a JSON file, and the application should use a hook to get the text for the current language. The application should have a language switcher in the top menu that allows the user to change the language. The language switcher should be stored in the redux store. Use Norsk bokmål as the default language, and Norsk Nynorsk and English as the second language. The application should be able to switch between languages without reloading the page.  For a page, have the language strings in a json in same folder as the page, and have a hook that loads the strings for the current language. 
+- Alerts should be possible to dismiss.
+- When fetching data, the application should show a loading spinner while the data is being fetched. When fetched or caught, display a Toast (React-Toastify) with current language.
+- Forms could be modal, or on a page. Forms should have validation, and show error messages in the current language. Forms should have a submit button that is disabled until the form is valid. Forms should have a cancel button that closes the form without saving. Forms should have a reset button that resets the form to its initial state. Forms should have a save button that saves the form data to the redux store, and shows a Toast with current language. 
+- Each form should have a redux slice that stores form data as you write.  If you leave form and returns, last data should still be there.
+- Rounded forms should never have a line on top or to any side.
+

@@ -1,0 +1,7 @@
+<label class="lang-switch">
+  <svg ds-icon name="globe"></svg>
+  <span class="sr-only">{{ t('app.language') }}</span>
+  <select (change)="onChange($event)">
+    @for (l of languages; track l) {<option [value]="l" [selected]="l === language.current()">{{ t('lang.' + l) }}</option>}
+  </select>
+</label>

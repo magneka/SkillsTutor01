@@ -1,0 +1,9 @@
+<div class="toast-stack" role="status" aria-live="polite">
+  @for (item of ui.toasts(); track item.id) {
+    <div class="toast" [class]="item.type !== 'info' ? 'toast-' + item.type : ''">
+      <svg ds-icon [name]="item.type === 'danger' ? 'alert' : item.type === 'success' ? 'check' : 'bell'"></svg>
+      <div style="flex:1">{{ item.text }}</div>
+      <button type="button" class="alert-close" [attr.aria-label]="t('actions.close')" (click)="ui.dismiss(item.id)"><svg ds-icon name="x"></svg></button>
+    </div>
+  }
+</div>

@@ -1,0 +1,16 @@
+<ds-page-shell [heading]="t('title')" [intro]="note">
+  @for (f of fonts; track f.family) {
+    @if (f.mono) {<ds-font-specimen [family]="f.family" [weights]="f.weights" [role]="roleText(f.roles)" sample="const x = await fetch(url); // 0O 1lI {}" />}
+    @else {<ds-font-specimen [family]="f.family" [weights]="f.weights" [role]="roleText(f.roles)" />}
+  }
+  <ds-demo [heading]="t('headings')">
+    <h1>{{ t('h1') }}</h1><h2>{{ t('h2') }}</h2><h3>{{ t('h3') }}</h3><h4>{{ t('h4') }}</h4><h5>{{ t('h5') }}</h5><h6>{{ t('h6') }}</h6>
+    <p class="lead">{{ t('lead') }}</p>
+    <!-- translation text with <b>/<a> markup (Angular sanitizes it) -->
+    <p [innerHTML]="t('body')"></p>
+    <blockquote>{{ t('quote') }}</blockquote>
+  </ds-demo>
+  <ds-demo [heading]="t('code')">
+    <pre><code>{{ code(t('code')) }}</code></pre>
+  </ds-demo>
+</ds-page-shell>

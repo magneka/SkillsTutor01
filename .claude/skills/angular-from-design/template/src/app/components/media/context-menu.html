@@ -1,0 +1,7 @@
+@if (at()) {
+  <ul #menu class="ctx-menu" role="menu" tabindex="-1" [attr.aria-label]="label()" [style.left.px]="pos().left" [style.top.px]="pos().top" (keydown)="onKey($event)">
+    @for (it of items(); track it.id) {
+      <li role="none"><button type="button" role="menuitem" (click)="pick(it.id)">@if (it.icon) {<svg ds-icon [name]="it.icon"></svg>}{{ it.label }}</button></li>
+    }
+  </ul>
+}

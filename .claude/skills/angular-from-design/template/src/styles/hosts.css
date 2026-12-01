@@ -1,0 +1,6 @@
+/* Angular host elements of composite components are layout-neutral, so the design system's CSS sees the same DOM as on its own page.
+   (Simple components use attribute selectors on native elements instead: <button ds-button>, <div ds-col>, <section ds-panel>.) */
+ds-root,ds-top-menu,ds-footer,ds-toaster,ds-loading-overlay,ds-page-shell,ds-demo,ds-tabs,ds-text-field,ds-select-field,ds-textarea-field,ds-choice-group,ds-dual-list,ds-form-alert,
+ds-data-table,ds-pagination,ds-simple-table,ds-modal,ds-confirm-dialog,ds-lightbox,ds-context-menu,ds-media-card,ds-bar-chart,ds-line-chart,ds-donut-chart,ds-progress-bar,
+ds-kpi-card,ds-swatch,ds-scale-strip,ds-surface-swatch,ds-font-specimen,ds-language-switcher,ds-logo,ds-alert{display:contents}
+.icon-sprite-host{position:absolute;width:0;height:0;overflow:hidden}

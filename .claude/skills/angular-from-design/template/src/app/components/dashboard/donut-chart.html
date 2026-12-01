@@ -1,0 +1,10 @@
+<figure class="m-0 text-center">
+  <svg class="chart" viewBox="0 0 180 180" style="max-width:220px;margin:auto" role="img" [attr.aria-label]="label()">
+    @for (p of arcs(); track p.name) {
+      <svg:circle [attr.r]="r" cx="90" cy="90" fill="none" [attr.stroke]="p.color" stroke-width="26" [attr.stroke-dasharray]="p.len + ' ' + C" [attr.stroke-dashoffset]="-p.off" transform="rotate(-90 90 90)"><svg:title>{{ p.name }}: {{ p.value }}</svg:title></svg:circle>
+    }
+    <svg:text x="90" y="86" text-anchor="middle" style="font-size:24px;font-weight:700;fill:var(--text)">{{ center() }}</svg:text>
+    <svg:text x="90" y="106" text-anchor="middle">{{ sub() }}</svg:text>
+  </svg>
+  <figcaption class="legend" style="justify-content:center">@for (p of parts(); track p.name) {<span><i [style.background]="p.color"></i>{{ p.name }}</span>}</figcaption>
+</figure>

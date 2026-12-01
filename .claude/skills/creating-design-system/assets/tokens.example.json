@@ -1,0 +1,61 @@
+{
+  "name": "Northwind",
+  "slug": "northwind",
+  "source": null,
+  "tagline": "A calm, confident design language: tokens, a 12-column grid and accessible components, each with a live example.",
+  "logo": null,
+  "logoFooter": null,
+  "fonts": {
+    "body": "Inter",
+    "heading": "Fraunces",
+    "nav": "Inter",
+    "accent": "Fraunces",
+    "mono": "JetBrains Mono",
+    "bodyWeight": 400,
+    "headingWeight": 600,
+    "headingTransform": "none",
+    "headingTracking": "-0.01em",
+    "note": "Inter for text and menus, Fraunces for headings and quotes, JetBrains Mono for code."
+  },
+  "colors": {
+    "primary": "#1F5EFF",
+    "secondary": "#0F1B2D",
+    "accent": "#FFB020",
+    "extra1": "#12B5A6",
+    "extra2": "#E5484D",
+    "bg": "#FAFAF7",
+    "surface": "#FFFFFF",
+    "text": "#16202E",
+    "hero": "#E8EEFF",
+    "success": "#1E8E3E",
+    "warning": "#B26A00",
+    "danger": "#C62828",
+    "info": "#1565C0"
+  },
+  "header": {
+    "bg": "#FFFFFF",
+    "fg": "#16202E",
+    "height": "72px",
+    "fontSize": "16px",
+    "fontWeight": "500",
+    "indicator": "bar",
+    "indicatorColor": "#1F5EFF",
+    "indicatorHeight": "3px",
+    "hoverFg": "#1F5EFF",
+    "activeFg": "#1F5EFF",
+    "activeWeight": "600",
+    "dropdownBg": "#FFFFFF",
+    "dropdownRadius": "10px",
+    "logoHeight": "32px"
+  },
+  "nav": [
+    { "label": "Products", "children": ["Analytics", "Automation", "Integrations"] },
+    { "label": "Solutions", "children": ["Startups", "Enterprise", "Public sector"] },
+    { "label": "Pricing" },
+    { "label": "Docs" },
+    { "label": "Contact" }
+  ],
+  "footer": { "bg": "#0F1B2D", "fg": "#E6EAF0" },
+  "shape": { "radius": "10px", "btnRadius": "999px", "btnWeight": "600", "btnPadding": "11px 22px", "inputRadius": "10px" },
+  "sources": {}
+}

@@ -1,0 +1,20 @@
+<ds-page-shell [heading]="t('title')" [intro]="t('intro')">
+  <ds-demo>
+    <div ds-row g="4">
+      @for (c of cards; track c.key; let i = $index) {
+        <div ds-col [spans]="c.span">
+          <ds-media-card [src]="srcs[i]" [alt]="t(c.key)" [heading]="t(c.key)" [caption]="t(c.caption)" [ratio]="c.ratio" [variant]="c.variant ?? 'default'" [openLabel]="t('openImage')"
+            (opened)="index.set(i)" (menu)="openMenu($event, i)" />
+        </div>
+      }
+      <div ds-col xs="12" lg="6">
+        <figure class="media-card">
+          <div class="ratio-16x9"><video controls preload="none" [poster]="poster"><source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4" /><track kind="captions" /></video></div>
+          <figcaption><b>{{ t('video') }}</b>{{ t('videoC') }}</figcaption>
+        </figure>
+      </div>
+    </div>
+  </ds-demo>
+  <ds-lightbox [images]="images()" [index]="index()" [labels]="labels()" (indexChange)="index.set($event)" (closed)="index.set(null)" />
+  <ds-context-menu [at]="menu()" [items]="menuItems()" (selected)="onMenuSelect($event)" (closed)="menu.set(null)" />
+</ds-page-shell>

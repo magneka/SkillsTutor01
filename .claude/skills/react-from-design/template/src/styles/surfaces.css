@@ -1,0 +1,12 @@
+/* ===== Site surfaces (generated .surface-N classes come from tokens.surfaces) ===== */
+.surface-swatch{border:1px solid var(--border);border-radius:var(--radius);padding:var(--space-4);min-height:120px;display:flex;flex-direction:column;justify-content:space-between}
+.surface-swatch b{font-family:var(--font-heading);font-size:1.1rem}.surface-swatch code{background:transparent;padding:0;font-size:.75rem;opacity:.85;color:inherit}
+.jumbotron code,[class*="surface-"] code{background:color-mix(in srgb,currentColor 14%,transparent);color:inherit}
+
+
+/* site surfaces */
+.surface-1{--s-bg:#FFF1A9;--s-fg:#405B06;background:#FFF1A9;color:#405B06}.surface-1 :is(h1,h2,h3,h4){color:#405B06}.panel.surface-1{--pc:#E2DB91;--ph:#F0E59C;--phf:#405B06;border-radius:min(16px,28px)}.jumbotron.surface-1{--j:#FFF1A9;--jf:#405B06}.jumbotron.surface-1 :is(h1,h2){color:#405B06}
+.surface-2{--s-bg:#E5EFCA;--s-fg:#405B06;background:#E5EFCA;color:#405B06}.surface-2 :is(h1,h2,h3,h4){color:#405B06}.panel.surface-2{--pc:#CCD9AD;--ph:#D8E3BA;--phf:#405B06;border-radius:min(16px,28px)}.jumbotron.surface-2{--j:#E5EFCA;--jf:#405B06}.jumbotron.surface-2 :is(h1,h2){color:#405B06}
+.surface-3{--s-bg:#F0F5DF;--s-fg:#000000;background:#F0F5DF;color:#000000}.surface-3 :is(h1,h2,h3,h4){color:#000000}.panel.surface-3{--pc:#CCD0BE;--ph:#DDE1CD;--phf:#000000;border-radius:min(16px,28px)}.jumbotron.surface-3{--j:#F0F5DF;--jf:#000000}.jumbotron.surface-3 :is(h1,h2){color:#000000}
+
+

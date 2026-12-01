@@ -1,0 +1,4 @@
+<small>{{ label() }}</small>
+<div class="progress" role="progressbar" [attr.aria-valuenow]="value()" aria-valuemin="0" aria-valuemax="100" [attr.aria-label]="label()">
+  <span [style.width.%]="value()" [style.background]="color() ?? null"></span>
+</div>

@@ -1,0 +1,11 @@
+<div class="font-card">
+  <h3 class="mt-0">{{ family() }}</h3>
+  <p class="font-role">{{ role() }}</p>
+  <div class="specimen" [style.font-family]="ff()">Aa Gg 123</div>
+  <div class="weights">
+    @for (w of weights(); track w) {
+      <div [style.font-family]="ff()" [style.font-weight]="w"><small>{{ w }} {{ names[w] }}</small><span>{{ sample() }}</span></div>
+      @if (italic()) {<div [style.font-family]="ff()" [style.font-weight]="w" style="font-style:italic"><small>{{ w }} Italic</small><span>{{ sample() }}</span></div>}
+    }
+  </div>
+</div>

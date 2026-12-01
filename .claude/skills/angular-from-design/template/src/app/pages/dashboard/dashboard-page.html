@@ -1,0 +1,19 @@
+<ds-page-shell [heading]="t('title')" [intro]="t('intro')">
+  <div ds-row g="4">
+    @for (k of kpis(); track k.icon) {<div ds-col xs="12" sm="6" xl="3"><ds-kpi-card [kpi]="k" /></div>}
+    <div ds-col xs="12" lg="8"><section ds-panel [heading]="t('sales')"><ds-bar-chart [label]="t('sales')" [labels]="months()" [series]="sales()" /></section></div>
+    <div ds-col xs="12" md="6" lg="4"><section ds-panel [heading]="t('plans')"><ds-donut-chart [label]="t('plans')" [center]="total()" [sub]="t('usersShort')" [parts]="plans" /></section></div>
+    <div ds-col xs="12" md="6" lg="4"><section ds-panel [heading]="t('growth')"><ds-line-chart [label]="t('growth')" [values]="growth" /></section></div>
+    <div ds-col xs="12" lg="4"><section ds-panel [heading]="t('goals')">
+      <ds-progress-bar [label]="t('g.sales')" [value]="82" />
+      <ds-progress-bar [label]="t('g.customers')" [value]="64" color="var(--accent-600)" />
+      <ds-progress-bar [label]="t('g.sla')" [value]="95" color="var(--success)" />
+    </section></div>
+    <div ds-col xs="12" lg="4"><section ds-panel [heading]="t('activity')">
+      <ul class="activity">
+        @for (a of activity; track a[0]) {<li><span class="dot" [style.background]="a[2]"></span><div>{{ t(a[0]) }}<br /><small class="text-muted">{{ t(a[1]) }}</small></div></li>}
+      </ul>
+    </section></div>
+    <div ds-col xs="12"><h3>{{ t('recent') }}</h3><ds-simple-table variant="table-hover table-stack" [caption]="t('recent')" [head]="recentHead()" [rows]="recent" /></div>
+  </div>
+</ds-page-shell>

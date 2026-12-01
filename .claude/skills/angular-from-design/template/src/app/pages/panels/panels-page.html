@@ -1,0 +1,62 @@
+<ng-template #profileFooter>
+  <div class="d-flex justify-between align-center flex-wrap gap-2"><span>{{ t('updated') }}</span><button ds-button size="sm">{{ t('edit') }}</button></div>
+</ng-template>
+<ng-template #startAction><button ds-button size="lg" variant="accent">{{ t('j.start') }}</button></ng-template>
+
+<ds-page-shell [heading]="t('title')" [intro]="t('intro')">
+  <ds-demo [heading]="t('styles')">
+    <div ds-row g="4">
+      @for (v of variants; track v) {
+        <div ds-col xs="12" md="6" lg="4">
+          <section ds-panel [variant]="v" [heading]="plain(v) ? undefined : v" [footer]="v === 'default' || v === 'dark' ? t('footer') : undefined">
+            @if (plain(v)) {<h4>{{ v }}</h4>}<p>{{ t('body') }}</p>
+          </section>
+        </div>
+      }
+    </div>
+  </ds-demo>
+  <ds-demo [heading]="t('gridIn')">
+    <section ds-panel variant="thick" icon="user" [heading]="t('profile')" [footer]="profileFooter">
+      <div ds-row g="4">
+        <div ds-col xs="12" md="4"><h4>{{ t('contact') }}</h4><p>Kari Nordmann<br />kari&#64;example.com</p></div>
+        <div ds-col xs="12" md="4"><h4>{{ t('plan') }}</h4><p><span class="badge">Business</span></p></div>
+        <div ds-col xs="12" md="4"><h4>{{ t('usage') }}</h4><ds-progress-bar [value]="72" [label]="t('used')" /></div>
+      </div>
+    </section>
+  </ds-demo>
+  @if (siteCards.length) {
+    <ds-demo [heading]="t('site')">
+      <div ds-row g="4">
+        @for (s of siteCards; track s.n) {
+          <div ds-col xs="12" md="6" lg="4"><section ds-panel [surface]="s.n" [heading]="s.label ?? 'Card ' + s.n"><p>{{ t('siteText') }} <code>.surface-{{ s.n }}</code></p></section></div>
+        }
+      </div>
+    </ds-demo>
+  }
+  <ds-demo [heading]="t('alerts')">
+    <div ds-alert type="info" [heading]="t('a.infoT')">{{ t('a.info') }}</div>
+    <div ds-alert type="success" [heading]="t('a.successT')">{{ t('a.success') }}</div>
+    <div ds-alert type="warning" [heading]="t('a.warningT')">{{ t('a.warning') }}</div>
+    <div ds-alert type="danger" [heading]="t('a.dangerT')" dismissible>{{ t('a.danger') }}</div>
+    <div ds-alert type="primary" dismissible>{{ t('a.primary') }}</div>
+  </ds-demo>
+  <ds-demo [heading]="t('toasts')" row>
+    <button ds-button variant="secondary" (click)="notify('info')">{{ t('b.info') }}</button>
+    <button ds-button variant="success" (click)="notify('success')">{{ t('b.success') }}</button>
+    <button ds-button variant="danger" (click)="notify('error')">{{ t('b.error') }}</button>
+  </ds-demo>
+  <ds-demo [heading]="t('jumbos')">
+    <section ds-jumbotron [heading]="t('j.primary')" [text]="t('j.text')" [actions]="startAction"></section>
+    <section ds-jumbotron variant="secondary" [heading]="t('j.secondary')" [text]="t('j.text')"></section>
+    <div ds-row g="4">
+      <div ds-col xs="12" md="6"><section ds-jumbotron variant="accent" size="sm" class="mb-0" [heading]="t('j.accent')"></section></div>
+      <div ds-col xs="12" md="6"><section ds-jumbotron variant="outline" size="sm" class="mb-0" [heading]="t('j.outline')"></section></div>
+    </div>
+    <section ds-jumbotron variant="gradient" class="mt-4" [heading]="t('j.gradient')" [text]="t('j.text')"></section>
+  </ds-demo>
+  @if (siteBands.length) {
+    <ds-demo [heading]="t('siteBands')">
+      @for (s of siteBands; track s.n) {<section ds-jumbotron size="sm" [surface]="s.n" [heading]="s.label ?? 'Section ' + s.n" [text]="t('siteBandText')"></section>}
+    </ds-demo>
+  }
+</ds-page-shell>

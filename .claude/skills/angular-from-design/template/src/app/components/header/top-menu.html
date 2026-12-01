@@ -1,0 +1,32 @@
+<header class="site-header" id="top">
+  <div class="container-xl header-inner">
+    <a class="brand" routerLink="/" [attr.aria-label]="brand + ' – ' + t('app.home')"><ds-logo /></a>
+    <button type="button" class="nav-toggle" [attr.aria-expanded]="mobile()" aria-controls="main-nav" [attr.aria-label]="t('app.openMenu')" (click)="mobile.set(!mobile())">
+      <svg ds-icon name="menu"></svg>
+    </button>
+    <nav id="main-nav" class="main-nav" [class.open]="mobile()" [attr.aria-label]="t('app.designSystem')">
+      <ul class="nav-list">
+        @for (e of entries(); track e.key) {
+          @if (isGroup(e)) {
+            <li class="nav-item has-sub">
+              <button type="button" class="nav-link" aria-haspopup="true" [attr.aria-expanded]="open() === e.key"
+                [attr.aria-current]="groupActive(e) ? 'page' : null" (click)="toggle(e.key)">
+                {{ t('menu.' + e.key) }}<svg ds-icon name="chevron"></svg>
+              </button>
+              <ul class="sub-menu">
+                @for (c of e.children; track c.key) {<li><a [routerLink]="c.path" routerLinkActive ariaCurrentWhenActive="page">{{ t('menu.' + c.key) }}</a></li>}
+              </ul>
+            </li>
+          } @else {
+            <li class="nav-item"><a class="nav-link" [routerLink]="e.path" routerLinkActive ariaCurrentWhenActive="page">{{ t('menu.' + e.key) }}</a></li>
+          }
+        }
+      </ul>
+      <ds-language-switcher />
+      <form class="nav-search" role="search" (submit)="search($event)">
+        <input type="search" name="q" [placeholder]="t('app.search')" [attr.aria-label]="t('app.search')" />
+        <button type="submit" [attr.aria-label]="t('app.search')"><svg ds-icon name="search"></svg></button>
+      </form>
+    </nav>
+  </div>
+</header>

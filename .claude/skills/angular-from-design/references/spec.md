@@ -1,0 +1,27 @@
+# Requirements and where they are implemented
+
+| Requirement | Implementation |
+|---|---|
+| Angular (standalone, Angular CLI), TypeScript everywhere | `template/`: Angular 21, standalone components, zoneless change detection, strict `tsconfig.json` + `strictTemplates`, extended diagnostics as errors |
+| Shared state in a store, one file per slice | `src/app/store/`: `language.store.ts`, `ui.store.ts` (overlay + toasts), `forms.store.ts` (drafts + saved), `table.store.ts` (data, sort, filter, paging). Injectable signal stores (`signal`, `computed`), no extra library |
+| Reusable components with a subfolder per family; separate component, template, styles and tests | `src/app/components/<family>/<name>.ts` + `<name>.html`, `<family>.css` (generated from the design system), `<family>.spec.ts` |
+| Components have inputs for everything the design system varies | e.g. `button[ds-button]` (variant, appearance, size, icon, iconRight, iconOnly, loading, block, tooltip), `section[ds-panel]` (variant, surface, heading, icon, footer), `ds-tabs` (variant, color, disabled items). Composition with `<ng-content>` and `TemplateRef` inputs (`footer`, `actions`, `filters`, `Column.cell`, tab content) |
+| A routed page per component family, persistent top menu with the Angular Router | `src/app/navigation.ts` + `src/app/app.routes.ts` (lazy `loadComponent` per page); `components/header/top-menu.ts` uses `routerLink` + `routerLinkActive` (`aria-current="page"`), groups as dropdowns, marks the active group |
+| Every section of the design system | Colours, Typography, Grid, Buttons, Tabs, Forms, Tables, Modals, Spinner & overlay, Panels & alerts & jumbotrons & toasts, Images & video, Dashboard, Header & footer |
+| One config file for colours, fonts etc. | `src/design.config.json`, applied at startup by `app/theme/apply-theme.ts` (same colour algorithm as the design-system build) |
+| Keep the design system's look, including how rounded things are | The design system's own CSS is split into the component CSS files (global styles, ordered in `angular.json`); radius values come from its `--radius*`, `--btn-radius`, `--input-radius`, `--panel-radius` variables. Attribute-selector components and `display: contents` hosts keep the DOM the CSS expects (`.row>*`, `.btn-group .btn+.btn`) |
+| Page logic in TypeScript, separate from the markup | `src/app/pages/<page>/<page>-page.ts` (class with signals/computed) + `<page>-page.html`; larger data in its own file (e.g. `pages/forms/profile-form.ts`) |
+| Table: sort/filter/paginate in the store | `store/table.store.ts`: `filterSort()` + memoized `computed` `visible` and `view`; `ds-data-table` is presentational (inputs + `sortChange`/`searchChange`/`pageChange`/`pageSizeChange`) |
+| Rows-per-page dropdown (10, 50, 100) from config | `design.config.json` → `table.pageSizes` |
+| Search box, sort per column, pagination in the store | `setSearch`, `toggleSort`, `setPage`, `setPageSize`; pagination collapses long ranges (1 … 4 5 6 … 1000) |
+| Locale-aware sorting (ÆØÅ) and number/date formatting | `Intl.Collator(locale)`: nb/nn put Æ Ø Å after Z, en sorts Å with A; `Intl.NumberFormat` / `DateTimeFormat` per language |
+| Demo data that shows all of this; 10,000+ rows without performance issues | `store/demo-data.ts` (names/cities with Æ Ø Å, Aa, decimals, dates); 10,000 rows, only the current page renders; tested < 500 ms to sort |
+| i18n, all text in JSON, per page, switcher in the top menu, stored in a store, nb default, nn + en, no reload | `app/i18n/i18n.ts` (i18next core; `commonText()` / `pageText(ns, bundles)` translators read the `LanguageStore` signal, so every `{{ t('…') }}` re-renders on change), `pages/<page>/{nb,nn,en}.json`, `components/header/language-switcher.ts` |
+| Dismissible alerts | `<div ds-alert dismissible>` |
+| Spinner while fetching; toast on success/failure, in the current language | `TableStore.fetchRows()` → table spinner; `TablePage.load()` toasts `table.loaded` / `table.failed`; `components/panels/toaster.ts` uses the design system's own `.toast` CSS |
+| Forms in a modal or on a page, validation with translated messages, save disabled until valid, cancel, reset, save to the store with a toast | `app/forms/create-form.ts` (signal form on top of the forms store) + `pages/forms` (page) + `pages/modals` (modal form). Fields support `[(value)]` |
+| Dual list selector (accumulator): two filterable lists, add/remove selected or all, optional ordering, locked and disabled items, keyboard, drag and drop, validation, translated | `components/forms/dual-list.ts` (`[(value)]` = chosen values in order; `labels`, `ordered`, `locked`/`disabled` options, `(blurred)`). Styled by the design system's own `.dual-list` CSS in `forms.css`. Texts in `common:dualList.*`. Demo + required field in `pages/forms` |
+| Form drafts kept per form while typing; still there after leaving and returning | `FormsStore.drafts[formId]`; cancel = back to last saved, reset = back to initial |
+| Rounded boxes never get a line on only some sides | Panels and forms use the design system's full borders (or none); no one-sided borders on rounded form containers |
+| Tests | Vitest through `ng test` (`@angular/build:unit-test`), TestBed specs per component family + stores, forms and i18n (58 tests); helper `app/testing/setup.ts` |
+| Accessibility | Native `<dialog>`, ARIA tabs, listboxes and menus, labelled icon buttons, `aria-invalid`/`aria-describedby` on fields, `inert` page under the overlay |

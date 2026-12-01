@@ -1,0 +1,46 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "cli": { "packageManager": "npm", "analytics": false },
+  "newProjectRoot": "projects",
+  "projects": {
+    "app": {
+      "projectType": "application",
+      "root": "",
+      "sourceRoot": "src",
+      "prefix": "ds",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "src/main.ts",
+            "tsConfig": "tsconfig.app.json",
+            "outputPath": { "base": "dist", "browser": "" },
+            "assets": [{ "glob": "**/*", "input": "public" }],
+            "styles": ["src/styles/hosts.css", "src/styles/global.css", "src/styles/layout.css", "src/app/components/icon/icon.css", "src/app/components/grid/grid.css", "src/app/components/buttons/buttons.css", "src/app/components/panels/panels.css", "src/app/components/tabs/tabs.css", "src/app/components/forms/forms.css", "src/app/components/table/table.css", "src/app/components/modal/modal.css", "src/app/components/spinner/spinner.css", "src/app/components/media/media.css", "src/app/components/dashboard/dashboard.css", "src/app/components/colors/colors.css", "src/app/components/typography/typography.css", "src/app/components/header/header.css", "src/app/components/footer/footer.css", "src/styles/surfaces.css", "src/styles/app.css", "src/styles/theme.css"]
+          },
+          "configurations": {
+            "production": {
+              "budgets": [{ "type": "initial", "maximumWarning": "700kB", "maximumError": "1.5MB" }],
+              "outputHashing": "all"
+            },
+            "development": { "optimization": false, "extractLicenses": false, "sourceMap": true }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "configurations": {
+            "production": { "buildTarget": "app:build:production" },
+            "development": { "buildTarget": "app:build:development" }
+          },
+          "defaultConfiguration": "development"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": { "setupFiles": ["src/test-setup.ts"] }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+@let k = kpi();
+<div class="kpi">
+  <div class="kpi-label">{{ k.label }}@if (k.icon) {<span class="icon-badge"><svg ds-icon [name]="k.icon"></svg></span>}</div>
+  <div class="kpi-value">{{ k.value }}</div>
+  @if (k.delta) {<span class="kpi-delta" [class]="k.trend ?? 'up'">{{ k.trend === 'down' ? '▼' : '▲' }} {{ k.delta }}</span>}
+</div>

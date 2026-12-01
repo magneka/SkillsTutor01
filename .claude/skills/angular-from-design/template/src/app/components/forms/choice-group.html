@@ -1,0 +1,12 @@
+<fieldset class="field" [class.is-invalid]="!!error()" [class.is-disabled]="disabled()" [disabled]="disabled()">
+  <legend class="field-label">{{ legend() }}@if (required()) {<span class="req" aria-hidden="true">*</span>}</legend>
+  @for (o of options(); track o.value) {
+    <label class="check" [class.switch]="type() === 'switch'">
+      <input [type]="type() === 'radio' ? 'radio' : 'checkbox'" [attr.role]="type() === 'switch' ? 'switch' : null" [name]="name" [value]="o.value"
+        [checked]="checked(o.value)" [disabled]="disabled() || !!o.disabled" [attr.aria-invalid]="!!error()" (change)="toggle(o.value)" />
+      {{ o.label }}
+    </label>
+  }
+  @if (help()) {<small class="field-help">{{ help() }}</small>}
+  @if (error()) {<small class="field-error" role="alert">{{ error() }}</small>}
+</fieldset>

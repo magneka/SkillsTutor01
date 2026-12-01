@@ -1,0 +1,9 @@
+@if (heading()) {
+  <div class="panel-header">@if (icon(); as i) {<svg ds-icon [name]="i"></svg>}{{ heading() }}</div>
+}
+<div class="panel-body"><ng-content /></div>
+@if (footer(); as f) {
+  <div class="panel-footer">
+    @if (asTemplate(f); as tpl) {<ng-container [ngTemplateOutlet]="tpl" />} @else { {{ f }} }
+  </div>
+}

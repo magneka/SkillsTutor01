@@ -1,0 +1,28 @@
+@let v = form.values();
+<ds-page-shell [heading]="t('title')" [intro]="t('intro')">
+  <ds-demo row>
+    <button ds-button (click)="open.set('okcancel')">{{ t('okcancel') }}</button>
+    <button ds-button variant="danger" (click)="open.set('confirm')">{{ t('confirm') }}</button>
+    <button ds-button variant="info" (click)="open.set('alert')">{{ t('alert') }}</button>
+    <button ds-button appearance="outline" (click)="open.set('form')">{{ t('form') }}</button>
+  </ds-demo>
+  <ds-confirm-dialog [open]="open() === 'okcancel'" [heading]="t('saveT')" [message]="t('saveM')" (confirmed)="close('ok')" (cancelled)="close('cancel')" />
+  <ds-confirm-dialog [open]="open() === 'confirm'" kind="danger" icon="trash" [heading]="t('deleteT')" [message]="t('deleteM')" [confirmLabel]="t('common:actions.delete')"
+    (confirmed)="close('delete')" (cancelled)="close('cancel')" />
+  <ds-confirm-dialog [open]="open() === 'alert'" alert kind="info" icon="alert" [heading]="t('alertT')" [message]="t('alertM')" (confirmed)="close('ok')" (cancelled)="close('escape')" />
+  <ds-modal [open]="open() === 'form'" size="lg" [heading]="t('inviteT')" (closed)="cancelForm()">
+    <form novalidate (submit)="submit($event)">
+      <ds-form-alert [count]="form.errorCount()" />
+      <div ds-row>
+        <div ds-col xs="12" md="6"><ds-text-field [label]="t('name')" required [help]="t('nameH')" [error]="err('name')" [value]="v.name" (valueChange)="form.setValue('name', $event)" /></div>
+        <div ds-col xs="12" md="6"><ds-text-field [label]="t('email')" type="email" required [help]="t('emailH')" [error]="err('email')" [value]="v.email" (valueChange)="form.setValue('email', $event)" /></div>
+        <div ds-col xs="12"><ds-select-field [label]="t('role')" required [placeholder]="t('choose')" [help]="t('roleH')" [error]="err('role')" [value]="v.role" (valueChange)="setRole($event)" [options]="roles()" /></div>
+      </div>
+      <div class="modal-footer" style="margin:0 calc(-1 * var(--space-5)) calc(-1 * var(--space-5))">
+        <button ds-button appearance="ghost" (click)="cancelForm()">{{ t('common:actions.cancel') }}</button>
+        <button ds-button appearance="outline" (click)="form.reset()">{{ t('common:actions.reset') }}</button>
+        <button ds-button type="submit" [disabled]="!form.isValid()">{{ t('common:actions.save') }}</button>
+      </div>
+    </form>
+  </ds-modal>
+</ds-page-shell>
