@@ -1,0 +1,25 @@
+@* <Panel Variant="primary" Surface="2" Title="…" Icon="user"><Footer>…</Footer>body</Panel>. No title/footer = no empty bars. *@
+@inherits DsComponent
+<section class="@Cx("panel", Variant != "default" ? $"panel-{Variant}" : null, Surface is null ? null : $"surface-{Surface}", Class)">
+    @if (!string.IsNullOrEmpty(Title))
+    {
+        <div class="panel-header">@if (Icon is not null){<Icon Name="@Icon" />}@Title</div>
+    }
+    <div class="panel-body">@ChildContent</div>
+    @if (Footer is not null)
+    {
+        <div class="panel-footer">@Footer</div>
+    }
+</section>
+
+@code {
+    /// <summary>default | primary | secondary | accent | extra | soft | soft-accent | edge | dashed | dark | thick</summary>
+    [Parameter] public string Variant { get; set; } = "default";
+    /// <summary>One of the site's own surfaces (.surface-N from the design system).</summary>
+    [Parameter] public int? Surface { get; set; }
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public string? Icon { get; set; }
+    [Parameter] public RenderFragment? Footer { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

@@ -1,0 +1,91 @@
+@* Presentational table: search, filters, sortable headers, page-size select and pagination. No data logic inside — the store filters, sorts and pages. *@
+@inherits DsComponent
+@typeparam TRow
+@{
+    var from = Total > 0 ? (Page - 1) * PageSize + 1 : 0;
+    var to = Math.Min(Page * PageSize, Total);
+    var c = T.Culture;
+}
+<div class="table-card">
+    <div class="table-toolbar">
+        <input type="search" value="@Search" placeholder="@T["table.search"]" aria-label="@T["table.search"]" @oninput="e => OnSearch.InvokeAsync(e.Value?.ToString() ?? string.Empty)" />
+        @Filters
+        <span class="badge badge-neutral" aria-live="polite">@T.T("table.rowsCount", ("count", Total))</span>
+    </div>
+    <div class="table-wrap" aria-busy="@(Loading ? "true" : null)">
+        <table class="table table-hover table-stack">
+            <caption class="sr-only">@Caption</caption>
+            <thead>
+                <tr>
+                    @foreach (var col in Columns)
+                    {
+                        var dir = Sort?.Key == col.Key ? (Sort.Dir == SortDir.Asc ? "ascending" : "descending") : "none";
+                        <th scope="col" aria-sort="@dir" style="@(col.Align == "right" ? "text-align:right" : null)">
+                            @if (col.Sortable)
+                            {
+                                <button type="button" class="sort-btn" aria-label="@T.T("table.sortBy", ("col", col.Label))" @onclick="() => OnSort.InvokeAsync(col.Key)">@col.Label<Icon Name="sort" /></button>
+                            }
+                            else
+                            {
+                                @col.Label
+                            }
+                        </th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @if (Loading)
+                {
+                    <tr><td colspan="@Columns.Count" class="text-center"><Spinner Label="@T["table.loading"]" /> @T["table.loading"]</td></tr>
+                }
+                else if (Rows.Count > 0)
+                {
+                    foreach (var r in Rows)
+                    {
+                        <tr @key="RowKey(r)">
+                            @foreach (var col in Columns)
+                            {
+                                <td data-label="@col.Label" style="@(col.Align == "right" ? "text-align:right" : null)"><Cell Value="@col.Value(r)" /></td>
+                            }
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr><td colspan="@Columns.Count" class="text-center text-muted">@T["table.noRows"]</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="table-footer">
+        <label>@T["table.rows"]
+            <select value="@PageSize" @onchange="e => OnPageSize.InvokeAsync(int.Parse(e.Value?.ToString() ?? PageSize.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture))">
+                @foreach (var n in PageSizes){<option value="@n" selected="@(n == PageSize)">@n</option>}
+            </select>
+        </label>
+        <span>@T.T("table.range", ("from", from.ToString("N0", c)), ("to", to.ToString("N0", c)), ("total", Total.ToString("N0", c)))</span>
+        <Pagination Page="Page" PageCount="PageCount" OnChange="OnPage" />
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<Column<TRow>> Columns { get; set; } = [];
+    /// <summary>Rows of the current page — already filtered and sorted by the store.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<TRow> Rows { get; set; } = [];
+    [Parameter, EditorRequired] public Func<TRow, object> RowKey { get; set; } = r => r!;
+    [Parameter] public int Total { get; set; }
+    [Parameter] public int Page { get; set; } = 1;
+    [Parameter] public int PageCount { get; set; } = 1;
+    [Parameter] public int PageSize { get; set; } = 10;
+    [Parameter] public IReadOnlyList<int> PageSizes { get; set; } = [10, 50, 100];
+    [Parameter] public SortState? Sort { get; set; }
+    [Parameter] public string Search { get; set; } = "";
+    [Parameter] public bool Loading { get; set; }
+    /// <summary>Extra filter controls shown in the toolbar (e.g. a department select).</summary>
+    [Parameter] public RenderFragment? Filters { get; set; }
+    [Parameter, EditorRequired] public string Caption { get; set; } = "";
+    [Parameter] public EventCallback<string> OnSort { get; set; }
+    [Parameter] public EventCallback<string> OnSearch { get; set; }
+    [Parameter] public EventCallback<int> OnPage { get; set; }
+    [Parameter] public EventCallback<int> OnPageSize { get; set; }
+}

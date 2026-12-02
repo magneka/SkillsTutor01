@@ -1,0 +1,26 @@
+@page "/grid"
+@inherits PageBase
+<PageShell Title="@T["title"]" Intro="@T["intro"]">
+    <div class="grid-demo">
+        <SimpleTable Variant="table-sm" Caption="@T["title"]" Head="@(new[] { T["tier"], T["min"], T["prefix"], T["container"] })" Rows="Tiers" />
+        <Demo Title="@T["spans"]">
+            <Row G="2">@for (var i = 0; i < 12; i++){<GridCol Xs="1"><div>1</div></GridCol>}</Row>
+            <Row>@for (var i = 0; i < 3; i++){<GridCol Md="4"><div>md-4</div></GridCol>}</Row>
+            <Row>@for (var i = 0; i < 2; i++){<GridCol Sm="6"><div>sm-6</div></GridCol>}</Row>
+        </Demo>
+        <Demo Title="@T["responsive"]">
+            <Row>@for (var i = 0; i < 4; i++){<GridCol Xs="12" Md="6" Lg="3"><div>12 / md-6 / lg-3</div></GridCol>}</Row>
+        </Demo>
+        <Demo Title="@T["auto"]">
+            <Row><GridCol><div>col</div></GridCol><GridCol><div>col</div></GridCol><GridCol Xs="auto"><div>col-auto</div></GridCol><GridCol><div>col</div></GridCol></Row>
+            <Row><GridCol Md="4"><div>md-4</div></GridCol><GridCol Md="4" OffsetMd="4"><div>md-4 offset-md-4</div></GridCol></Row>
+            <Row><GridCol Md="6" OffsetMd="3"><div>md-6 offset-md-3</div></GridCol></Row>
+            <Row><GridCol Md="8"><div>md-8<Row Class="nested-demo mt-3 mb-0"><GridCol Xs="6"><div>6</div></GridCol><GridCol Xs="6"><div>6</div></GridCol></Row></div></GridCol><GridCol Md="4"><div>md-4</div></GridCol></Row>
+        </Demo>
+        <Demo Title="@T["gutters"]">
+            <Row G="0">@for (var i = 0; i < 3; i++){<GridCol Xs="4"><div>g-0</div></GridCol>}</Row>
+            <Row G="3">@for (var i = 0; i < 3; i++){<GridCol Xs="4"><div>g-3</div></GridCol>}</Row>
+            <Row Gx="5" Gy="2">@for (var i = 0; i < 4; i++){<GridCol Xs="6"><div>gx-5 gy-2</div></GridCol>}</Row>
+        </Demo>
+    </div>
+</PageShell>

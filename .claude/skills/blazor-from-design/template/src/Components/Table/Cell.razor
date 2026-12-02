@@ -1,0 +1,6 @@
+@* Renders a table cell value: a RenderFragment as markup, anything else as text. *@
+@if (Value is RenderFragment f){@f}else{@Value}
+
+@code {
+    [Parameter] public object? Value { get; set; }
+}

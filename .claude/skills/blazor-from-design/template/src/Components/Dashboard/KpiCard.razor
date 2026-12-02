@@ -1,0 +1,17 @@
+<div class="kpi">
+    <div class="kpi-label">@Label@if (Icon is not null){<span class="icon-badge"><Icon Name="@Icon" /></span>}</div>
+    <div class="kpi-value">@Value</div>
+    @if (!string.IsNullOrEmpty(Delta))
+    {
+        <span class="kpi-delta @Trend">@(Trend == "up" ? "▲" : "▼") @Delta</span>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter, EditorRequired] public string Value { get; set; } = "";
+    [Parameter] public string? Delta { get; set; }
+    /// <summary>up | down</summary>
+    [Parameter] public string Trend { get; set; } = "up";
+    [Parameter] public string? Icon { get; set; }
+}

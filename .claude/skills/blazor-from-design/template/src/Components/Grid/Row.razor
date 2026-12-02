@@ -1,0 +1,12 @@
+@* <Row G="4">, <Row Gx="5" Gy="2">: Bootstrap-compatible gutters 0–5. *@
+@inherits DsComponent
+<div class="@Cx("row", G is null ? null : $"g-{G}", Gx is null ? null : $"gx-{Gx}", Gy is null ? null : $"gy-{Gy}", Class)" @attributes="Attributes">@ChildContent</div>
+
+@code {
+    [Parameter] public int? G { get; set; }
+    [Parameter] public int? Gx { get; set; }
+    [Parameter] public int? Gy { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+}

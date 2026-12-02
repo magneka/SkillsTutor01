@@ -1,0 +1,20 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug app",
+      "type": "blazorwasm",
+      "request": "launch",
+      "cwd": "${workspaceFolder}/src",
+      "url": "http://localhost:5080",
+      "browser": "chrome"
+    },
+    {
+      "name": "Attach to running app (dotnet watch)",
+      "type": "blazorwasm",
+      "request": "attach",
+      "url": "http://localhost:5080",
+      "browser": "chrome"
+    }
+  ]
+}

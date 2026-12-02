@@ -1,0 +1,55 @@
+@page "/forms"
+@inherits PageBase
+<PageShell Title="@T["title"]" Intro="@T["intro"]">
+    <div class="demo mb-5" style="border-radius:var(--radius-lg)">
+        <form novalidate @onsubmit="Submit">
+            <FormAlert Count="Form.VisibleErrorCount" />
+            <Row>
+                <GridCol Xs="12" Md="6"><TextField Label="@T["name"]" Required Help="@T["nameH"]" Error="@Err("name")" Value="@Form.Get("name")" ValueChanged="@(v => Form.Set("name", v))" name="name" autocomplete="name" /></GridCol>
+                <GridCol Xs="12" Md="6"><TextField Label="@T["email"]" Type="email" Required Help="@T["emailH"]" Error="@Err("email")" Value="@Form.Get("email")" ValueChanged="@(v => Form.Set("email", v))" name="email" autocomplete="email" /></GridCol>
+                <GridCol Xs="12" Md="6"><TextField Label="@T["password"]" Type="password" Required Help="@T["passwordH"]" Error="@Err("password")" Value="@Form.Get("password")" ValueChanged="@(v => Form.Set("password", v))" name="password" autocomplete="new-password" /></GridCol>
+                <GridCol Xs="12" Md="6"><TextField Label="@T["phone"]" Type="tel" Help="@T["phoneH"]" Error="@Err("phone")" Value="@Form.Get("phone")" ValueChanged="@(v => Form.Set("phone", v))" name="phone" /></GridCol>
+                <GridCol Xs="12" Md="4"><TextField Label="@T["team"]" Type="number" min="1" max="500" Help="@T["teamH"]" Error="@Err("team")" Value="@Form.Get("team")" ValueChanged="@(v => Form.Set("team", v))" name="team" /></GridCol>
+                <GridCol Xs="12" Md="4"><TextField Label="@T["start"]" Type="date" Required Help="@T["startH"]" Error="@Err("start")" Value="@Form.Get("start")" ValueChanged="@(v => Form.Set("start", v))" name="start" /></GridCol>
+                <GridCol Xs="12" Md="4"><TextField Label="@T["website"]" Type="url" placeholder="https://" Help="@T["websiteH"]" Error="@Err("website")" Value="@Form.Get("website")" ValueChanged="@(v => Form.Set("website", v))" name="website" /></GridCol>
+                <GridCol Xs="12" Md="6"><SelectField Label="@T["country"]" Required Placeholder="@T["choose"]" Help="@T["countryH"]" Error="@Err("country")" Value="@Form.Get("country")" ValueChanged="@(v => Form.Set("country", v))"
+                                                  Options="@ProfileForm.Countries.Select(c => new Option(c, T[$"c.{c}"])).ToList()" name="country" /></GridCol>
+                <GridCol Xs="12" Md="6"><SelectField Label="@T["skills"]" Multiple Help="@T["skillsH"]" Values="@Form.All("skills")" ValuesChanged="@(v => Form.Set("skills", v))"
+                                                  Options="@ProfileForm.Skills.Select(x => new Option(x, x)).ToList()" name="skills" /></GridCol>
+                <GridCol Xs="12"><DualList Label="@T["members"]" Required Labels="@((T["people"], T["teamList"]))" Help="@T["membersH"]" Error="@Err("members")"
+                                       Value="@Form.All("members")" ValueChanged="@(v => Form.Set("members", v))" OnBlur="@(() => Form.Touch("members"))"
+                                       Options="@ProfileForm.People.Select(p => new DualListOption(p, p)).ToList()" /></GridCol>
+                <GridCol Xs="12"><TextAreaField Label="@T["message"]" Required Help="@T["messageH"]" Error="@Err("message")" Value="@Form.Get("message")" ValueChanged="@(v => Form.Set("message", v))" name="message" /></GridCol>
+                <GridCol Xs="12" Md="4"><ChoiceGroup Type="radio" Legend="@T["contact"]" Required Help="@T["contactH"]" Error="@Err("contact")" Value="@Form.All("contact")" ValueChanged="@(v => Form.Set("contact", v))"
+                                                  Options="@(new[] { "email", "phone", "none" }.Select(c => new Option(c, T[$"ct.{c}"])).ToList())" /></GridCol>
+                <GridCol Xs="12" Md="4"><ChoiceGroup Type="checkbox" Legend="@T["interests"]" Value="@Form.All("interests")" ValueChanged="@(v => Form.Set("interests", v))"
+                                                  Options="@(new[] { "news", "events", "product" }.Select(c => new Option(c, T[$"i.{c}"])).ToList())" /></GridCol>
+                <GridCol Xs="12" Md="4">
+                    <ChoiceGroup Type="switch" Legend="@T["prefs"]" Value="@Form.All("prefs")" ValueChanged="@(v => Form.Set("prefs", v))" Options="@(new[] { new Option("dark", T["dark"]) })" />
+                    <ChoiceGroup Type="checkbox" Legend="@T["terms"]" Required Error="@Err("terms")" Value="@Form.All("terms")" ValueChanged="@(v => Form.Set("terms", v))" Options="@(new[] { new Option("yes", T["terms"]) })" />
+                </GridCol>
+            </Row>
+            <div class="d-flex gap-3 flex-wrap">
+                <Button Type="submit" Disabled="!Form.IsValid">@T["common:actions.save"]</Button>
+                <Button Appearance="outline" OnClick="Reset">@T["common:actions.reset"]</Button>
+                <Button Appearance="ghost" OnClick="Cancel">@T["common:actions.cancel"]</Button>
+            </div>
+        </form>
+    </div>
+    <Demo Title="@T["dualTitle"]">
+        <p>@T["dualIntro"]</p>
+        <Row>
+            <GridCol Xs="12" Lg="6"><DualList Label="@T["cols"]" Ordered Labels="@((T["hidden"], T["shown"]))" Help="@T["colsH"]" @bind-Value="_columns" Options="ColumnOptions" /></GridCol>
+            <GridCol Xs="12" Lg="6"><DualList Label="@T["perms"]" Disabled Labels="@((T["availableP"], T["granted"]))" Help="@T["permsH"]" Value="@(new[] { "write", "share" })"
+                                          Options="@(new[] { "read", "write", "delete", "share", "admin" }.Select(p => new DualListOption(p, T[$"perm.{p}"])).ToList())" /></GridCol>
+        </Row>
+    </Demo>
+    <Demo Title="@T["states"]">
+        <Row>
+            <GridCol Xs="12" Md="6"><TextField Label="@T["username"]" Required Help="@T["usernameH"]" Error="@T.T("common:form.minLength", ("n", 3))" Value="ab" /></GridCol>
+            <GridCol Xs="12" Md="6"><TextField Label="@T["org"]" Disabled Help="@T["orgH"]" Value="@T["orgV"]" /></GridCol>
+            <GridCol Xs="12" Md="6"><SelectField Label="@T["planL"]" Disabled Help="@T["planH"]" Value="b" Options="@(new[] { new Option("b", "Business") })" /></GridCol>
+            <GridCol Xs="12" Md="6"><ChoiceGroup Type="checkbox" Legend="@T["interests"]" Disabled Value="@(new[] { "news" })" Options="@(new[] { new Option("news", T["i.news"]) })" /></GridCol>
+        </Row>
+    </Demo>
+</PageShell>

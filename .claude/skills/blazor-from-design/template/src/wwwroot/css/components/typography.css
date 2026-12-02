@@ -1,0 +1,8 @@
+/* ===== Fonts ===== */
+.font-card{border:1px solid var(--border);border-radius:var(--radius-lg);padding:var(--space-5);margin-bottom:var(--space-5);background:var(--surface)}
+.font-card .specimen{font-size:4rem;line-height:1;margin:var(--space-3) 0}
+.font-card .weights{display:grid;gap:4px}.font-card .weights div{display:flex;gap:var(--space-4);align-items:baseline;font-size:1.25rem;border-top:1px dashed var(--border);padding-top:4px}
+.font-card .weights small{font-family:var(--font-mono);color:var(--muted);width:120px;flex:none;font-size:.75rem}
+.font-role{color:var(--muted);margin:0}
+
+

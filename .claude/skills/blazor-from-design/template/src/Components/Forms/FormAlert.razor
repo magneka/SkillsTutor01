@@ -1,0 +1,13 @@
+@* Shown on top of a form while it has (touched) invalid fields. *@
+@inherits DsComponent
+@if (Count > 0)
+{
+    <div class="alert alert-danger form-alert show" role="alert">
+        <Icon Name="alert" />
+        <div><span class="alert-title">@T["form.errorsTitle"]</span><p>@T.T("form.errorsCount", ("count", Count))</p></div>
+    </div>
+}
+
+@code {
+    [Parameter] public int Count { get; set; }
+}

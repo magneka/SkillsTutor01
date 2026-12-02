@@ -1,0 +1,21 @@
+@* Static table in the design system's styles. Cells are strings or RenderFragments. *@
+<div class="table-wrap">
+    <table class="@($"table {Variant}".Trim())">
+        <caption class="sr-only">@Caption</caption>
+        <thead><tr>@foreach (var h in Head){<th scope="col">@h</th>}</tr></thead>
+        <tbody>
+            @foreach (var r in Rows)
+            {
+                <tr>@for (var j = 0; j < r.Count; j++){<td data-label="@(j < Head.Count ? Head[j] : null)"><Cell Value="@r[j]" /></td>}</tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@code {
+    /// <summary>Any of: table-striped table-hover table-bordered table-sm table-stack table-head-primary table-head-dark</summary>
+    [Parameter] public string Variant { get; set; } = "";
+    [Parameter, EditorRequired] public string Caption { get; set; } = "";
+    [Parameter, EditorRequired] public IReadOnlyList<string> Head { get; set; } = [];
+    [Parameter, EditorRequired] public IReadOnlyList<IReadOnlyList<object?>> Rows { get; set; } = [];
+}

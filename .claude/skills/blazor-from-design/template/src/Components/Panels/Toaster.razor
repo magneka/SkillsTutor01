@@ -1,0 +1,17 @@
+@* The toast stack (bottom right) in the design system's own .toast style, driven by the ToastStore. *@
+@inherits DsComponent
+@inject ToastStore Toasts
+<div class="toast-stack" aria-live="polite">
+    @foreach (var t in Toasts.Items)
+    {
+        <div @key="t.Id" class="@Cx("toast", t.Type != "info" ? $"toast-{t.Type}" : null)" role="@(t.Type == "danger" ? "alert" : "status")">
+            <Icon Name="@(t.Type == "danger" ? "alert" : t.Type == "success" ? "check" : "bell")" />
+            <div style="flex:1">@t.Text</div>
+            <button type="button" class="alert-close" aria-label="@T["actions.close"]" @onclick="() => Toasts.Dismiss(t.Id)"><Icon Name="x" /></button>
+        </div>
+    }
+</div>
+
+@code {
+    protected override void OnInitialized() => Subscribe(Toasts);
+}

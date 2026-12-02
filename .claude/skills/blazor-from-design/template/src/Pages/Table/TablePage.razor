@@ -1,0 +1,31 @@
+@page "/table"
+@inherits PageBase
+@{ var view = Store.View(T.Culture); }
+<PageShell Title="@T["title"]" Intro="@T["intro"]">
+    <div class="demo-row mb-4">
+        <Button Icon="download" OnClick="@(() => Load())" Loading="Loading">@T["reload"]</Button>
+        <Button Appearance="outline" Variant="danger" OnClick="@(() => Load(fail: true))">@T["fail"]</Button>
+    </div>
+    <DataTable TRow="PersonRow" Columns="Columns" Caption="@T["caption"]" Rows="view.Rows" RowKey="r => r.Id" Total="view.Total" Page="view.Page" PageCount="view.PageCount"
+               PageSize="Store.PageSize" PageSizes="Store.PageSizes" Sort="Store.Sort" Search="@Store.Search" Loading="Loading"
+               OnSort="Store.ToggleSort" OnSearch="Store.SetSearch" OnPage="Store.SetPage" OnPageSize="Store.SetPageSize">
+        <Filters>
+            <select aria-label="@T["department"]" value="@Store.Department" @onchange="e => Store.SetDepartment(e.Value?.ToString() ?? string.Empty)">
+                <option value="" selected="@(Store.Department == "")">@T["department"]: @T["common:table.all"]</option>
+                @foreach (var d in DemoData.Departments){<option value="@d" selected="@(Store.Department == d)">@d</option>}
+            </select>
+        </Filters>
+    </DataTable>
+    <Demo Title="@T["styles"]">
+        <Row G="4">
+            <GridCol Xs="12" Lg="6"><h4>@T["s.default"]</h4><SimpleTable Caption="@T["s.default"]" Head="Head" Rows="Sample(view)" /></GridCol>
+            <GridCol Xs="12" Lg="6"><h4>@T["s.striped"]</h4><SimpleTable Variant="table-striped table-hover" Caption="@T["s.striped"]" Head="Head" Rows="Sample(view)" /></GridCol>
+            <GridCol Xs="12" Lg="6"><h4>@T["s.bordered"]</h4><SimpleTable Variant="table-bordered table-head-primary" Caption="@T["s.bordered"]" Head="Head" Rows="Sample(view)" /></GridCol>
+            <GridCol Xs="12" Lg="6"><h4>@T["s.compact"]</h4><SimpleTable Variant="table-sm table-head-dark" Caption="@T["s.compact"]" Head="Head" Rows="Sample(view)" /></GridCol>
+        </Row>
+    </Demo>
+</PageShell>
+
+@code {
+    private RenderFragment Badge(bool active) => @<span class="@($"badge {(active ? "badge-success" : "badge-neutral")}")">@(active ? T["active"] : T["inactive"])</span>;
+}

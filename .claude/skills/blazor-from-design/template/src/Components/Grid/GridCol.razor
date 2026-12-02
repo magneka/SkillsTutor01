@@ -1,0 +1,23 @@
+@* Bootstrap-compatible column: <GridCol Xs="12" Md="6" Lg="4" OffsetMd="3" />. A span is a number, "auto", or "true" (equal-width .col). No spans = .col. *@
+@inherits DsComponent
+<div class="@Cx(ColClasses.Classes(this), Class)" @attributes="Attributes">@ChildContent</div>
+
+@code {
+    [Parameter] public string? Xs { get; set; }
+    [Parameter] public string? Sm { get; set; }
+    [Parameter] public string? Md { get; set; }
+    [Parameter] public string? Lg { get; set; }
+    [Parameter] public string? Xl { get; set; }
+    [Parameter] public string? Xxl { get; set; }
+    [Parameter] public int? Offset { get; set; }
+    [Parameter] public int? OffsetSm { get; set; }
+    [Parameter] public int? OffsetMd { get; set; }
+    [Parameter] public int? OffsetLg { get; set; }
+    [Parameter] public int? OffsetXl { get; set; }
+    [Parameter] public int? OffsetXxl { get; set; }
+    /// <summary>Spans from data, e.g. { ["xs"] = 12, ["lg"] = 8 } (merged with the explicit ones).</summary>
+    [Parameter] public IReadOnlyDictionary<string, int>? Spans { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+}

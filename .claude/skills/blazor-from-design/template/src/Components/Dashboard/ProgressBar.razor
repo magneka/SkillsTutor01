@@ -1,0 +1,11 @@
+<small>@Label</small>
+<div class="progress" role="progressbar" aria-valuenow="@Value" aria-valuemin="0" aria-valuemax="100" aria-label="@Label">
+    <span style="width:@(Value)%@(Color is null ? "" : $";background:{Color}")"></span>
+</div>
+
+@code {
+    [Parameter] public int Value { get; set; }
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    /// <summary>CSS colour, e.g. "var(--success)".</summary>
+    [Parameter] public string? Color { get; set; }
+}

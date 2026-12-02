@@ -1,0 +1,28 @@
+@* OK/Cancel, confirm and alert dialogs. *@
+@inherits DsComponent
+<Modal Open="Open" Title="@Title" OnClose="OnCancel" Id="@Id">
+    <Footer>
+        @if (!Alert){<Button Appearance="outline" OnClick="OnCancel" data-modal-close="cancel">@(CancelLabel ?? T["actions.cancel"])</Button>}
+        <Button Variant="@(Kind == "danger" ? "danger" : Kind == "info" ? "info" : "primary")" OnClick="OnConfirm" data-modal-close="ok">@(ConfirmLabel ?? T["actions.ok"])</Button>
+    </Footer>
+    <ChildContent>
+        <div class="modal-icon @Kind"><Icon Name="@Icon" /></div>
+        <p>@Message</p>
+    </ChildContent>
+</Modal>
+
+@code {
+    [Parameter] public bool Open { get; set; }
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter] public string Message { get; set; } = "";
+    /// <summary>primary | info | danger</summary>
+    [Parameter] public string Kind { get; set; } = "primary";
+    [Parameter] public string Icon { get; set; } = "info";
+    [Parameter] public string? ConfirmLabel { get; set; }
+    [Parameter] public string? CancelLabel { get; set; }
+    /// <summary>Alert style: only one button.</summary>
+    [Parameter] public bool Alert { get; set; }
+    [Parameter] public string? Id { get; set; }
+    [Parameter] public EventCallback OnConfirm { get; set; }
+    [Parameter] public EventCallback OnCancel { get; set; }
+}

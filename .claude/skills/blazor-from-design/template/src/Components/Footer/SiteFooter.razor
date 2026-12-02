@@ -1,0 +1,30 @@
+@* Footer with the site's own menu labels as link columns. *@
+@inherits DsComponent
+@inject DesignConfig Config
+@{
+    var groups = Config.Nav.Where(n => n.Children is { Count: > 0 }).Take(3).ToList();
+    var cols = groups.Count > 0 ? groups : [new NavItem { Label = Config.Brand.Name, Children = Config.Nav.Select(n => n.Label).ToList() }];
+    var host = Uri.TryCreate(Config.Brand.Source, UriKind.Absolute, out var u) ? u.Host : null;
+}
+<footer class="site-footer">
+    <div class="container-xl">
+        <div class="row g-4">
+            <div class="col-12 col-lg-4">
+                <a class="@Cx("brand", Config.Brand.FooterLogoOnDark ? "logo-on-dark" : null)" href="./"><Logo Footer /></a>
+                <p class="mt-3">@Config.Brand.Tagline</p>
+            </div>
+            @foreach (var g in cols)
+            {
+                <div class="col-6 col-md-4 col-lg-@(groups.Count == 3 ? 2 : 4)">
+                    <h3>@g.Label</h3>
+                    <ul>@foreach (var c in (g.Children ?? []).Take(6)){<li><a href="./">@c</a></li>}</ul>
+                </div>
+            }
+            <div class="col-12 col-md-4 col-lg-2"><h3>@T["app.contact"]</h3><ul><li><a href="mailto:hello@example.com">hello@example.com</a></li></ul></div>
+        </div>
+        <div class="footer-bottom">
+            <span>@T.T("app.copyright", ("year", DateTime.Now.Year), ("name", Config.Brand.Name))</span>
+            <span>@(host is null ? T["app.original"] : T.T("app.derived", ("host", host)))</span>
+        </div>
+    </div>
+</footer>

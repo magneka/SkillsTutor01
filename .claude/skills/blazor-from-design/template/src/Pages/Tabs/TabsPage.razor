@@ -1,0 +1,9 @@
+@page "/tabs"
+@inherits PageBase
+<PageShell Title="@T["title"]" Intro="@T["intro"]">
+    <Demo Title="@T["underline"]"><Tabs Label="@T["underline"]" Items="Items" /></Demo>
+    <Demo Title="@T["bordered"]"><Tabs Label="@T["bordered"]" Items="Items" Variant="bordered" /></Demo>
+    <Demo Title="@T["primary"]"><Tabs Label="@T["primary"]" Items="Items" Variant="bordered" Color="primary" /></Demo>
+    <Demo Title="@T["filled"]"><Tabs Label="@T["filled"]" Items="Items" Variant="filled" /></Demo>
+    <Demo Title="@T["pills"]"><Tabs Label="@T["pills"]" Items="Items" Variant="pills" /></Demo>
+</PageShell>

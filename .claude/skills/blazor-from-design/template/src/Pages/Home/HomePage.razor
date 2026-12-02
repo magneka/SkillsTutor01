@@ -1,0 +1,20 @@
+@page "/"
+@inherits PageBase
+<Jumbotron Full Variant="soft" Eyebrow="@T["eyebrow"]" Title="@T.T("title", ("name", Brand.Name))">
+    <ChildContent>@Brand.Tagline</ChildContent>
+    <Actions>
+        <Button Size="lg" IconRight="arrow" OnClick="@(() => Go("/colors"))">@T["explore"]</Button>
+        <Button Size="lg" Appearance="outline" OnClick="@(() => Go("/buttons"))">@T["components"]</Button>
+    </Actions>
+</Jumbotron>
+<div class="container-xl page">
+    <h2>@T["overview"]</h2>
+    <Row G="4" Class="home-cards">
+        @foreach (var p in Pages)
+        {
+            <GridCol Xs="12" Sm="6" Lg="4">
+                <a href="@Navigation.Href(p.Path)"><Panel Title="@T[$"common:menu.{p.Key}"]">@T[$"desc.{p.Key}"]</Panel></a>
+            </GridCol>
+        }
+    </Row>
+</div>

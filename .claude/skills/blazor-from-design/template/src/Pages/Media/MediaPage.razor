@@ -1,0 +1,25 @@
+@page "/media"
+@inherits PageBase
+<PageShell Title="@T["title"]" Intro="@T["intro"]">
+    <Demo>
+        <Row G="4">
+            @for (var i = 0; i < Cards.Count; i++)
+            {
+                var c = Cards[i]; var n = i;
+                <GridCol Spans="c.Span">
+                    <MediaCard Src="@Images[n].Src" Alt="@c.Title" Title="@c.Title" Caption="@c.Caption" Ratio="@c.Ratio" Variant="@c.Variant" OpenLabel="@T["openImage"]"
+                               OnOpen="@(() => _index = n)" OnMenu="@(p => _menu = (p.X, p.Y, n))" />
+                </GridCol>
+            }
+            <GridCol Xs="12" Lg="6">
+                <figure class="media-card">
+                    <div class="ratio-16x9"><video controls preload="none" poster="@Poster"><source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4" /></video></div>
+                    <figcaption><b>@T["video"]</b>@T["videoC"]</figcaption>
+                </figure>
+            </GridCol>
+        </Row>
+    </Demo>
+    <Lightbox Images="Images" @bind-Index="_index" OnClose="@(() => _index = null)"
+              Labels="@(new(T["prev"], T["next"], T["common:actions.close"], T["viewer"]))" />
+    <ContextMenu At="@(_menu is { } m ? ((double, double)?)(m.X, m.Y) : null)" Items="MenuItems" OnSelect="OnMenuSelect" OnClose="@(() => _menu = null)" />
+</PageShell>

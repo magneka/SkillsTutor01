@@ -1,0 +1,63 @@
+@* Dual list selector (accumulator). Logic in DualList.razor.cs; styled by the design system's own .dual-list CSS. *@
+@inherits DsComponent
+<div class="@Cx("field", Error is null ? null : "is-invalid", Disabled ? "is-disabled" : null, Class)">
+    <span class="field-label" id="@LabelId">@Label@if (Required){<span class="req" aria-hidden="true">*</span>}</span>
+    <div @ref="_root" class="@Cx("dual-list", Disabled ? "is-disabled" : null)" role="group" aria-labelledby="@LabelId" aria-describedby="@DescribedBy">
+        @Pane(A)
+        <div class="dl-actions">
+            @ActionButton("add", "chevron", T["dualList.add"], () => Move(A), VisibleHighlighted(A).Count == 0)
+            @ActionButton("addAll", "chevrons", T["dualList.addAll"], () => Move(A, all: true), !Movable(A))
+            @ActionButton("remove", "chevron", T["dualList.remove"], () => Move(B), !VisibleHighlighted(B).Any(v => !Fixed(v)))
+            @ActionButton("removeAll", "chevrons", T["dualList.removeAll"], () => Move(B, all: true), !Movable(B))
+            @if (Ordered)
+            {
+                <hr />
+                @ActionButton("up", "chevron", T["dualList.up"], () => Reorder(-1), !_hl[B].Any(Value.Contains))
+                @ActionButton("down", "chevron", T["dualList.down"], () => Reorder(1), !_hl[B].Any(Value.Contains))
+            }
+        </div>
+        @Pane(B)
+        <span class="sr-only" aria-live="polite">@_announce</span>
+    </div>
+    @if (!string.IsNullOrEmpty(Help) && Error is null){<small class="field-help" id="@($"{_uid}-h")">@Help</small>}
+    @if (Error is not null){<small class="field-error" id="@($"{_uid}-e")" role="alert">@Error</small>}
+</div>
+
+@code {
+    private RenderFragment ActionButton(string act, string icon, string text, Action onClick, bool off) =>
+        @<Button Appearance="outline" Size="sm" IconOnly Icon="@icon" data-dl="@act" aria-label="@text" Tooltip="@text" Disabled="@(Disabled || off)" OnClick="onClick" />;
+
+    private RenderFragment Pane(int k)
+    {
+        var vis = Visible(k);
+        var all = Items(k);
+        var ul = $"{_uid}-{Side(k)}";
+        var head = $"{ul}h";
+        var active = _active[k] is { } a && vis.Any(o => o.Value == a) ? a : null;
+        return @<div class="dl-pane dl-@Side(k)">
+            <div class="dl-head"><span id="@head">@Names(k)</span>
+                <span class="badge badge-neutral dl-count">@(vis.Count == all.Count ? $"{all.Count}" : $"{vis.Count} / {all.Count}")</span></div>
+            <input type="search" class="dl-filter" placeholder="@T["dualList.filter"]" aria-label="@T.T("dualList.filterList", ("list", Names(k)))" aria-controls="@ul"
+                   value="@_filter[k]" disabled="@Disabled" @oninput="e => SetFilter(k, e.Value?.ToString())" />
+            <ul @ref="_lists[k]" class="@Cx("dl-list", _over == k ? "dl-over" : null)" id="@ul" role="listbox" aria-multiselectable="true" aria-labelledby="@($"{LabelId} {head}")"
+                tabindex="@(Disabled ? -1 : 0)" aria-activedescendant="@(active is null ? null : OptionId(active))" aria-invalid="@(k == B && Error is not null ? "true" : null)"
+                @onkeydown="e => OnKey(k, e)" @onfocus="() => OnFocus(k)"
+                @ondragover="() => DragOver(k)" @ondragover:preventDefault="!Disabled" @ondragleave="() => _over = null" @ondrop="() => Drop(k)" @ondrop:preventDefault>
+                @if (vis.Count > 0)
+                {
+                    foreach (var o in vis)
+                    {
+                        <li id="@OptionId(o.Value)" role="option" aria-selected="@(_hl[k].Contains(o.Value) ? "true" : "false")" aria-disabled="@(Fixed(o.Value) ? "true" : null)"
+                            class="@(o.Value == active ? "active" : null)" draggable="@(!Disabled && !Fixed(o.Value) ? "true" : "false")"
+                            @onclick="e => OnItemClick(k, o.Value, e)" @ondblclick="() => { if (!Disabled) Move(k, only: [o.Value]); }"
+                            @ondragstart="() => DragStart(k, o.Value)">@o.Label</li>
+                    }
+                }
+                else
+                {
+                    <li class="dl-empty" role="presentation">@(_filter[k].Length > 0 ? T["dualList.noMatches"] : T["dualList.noItems"])</li>
+                }
+            </ul>
+        </div>;
+    }
+}

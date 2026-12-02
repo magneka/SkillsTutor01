@@ -1,0 +1,28 @@
+@inherits DsComponent
+@if (_open)
+{
+    <div class="@Cx("alert", $"alert-{Type}", Class)" role="@(Type == "danger" ? "alert" : "status")">
+        <Icon Name="@IconFor(Type)" />
+        <div>@if (!string.IsNullOrEmpty(Title)){<span class="alert-title">@Title</span>}@if (ChildContent is not null){<p>@ChildContent</p>}</div>
+        @if (Dismissible)
+        {
+            <button type="button" class="alert-close" aria-label="@T["actions.dismiss"]" @onclick="Dismiss"><Icon Name="x" /></button>
+        }
+    </div>
+}
+
+@code {
+    private bool _open = true;
+
+    /// <summary>info | success | warning | danger | primary</summary>
+    [Parameter] public string Type { get; set; } = "info";
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public bool Dismissible { get; set; }
+    [Parameter] public EventCallback OnDismiss { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    public static string IconFor(string type) => type switch { "success" => "check", "warning" or "danger" => "alert", "primary" => "bell", _ => "info" };
+
+    private Task Dismiss() { _open = false; return OnDismiss.InvokeAsync(); }
+}

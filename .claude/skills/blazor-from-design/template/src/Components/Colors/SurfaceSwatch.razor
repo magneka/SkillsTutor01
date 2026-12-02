@@ -1,0 +1,12 @@
+<div class="surface-swatch @ClassName">
+    <b>@Label</b>
+    <span><code>.@ClassName</code> · @Kind<br /><code>@Bg / @Fg</code></span>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string ClassName { get; set; } = "";
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter] public string Kind { get; set; } = "card";
+    [Parameter] public string Bg { get; set; } = "";
+    [Parameter] public string Fg { get; set; } = "";
+}

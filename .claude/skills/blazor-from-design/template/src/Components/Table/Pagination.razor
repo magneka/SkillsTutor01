@@ -1,0 +1,38 @@
+@* Page numbers with ellipses, so 1000+ pages stay usable: ‹ 1 … 4 5 [6] 7 8 … 1000 › *@
+@inherits DsComponent
+<ul class="pagination" aria-label="@T["table.pagination"]">
+    <li><button type="button" disabled="@(Page <= 1)" aria-label="@T["actions.previous"]" @onclick="() => OnChange.InvokeAsync(Page - 1)">‹</button></li>
+    @foreach (var p in PageList(Page, PageCount))
+    {
+        <li>
+            @if (p is int n)
+            {
+                <button type="button" aria-current="@(n == Page ? "page" : null)" aria-label="@T.T("table.page", ("n", n))" @onclick="() => OnChange.InvokeAsync(n)">@n</button>
+            }
+            else
+            {
+                <span class="pagination-gap" aria-hidden="true">…</span>
+            }
+        </li>
+    }
+    <li><button type="button" disabled="@(Page >= PageCount)" aria-label="@T["actions.next"]" @onclick="() => OnChange.InvokeAsync(Page + 1)">›</button></li>
+</ul>
+
+@code {
+    [Parameter] public int Page { get; set; } = 1;
+    [Parameter] public int PageCount { get; set; } = 1;
+    [Parameter] public EventCallback<int> OnChange { get; set; }
+
+    /// <summary>1, the last page and two either side of the current one; null = a gap (…).</summary>
+    public static IReadOnlyList<int?> PageList(int page, int count)
+    {
+        var set = new[] { 1, count, page - 2, page - 1, page, page + 1, page + 2 }.Where(p => p >= 1 && p <= count).Distinct().Order().ToList();
+        var o = new List<int?>();
+        for (var i = 0; i < set.Count; i++)
+        {
+            if (i > 0 && set[i] - set[i - 1] > 1) o.Add(null);
+            o.Add(set[i]);
+        }
+        return o;
+    }
+}

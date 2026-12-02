@@ -1,0 +1,62 @@
+@* Positioned menu with arrow-key navigation; closes on Escape or outside click. *@
+@inherits DsComponent
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+@if (At is not null)
+{
+    <ul @ref="_menu" class="ctx-menu" role="menu" aria-label="@Label" style="left:@N(At.Value.X)px;top:@N(At.Value.Y)px" @onkeydown="Key">
+        @for (var i = 0; i < Items.Count; i++)
+        {
+            var it = Items[i]; var n = i;
+            <li role="none"><button @ref="_buttons[n]" type="button" role="menuitem" @onclick="() => Select(it.Id)">@if (it.Icon is not null){<Icon Name="@it.Icon" />}@it.Label</button></li>
+        }
+    </ul>
+}
+
+@code {
+    public sealed record MenuItem(string Id, string Label, string? Icon = null);
+
+    private ElementReference _menu;
+    private ElementReference[] _buttons = [];
+    private int _focus;
+    private (double X, double Y)? _placed;
+    private DotNetObjectReference<ContextMenu>? _ref;
+
+    /// <summary>Where to open (viewport pixels), or null when closed.</summary>
+    [Parameter] public (double X, double Y)? At { get; set; }
+    [Parameter, EditorRequired] public IReadOnlyList<MenuItem> Items { get; set; } = [];
+    [Parameter] public EventCallback<string> OnSelect { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+    [Parameter] public string Label { get; set; } = "Image menu";
+
+    protected override void OnParametersSet() { if (_buttons.Length != Items.Count) _buttons = new ElementReference[Items.Count]; }
+
+    private async Task Select(string id) { await OnSelect.InvokeAsync(id); await OnClose.InvokeAsync(); }
+
+    private async Task Key(KeyboardEventArgs e)
+    {
+        if (Items.Count == 0) return;
+        if (e.Key == "ArrowDown") _focus = (_focus + 1) % Items.Count;
+        else if (e.Key == "ArrowUp") _focus = (_focus - 1 + Items.Count) % Items.Count;
+        else return;
+        await _buttons[_focus].FocusAsync();
+    }
+
+    [JSInvokable] public Task Close() => At is null ? Task.CompletedTask : OnClose.InvokeAsync();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (At == _placed) return;
+        _placed = At;
+        if (At is { } at)
+        {
+            _ref ??= DotNetObjectReference.Create(this);
+            _focus = 0;
+            await JS.InvokeVoidAsync("ds.placeMenu", _menu, at.X, at.Y);
+            await JS.InvokeVoidAsync("ds.preventKeys", _menu, new[] { "ArrowDown", "ArrowUp" });
+            await JS.InvokeVoidAsync("ds.onOutside", _menu, _ref, nameof(Close));
+        }
+    }
+
+    public ValueTask DisposeAsync() { _ref?.Dispose(); Dispose(); return ValueTask.CompletedTask; }
+}

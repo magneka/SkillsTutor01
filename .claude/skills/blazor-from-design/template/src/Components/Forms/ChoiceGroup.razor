@@ -1,0 +1,33 @@
+@* Radio, checkbox or switch group in a fieldset. Value = the checked values (radio: at most one). *@
+@inherits DsComponent
+<fieldset class="@Cx("field", Error is null ? null : "is-invalid", Disabled ? "is-disabled" : null)" disabled="@Disabled">
+    <legend class="field-label">@Legend@if (Required){<span class="req" aria-hidden="true">*</span>}</legend>
+    @foreach (var o in Options)
+    {
+        <label class="@Cx("check", Type == "switch" ? "switch" : null)">
+            <input type="@(Type == "radio" ? "radio" : "checkbox")" role="@(Type == "switch" ? "switch" : null)" name="@_name" value="@o.Value"
+                   checked="@Value.Contains(o.Value)" disabled="@(Disabled || o.Disabled)" aria-invalid="@(Error is null ? "false" : "true")" @onchange="() => Toggle(o.Value)" />
+            @o.Label
+        </label>
+    }
+    @if (!string.IsNullOrEmpty(Help)){<small class="field-help">@Help</small>}
+    @if (Error is not null){<small class="field-error" role="alert">@Error</small>}
+</fieldset>
+
+@code {
+    private readonly string _name = Ids.Next("g");
+
+    /// <summary>radio | checkbox | switch</summary>
+    [Parameter] public string Type { get; set; } = "checkbox";
+    [Parameter, EditorRequired] public string Legend { get; set; } = "";
+    [Parameter, EditorRequired] public IReadOnlyList<Option> Options { get; set; } = [];
+    [Parameter] public string[] Value { get; set; } = [];
+    [Parameter] public EventCallback<string[]> ValueChanged { get; set; }
+    [Parameter] public string? Help { get; set; }
+    [Parameter] public string? Error { get; set; }
+    [Parameter] public bool Required { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+
+    private Task Toggle(string v) => ValueChanged.InvokeAsync(
+        Type == "radio" ? [v] : Value.Contains(v) ? Value.Where(x => x != v).ToArray() : [.. Value, v]);
+}

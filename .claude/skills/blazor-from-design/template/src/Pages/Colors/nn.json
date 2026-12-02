@@ -1,0 +1,31 @@
+{
+  "title": "Fargar",
+  "intro": "Alle fargar er CSS-variablar frå design.config.json. Endra éin verdi, så følgjer heile systemet etter.",
+  "brand": "Merkevare",
+  "scales": "Skalaer",
+  "neutral": "Nøytrale og semantiske",
+  "surfaces": "Flater frå nettstaden",
+  "surfacesIntro": "Bakgrunnar for seksjonar og kort frå referansesida. Bruk dei med klassane under.",
+  "sources": "Kvar fargane kjem frå",
+  "token": "Token",
+  "how": "Korleis han vart henta",
+  "spacing": "Avstandar",
+  "radius": "Hjørne",
+  "n": {
+    "primary": "Primær",
+    "secondary": "Sekundær",
+    "accent": "Aksent",
+    "extra1": "Ekstra 1",
+    "extra2": "Ekstra 2",
+    "bg": "Bakgrunn",
+    "surface": "Flate",
+    "surface-2": "Flate 2",
+    "text": "Tekst",
+    "muted": "Dempa",
+    "border": "Kant",
+    "success": "Suksess",
+    "warning": "Åtvaring",
+    "danger": "Fare",
+    "info": "Info"
+  }
+}

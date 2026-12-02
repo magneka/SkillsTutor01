@@ -1,0 +1,11 @@
+@* Swatch of a token with its computed value (from ThemeVars, i.e. design.config.json). *@
+@inject ThemeVars Theme
+<div class="swatch">
+    <div class="swatch-chip" style="background:var(--@Token);color:var(--@(Token)-fg, inherit)">Aa</div>
+    <div class="swatch-meta"><b>@Label</b><code>--@Token</code><br /><code>@Theme[$"--{Token}"].ToUpperInvariant()</code></div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Token { get; set; } = "";
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+}

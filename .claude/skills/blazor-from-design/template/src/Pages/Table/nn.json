@@ -1,0 +1,26 @@
+{
+  "title": "Tabellar",
+  "intro": "10 000 rader vert henta asynkront. Søk, filter, sortering og sider skjer i tabellstoren (C#, i nettleseren). Sorteringa følgjer språket: på bokmål og nynorsk kjem Æ, Ø og Å etter Z, på engelsk vert Å sortert saman med A. Tal og datoar vert òg formaterte etter språket.",
+  "c": {
+    "id": "Nr.",
+    "name": "Namn",
+    "city": "By",
+    "department": "Avdeling",
+    "salary": "Løn (kr)",
+    "started": "Starta",
+    "active": "Status"
+  },
+  "active": "Aktiv",
+  "inactive": "Inaktiv",
+  "department": "Avdeling",
+  "reload": "Hent 10 000 rader på nytt",
+  "fail": "Simuler feil",
+  "caption": "Tilsette",
+  "styles": "Stilar",
+  "s": {
+    "default": "Standard",
+    "striped": "Striper og markering",
+    "bordered": "Kantar, primær topp",
+    "compact": "Kompakt, mørk topp"
+  }
+}

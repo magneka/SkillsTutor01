@@ -1,0 +1,39 @@
+@* The app shell: theme variables and fonts from design.config.json, header, page, footer, toasts and overlay.
+   The translator for the current language is cascaded to every component: switching language re-renders all texts (no reload). *@
+@inherits LayoutComponentBase
+@implements IDisposable
+@inject LanguageStore Language
+@inject DesignConfig Config
+@inject ThemeVars Theme
+@inject IJSRuntime JS
+
+<PageTitle>@Config.Brand.Name Design System</PageTitle>
+<HeadContent><link rel="stylesheet" href="@ThemeVars.FontsUrl(Config)" /></HeadContent>
+<style id="ds-theme">@Theme.Css()</style>
+<CascadingValue Value="Language.Texts">
+    <IconSprite />
+    <a class="skip-link" href="#main">@Language.Texts["app.skip"]</a>
+    <div id="page">
+        <TopMenu />
+        <main id="main">@Body</main>
+        <SiteFooter />
+    </div>
+    <Toaster />
+    <LoadingOverlay />
+</CascadingValue>
+
+@code {
+    private string? _lang;
+
+    protected override void OnInitialized() => Language.Changed += OnLanguage;
+
+    private void OnLanguage() => _ = InvokeAsync(StateHasChanged);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender) await JS.InvokeVoidAsync("ds.init", Config.Header.Indicator);
+        if (_lang != Language.Language) { _lang = Language.Language; await JS.InvokeVoidAsync("ds.setLang", _lang); }
+    }
+
+    public void Dispose() => Language.Changed -= OnLanguage;
+}

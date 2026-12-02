@@ -1,0 +1,26 @@
+{
+  "title": "Tables",
+  "intro": "10,000 rows are fetched asynchronously. Search, filter, sort and paging happen in the table store (C#, in the browser). Sorting follows the language: in Norwegian Æ, Ø and Å come after Z, in English Å sorts with A. Numbers and dates are formatted for the language too.",
+  "c": {
+    "id": "No.",
+    "name": "Name",
+    "city": "City",
+    "department": "Department",
+    "salary": "Salary (NOK)",
+    "started": "Started",
+    "active": "Status"
+  },
+  "active": "Active",
+  "inactive": "Inactive",
+  "department": "Department",
+  "reload": "Fetch 10,000 rows again",
+  "fail": "Simulate an error",
+  "caption": "Employees",
+  "styles": "Styles",
+  "s": {
+    "default": "Default",
+    "striped": "Striped + hover",
+    "bordered": "Bordered, primary header",
+    "compact": "Compact, dark header"
+  }
+}

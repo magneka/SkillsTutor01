@@ -1,0 +1,40 @@
+@* Single select (Value) with an optional placeholder, or Multiple (Values). *@
+@inherits DsComponent
+<FieldShell Id="@Fid" Label="@Label" Help="@Help" Error="@Error" Required="Required" Disabled="Disabled" Class="@Class">
+    <select id="@Fid" multiple="@Multiple" required="@Required" disabled="@Disabled" aria-invalid="@(Error is null ? "false" : "true")"
+            aria-describedby="@FieldShell.DescribedBy(Fid, Help, Error)" @onchange="Change" @attributes="Attributes">
+        @if (Placeholder is not null && !Multiple)
+        {
+            <option value="" selected="@(Value == "")">@Placeholder</option>
+        }
+        @foreach (var o in Options)
+        {
+            <option value="@o.Value" selected="@(Multiple ? Values.Contains(o.Value) : Value == o.Value)" disabled="@o.Disabled">@o.Label</option>
+        }
+    </select>
+</FieldShell>
+
+@code {
+    private readonly string _auto = Ids.Next("f");
+    private string Fid => Id ?? _auto;
+
+    [Parameter] public string? Id { get; set; }
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter] public string? Help { get; set; }
+    [Parameter] public string? Error { get; set; }
+    [Parameter] public bool Required { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter, EditorRequired] public IReadOnlyList<Option> Options { get; set; } = [];
+    [Parameter] public string? Placeholder { get; set; }
+    [Parameter] public bool Multiple { get; set; }
+    [Parameter] public string Value { get; set; } = "";
+    [Parameter] public EventCallback<string> ValueChanged { get; set; }
+    [Parameter] public string[] Values { get; set; } = [];
+    [Parameter] public EventCallback<string[]> ValuesChanged { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+
+    private Task Change(ChangeEventArgs e) => Multiple
+        ? ValuesChanged.InvokeAsync(e.Value switch { string[] a => a, IEnumerable<object> o => o.Select(x => x?.ToString() ?? "").ToArray(), string s when s.Length > 0 => [s], _ => [] })
+        : ValueChanged.InvokeAsync(e.Value?.ToString() ?? "");
+}

@@ -1,0 +1,20 @@
+/* ===== Tabs ===== */
+.tab-list{display:flex;flex-wrap:wrap;gap:4px;border-bottom:2px solid var(--border);margin-bottom:var(--space-4)}
+.tab{--t:var(--primary);border:0;background:none;padding:10px 18px;font:500 1rem var(--font-body);color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;border-radius:var(--radius-sm) var(--radius-sm) 0 0}
+.tab:hover:not([aria-disabled=true]){color:var(--text);background:var(--surface-2)}
+.tab[aria-selected=true]{color:var(--primary-text);border-bottom-color:var(--t);font-weight:600}
+.tab[aria-disabled=true]{opacity:.4;cursor:not-allowed}
+.tab-panel[hidden]{display:none}.tab-panel>:last-child{margin-bottom:0}
+.tabs-pills .tab-list{border:0;gap:6px}.tabs-pills .tab{border:0;border-radius:var(--radius-pill);margin:0}.tabs-pills .tab[aria-selected=true]{background:var(--t);color:var(--tab-fg,var(--primary-fg))}
+.tabs-bordered .tab-list{margin-bottom:0;border-bottom:var(--tab-border-w,1px) solid var(--tab-c,var(--border));gap:0}
+.tabs-bordered .tab{border:var(--tab-border-w,1px) solid transparent;margin-bottom:calc(-1 * var(--tab-border-w,1px));border-radius:var(--radius) var(--radius) 0 0}
+.tabs-bordered .tab[aria-selected=true]{border-color:var(--tab-c,var(--border));border-bottom-color:var(--surface);background:var(--surface);color:var(--text)}
+.tabs-bordered .tab-panel{border:var(--tab-border-w,1px) solid var(--tab-c,var(--border));border-top:0;padding:var(--space-5);border-radius:0 0 var(--radius) var(--radius);background:var(--surface)}
+.tabs-primary{--tab-c:var(--primary);--tab-border-w:2px}.tabs-primary .tab[aria-selected=true]{color:var(--primary-text)}
+.tabs-filled .tab-list{background:var(--secondary);border-radius:var(--radius) var(--radius) 0 0;padding:6px 6px 0;border:0;margin-bottom:0}
+.tabs-filled .tab{color:var(--secondary-fg);opacity:.8;border:0}.tabs-filled .tab:hover:not([aria-disabled=true]){background:var(--secondary-700);color:var(--secondary-fg)}
+.tabs-filled .tab[aria-selected=true]{background:var(--surface);color:var(--text);opacity:1}.tabs-filled .tab[aria-disabled=true]{opacity:.35}
+.tabs-filled .tab-panel{border:2px solid var(--secondary);border-top:0;padding:var(--space-5);border-radius:0 0 var(--radius) var(--radius)}
+.tabs-accent{--t:var(--accent-600)}.tabs-accent .tab[aria-selected=true]{background:var(--accent);color:var(--accent-fg)}
+
+

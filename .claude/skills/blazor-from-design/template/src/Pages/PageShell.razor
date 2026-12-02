@@ -1,0 +1,14 @@
+@* Page wrapper in the design system's showcase style. *@
+<div class="container-xl page">
+    <section class="ds-section">
+        <h1>@Title</h1>
+        @if (!string.IsNullOrEmpty(Intro)){<p class="lead page-intro">@Intro</p>}
+        @ChildContent
+    </section>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter] public string? Intro { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

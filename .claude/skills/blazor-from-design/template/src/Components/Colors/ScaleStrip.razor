@@ -1,0 +1,10 @@
+<div class="scale-strip" role="img" aria-label="@Name 50–900">
+    @foreach (var s in Color.Steps)
+    {
+        <span style="background:var(--@Name-@s);color:@(s < 500 ? $"var(--{Name}-900)" : "#fff")">@s</span>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Name { get; set; } = "";
+}

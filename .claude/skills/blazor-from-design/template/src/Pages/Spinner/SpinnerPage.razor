@@ -1,0 +1,12 @@
+@page "/spinner"
+@inherits PageBase
+<PageShell Title="@T["title"]" Intro="@T["intro"]">
+    <Demo Title="@T["inline"]" Row>
+        <Spinner Size="sm" Label="@Loading" /><Spinner Label="@Loading" /><Spinner Size="lg" Label="@Loading" />
+        <Spinner Color="accent" Label="@Loading" /><Spinner Color="secondary" Label="@Loading" /><Spinner Variant="dots" Label="@Loading" />
+    </Demo>
+    <Demo Row>
+        <Button OnClick="Overlay">@T["overlay"]</Button>
+        <Button Appearance="outline" Loading="_busy" OnClick="ButtonLoad">@T["button"]</Button>
+    </Demo>
+</PageShell>

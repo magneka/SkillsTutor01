@@ -1,0 +1,42 @@
+@* Native <dialog> image viewer: arrow keys, previous/next/close buttons, Escape or backdrop click closes. *@
+@inherits DsComponent
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+<dialog @ref="_dlg" class="modal lightbox" aria-label="@Labels.Viewer" @onkeydown="Key">
+    @if (Index is int i && i >= 0 && i < Images.Count)
+    {
+        <img src="@Images[i].Src" alt="@Images[i].Alt" /><p>@Images[i].Title</p>
+    }
+    <button type="button" class="lb-btn lb-prev" aria-label="@Labels.Previous" @onclick="() => Go(-1)"><Icon Name="arrow" Style="transform:rotate(180deg)" /></button>
+    <button type="button" class="lb-btn lb-next" aria-label="@Labels.Next" @onclick="() => Go(1)"><Icon Name="arrow" /></button>
+    <button type="button" class="lb-btn lb-close" aria-label="@Labels.Close" @onclick="OnClose"><Icon Name="x" /></button>
+</dialog>
+
+@code {
+    public sealed record Image(string Src, string Alt, string Title);
+    public sealed record LightboxLabels(string Previous = "Previous image", string Next = "Next image", string Close = "Close", string Viewer = "Image viewer");
+
+    private ElementReference _dlg;
+    private DotNetObjectReference<Lightbox>? _ref;
+
+    [Parameter, EditorRequired] public IReadOnlyList<Image> Images { get; set; } = [];
+    /// <summary>The image shown, or null when closed.</summary>
+    [Parameter] public int? Index { get; set; }
+    [Parameter] public EventCallback<int?> IndexChanged { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+    [Parameter] public LightboxLabels Labels { get; set; } = new();
+
+    private Task Go(int step) => Index is int i && Images.Count > 0 ? IndexChanged.InvokeAsync((i + step + Images.Count) % Images.Count) : Task.CompletedTask;
+
+    private Task Key(KeyboardEventArgs e) => e.Key switch { "ArrowLeft" => Go(-1), "ArrowRight" => Go(1), _ => Task.CompletedTask };
+
+    [JSInvokable] public Task OnDialogCancel() => OnClose.InvokeAsync();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        _ref ??= DotNetObjectReference.Create(this);
+        await JS.InvokeVoidAsync("ds.dialog", _dlg, Index is not null, _ref);
+    }
+
+    public ValueTask DisposeAsync() { _ref?.Dispose(); Dispose(); return ValueTask.CompletedTask; }
+}

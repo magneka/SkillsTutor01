@@ -1,0 +1,15 @@
+@* The brand logo from design.config.json (copied to wwwroot by scaffold.mjs), or the brand name as a wordmark. *@
+@inject DesignConfig Config
+@{ var file = Footer ? Config.Brand.LogoFooter ?? Config.Brand.Logo : Config.Brand.Logo; }
+@if (file is not null)
+{
+    <img src="@file" alt="@Config.Brand.Name" />
+}
+else
+{
+    <span class="wordmark">@Config.Brand.Name</span>
+}
+
+@code {
+    [Parameter] public bool Footer { get; set; }
+}

@@ -1,0 +1,36 @@
+@* Grouped bar chart (SVG). *@
+@inherits DsComponent
+@{
+    const double W = 560, H = 220, P = 28;
+    var max = Math.Max(100, Series.SelectMany(s => s.Values).DefaultIfEmpty(0).Max());
+    var k = (H - 30) / max;
+    var bw = (W - P) / Math.Max(1, Labels.Count);
+    var gw = (bw - 8) / Math.Max(1, Series.Count);
+}
+<figure class="m-0">
+    <svg class="chart" viewBox="0 0 @N(W) @N(H)" role="img" aria-label="@Label">
+        @foreach (var f in new[] { 0, 0.25, 0.5, 0.75, 1 })
+        {
+            <g><line x1="@N(P)" x2="@N(W)" y1="@N(H - 20 - f * max * k)" y2="@N(H - 20 - f * max * k)" stroke="var(--border)"></line><text x="0" y="@N(H - 16 - f * max * k)">@N(Math.Round(f * max))</text></g>
+        }
+        @for (var i = 0; i < Labels.Count; i++)
+        {
+            var x0 = P + i * bw;
+            <g>
+                @for (var j = 0; j < Series.Count; j++)
+                {
+                    var s = Series[j]; var v = i < s.Values.Count ? s.Values[i] : 0;
+                    <rect x="@N(x0 + 4 + j * gw)" y="@N(H - 20 - v * k)" width="@N(gw - 3)" height="@N(v * k)" rx="3" fill="@s.Color"><title>@s.Name @Labels[i]: @N(v)</title></rect>
+                }
+                <text x="@N(x0 + bw / 2 - 3)" y="@N(H - 4)">@Labels[i]</text>
+            </g>
+        }
+    </svg>
+    <figcaption class="legend">@foreach (var s in Series){<span><i style="background:@s.Color"></i>@s.Name</span>}</figcaption>
+</figure>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<string> Labels { get; set; } = [];
+    [Parameter, EditorRequired] public IReadOnlyList<Series> Series { get; set; } = [];
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+}

@@ -1,0 +1,24 @@
+@* Area/line chart (SVG). *@
+@inherits DsComponent
+@{
+    const double W = 360, H = 180;
+    var max = Values.DefaultIfEmpty(1).Max() * 1.1;
+    var pts = Values.Select((v, i) => (X: i * (W / Math.Max(1, Values.Count - 1)), Y: H - 10 - v / max * (H - 20))).ToList();
+    var path = string.Join(" ", pts.Select((p, i) => (i == 0 ? "M" : "L") + N(p.X) + " " + N(p.Y)));
+}
+<svg class="chart" viewBox="0 0 @N(W) @N(H)" role="img" aria-label="@Label">
+    <defs><linearGradient id="@_id" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="@Color" stop-opacity=".35"></stop><stop offset="1" stop-color="@Color" stop-opacity="0"></stop></linearGradient></defs>
+    <path d="@($"{path} L{N(W)} {N(H)} L0 {N(H)} Z")" fill="url(#@_id)"></path>
+    <path d="@path" fill="none" stroke="@Color" stroke-width="3" stroke-linejoin="round"></path>
+    @foreach (var p in pts)
+    {
+        <circle cx="@N(p.X)" cy="@N(p.Y)" r="3.5" fill="var(--surface)" stroke="@Color" stroke-width="2"></circle>
+    }
+</svg>
+
+@code {
+    private readonly string _id = "lc-" + Guid.NewGuid().ToString("N")[..8];
+    [Parameter, EditorRequired] public IReadOnlyList<double> Values { get; set; } = [];
+    [Parameter] public string Color { get; set; } = "var(--extra1)";
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+}

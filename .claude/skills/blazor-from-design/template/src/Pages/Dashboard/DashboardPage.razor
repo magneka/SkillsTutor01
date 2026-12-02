@@ -1,0 +1,22 @@
+@page "/dashboard"
+@inherits PageBase
+<PageShell Title="@T["title"]" Intro="@T["intro"]">
+    <Row G="4">
+        @foreach (var k in Kpis){<GridCol Xs="12" Sm="6" Xl="3"><KpiCard Label="@k.Label" Value="@k.Value" Delta="@k.Delta" Trend="@k.Trend" Icon="@k.Icon" /></GridCol>}
+        <GridCol Xs="12" Lg="8"><Panel Title="@T["sales"]"><BarChart Label="@T["sales"]" Labels="Months" Series="Sales" /></Panel></GridCol>
+        <GridCol Xs="12" Md="6" Lg="4"><Panel Title="@T["plans"]"><DonutChart Label="@T["plans"]" Center="@Total" Sub="@T["usersShort"]" Parts="Plans" /></Panel></GridCol>
+        <GridCol Xs="12" Md="6" Lg="4"><Panel Title="@T["growth"]"><LineChart Label="@T["growth"]" Values="Growth" /></Panel></GridCol>
+        <GridCol Xs="12" Lg="4"><Panel Title="@T["goals"]">
+            <ProgressBar Label="@T["g.sales"]" Value="82" />
+            <ProgressBar Label="@T["g.customers"]" Value="64" Color="var(--accent-600)" />
+            <ProgressBar Label="@T["g.sla"]" Value="95" Color="var(--success)" />
+        </Panel></GridCol>
+        <GridCol Xs="12" Lg="4"><Panel Title="@T["activity"]">
+            <ul class="activity">
+                @foreach (var (a, g, c) in Activity){<li><span class="dot" style="background:@c"></span><div>@T[a]<br /><small class="text-muted">@T[g]</small></div></li>}
+            </ul>
+        </Panel></GridCol>
+        <GridCol Xs="12"><h3>@T["recent"]</h3><SimpleTable Variant="table-hover table-stack" Caption="@T["recent"]"
+            Head="@(new[] { T["table:c.name"], T["table:c.city"], T["table:c.department"] })" Rows="RecentRows" /></GridCol>
+    </Row>
+</PageShell>

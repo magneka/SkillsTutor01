@@ -1,0 +1,65 @@
+@* WAI-ARIA tabs: arrow keys, Home/End, disabled tabs are skipped. *@
+@inherits DsComponent
+@inject IJSRuntime JS
+<div class="@Cx("tabs", Variant != "underline" ? $"tabs-{Variant}" : null, Color != "default" ? $"tabs-{Color}" : null)" data-tabs>
+    <div @ref="_list" class="tab-list" role="tablist" aria-label="@Label" @onkeydown="Key">
+        @foreach (var t in Items)
+        {
+            <button @ref="_refs[t.Id]" type="button" role="tab" class="tab" id="@($"{_uid}-t-{t.Id}")" aria-controls="@($"{_uid}-p-{t.Id}")"
+                    aria-selected="@(_active == t.Id ? "true" : "false")" aria-disabled="@(t.Disabled ? "true" : null)" tabindex="@(_active == t.Id ? 0 : -1)"
+                    @onclick="() => Click(t)">@t.Label</button>
+        }
+    </div>
+    @foreach (var t in Items)
+    {
+        <div class="tab-panel" role="tabpanel" id="@($"{_uid}-p-{t.Id}")" aria-labelledby="@($"{_uid}-t-{t.Id}")" hidden="@(_active != t.Id)">
+            @if (_active == t.Id){@t.Content}
+        </div>
+    }
+</div>
+
+@code {
+    private readonly string _uid = Ids.Next("tabs");
+    private readonly Dictionary<string, ElementReference> _refs = [];
+    private ElementReference _list;
+    private string? _active;
+    private string? _focus;
+
+    [Parameter, EditorRequired] public IReadOnlyList<TabItem> Items { get; set; } = [];
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    /// <summary>underline | bordered | pills | filled</summary>
+    [Parameter] public string Variant { get; set; } = "underline";
+    /// <summary>default | primary | accent</summary>
+    [Parameter] public string Color { get; set; } = "default";
+    [Parameter] public string? DefaultTab { get; set; }
+    [Parameter] public EventCallback<string> OnChange { get; set; }
+
+    protected override void OnInitialized() => _active = DefaultTab ?? Items.FirstOrDefault(i => !i.Disabled)?.Id;
+
+    private List<TabItem> Enabled => Items.Where(i => !i.Disabled).ToList();
+
+    private Task Click(TabItem t) => t.Disabled ? Task.CompletedTask : Select(t.Id);
+
+    private async Task Select(string id) { _active = id; _focus = id; await OnChange.InvokeAsync(id); }
+
+    private Task Key(KeyboardEventArgs e)
+    {
+        var en = Enabled;
+        if (en.Count == 0) return Task.CompletedTask;
+        var i = en.FindIndex(t => t.Id == _active);
+        return e.Key switch
+        {
+            "ArrowRight" or "ArrowDown" => Select(en[(i + 1 + en.Count) % en.Count].Id),
+            "ArrowLeft" or "ArrowUp" => Select(en[(i - 1 + en.Count) % en.Count].Id),
+            "Home" => Select(en[0].Id),
+            "End" => Select(en[^1].Id),
+            _ => Task.CompletedTask,
+        };
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender) await JS.InvokeVoidAsync("ds.preventKeys", _list, new[] { "ArrowRight", "ArrowLeft", "ArrowUp", "ArrowDown", "Home", "End" });
+        if (_focus is { } f && _refs.TryGetValue(f, out var el)) { _focus = null; await el.FocusAsync(); }
+    }
+}

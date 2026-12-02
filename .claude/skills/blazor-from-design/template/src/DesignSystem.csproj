@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>DesignSystem</RootNamespace>
+    <AssemblyName>DesignSystem</AssemblyName>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
+    <!-- Real ICU collation in the browser: nb/nn sort Æ Ø Å (and Aa) after Z, en sorts Å with A. -->
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <BlazorWebAssemblyLoadAllGlobalizationData>true</BlazorWebAssemblyLoadAllGlobalizationData>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.15" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="10.0.15" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Config and texts are compiled into the app (no fetch at startup); dotnet watch rebuilds when they change. -->
+    <Content Remove="design.config.json;I18n/**/*.json;Pages/**/*.json" />
+    <EmbeddedResource Include="design.config.json" LogicalName="design.config.json" />
+    <EmbeddedResource Include="I18n/locales/*.json" LogicalName="i18n/common/%(Filename).json" />
+    <EmbeddedResource Include="Pages/**/*.json" LogicalName="i18n/pages/%(RecursiveDir)%(Filename).json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="DesignSystem.Tests" />
+  </ItemGroup>
+
+</Project>

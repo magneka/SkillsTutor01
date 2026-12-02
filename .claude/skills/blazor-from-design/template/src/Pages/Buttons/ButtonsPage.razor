@@ -1,0 +1,35 @@
+@page "/buttons"
+@inherits PageBase
+<PageShell Title="@T["title"]" Intro="@T["intro"]">
+    <Demo Title="@T["variants"]" Row>
+        @foreach (var v in Variants){<Button Variant="@v" Tooltip="@T.T("tip", ("name", v))">@v</Button>}
+    </Demo>
+    <Demo Title="@T["outline"]" Row>
+        <Button Appearance="outline" Tooltip="@T["outlineL"]">@T["outlineL"]</Button>
+        <Button Appearance="outline" Variant="secondary" Tooltip="@($"{T["outlineL"]} secondary")">@T["outlineL"] secondary</Button>
+        <Button Appearance="outline" Variant="danger" Tooltip="@($"{T["outlineL"]} danger")">@T["outlineL"] danger</Button>
+        <Button Appearance="ghost" Tooltip="@T["ghost"]">@T["ghost"]</Button>
+        <Button Appearance="link" Tooltip="@T["link"]">@T["link"]</Button>
+    </Demo>
+    <Demo Title="@T["sizes"]" Row>
+        <Button Size="sm" Tooltip="@T["small"]">@T["small"]</Button>
+        <Button Tooltip="@T["default"]">@T["default"]</Button>
+        <Button Size="lg" Tooltip="@T["large"]">@T["large"]</Button>
+        <Button Icon="plus" Tooltip="@T["new"]">@T["new"]</Button>
+        <Button Appearance="outline" IconRight="download" Tooltip="@T["download"]">@T["download"]</Button>
+        <Button IconOnly Icon="edit" aria-label="@T["edit"]" Tooltip="@T["edit"]" />
+        <Button IconOnly Icon="trash" Appearance="outline" Variant="danger" aria-label="@T["common:actions.delete"]" Tooltip="@T["common:actions.delete"]" />
+        <Button IconOnly Icon="heart" Appearance="ghost" aria-label="@T["fav"]" Tooltip="@T["fav"]" />
+        <Button Disabled>@T["disabled"]</Button>
+        <Button Variant="secondary" Loading="_loading" OnClick="FakeSave" Tooltip="@T["loading"]">@T["loading"]</Button>
+    </Demo>
+    <Demo Title="@T["group"]">
+        <ButtonGroup Label="@T["view"]">
+            @foreach (var v in Views)
+            {
+                <Button Appearance="@(_view == v ? "solid" : "outline")" aria-pressed="@(_view == v ? "true" : "false")" OnClick="@(() => _view = v)" Tooltip="@T[v]">@T[v]</Button>
+            }
+        </ButtonGroup>
+        <Button Block Class="mt-4" Tooltip="@T["full"]">@T["full"]</Button>
+    </Demo>
+</PageShell>

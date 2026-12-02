@@ -1,0 +1,30 @@
+@page "/header-footer"
+@inherits PageBase
+<PageShell Title="@T["title"]" Intro="@T["intro"]">
+    <h3>@T["original"]</h3>
+    <div class="site-header site-header-demo" role="presentation">
+        <div class="header-inner">
+            <span class="brand"><Logo /></span>
+            <nav class="main-nav" aria-label="@T["original"]">
+                <ul class="nav-list">
+                    @for (var i = 0; i < SiteNav.Count; i++)
+                    {
+                        var n = SiteNav[i]; var k = i;
+                        if (n.Children is { Count: > 0 })
+                        {
+                            <li class="nav-item has-sub">
+                                <button type="button" class="nav-link" aria-haspopup="true" aria-expanded="@(_open == k ? "true" : "false")" aria-current="@(k == 0 ? "page" : null)"
+                                        @onclick="() => _open = _open == k ? null : k">@n.Label<Icon Name="chevron" /></button>
+                                <ul class="sub-menu">@foreach (var c in n.Children){<li><a href="header-footer#top" @onclick:preventDefault>@c</a></li>}</ul>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item"><a class="nav-link" href="header-footer#top" aria-current="@(k == 0 ? "page" : null)" @onclick:preventDefault>@n.Label</a></li>
+                        }
+                    }
+                </ul>
+            </nav>
+        </div>
+    </div>
+</PageShell>

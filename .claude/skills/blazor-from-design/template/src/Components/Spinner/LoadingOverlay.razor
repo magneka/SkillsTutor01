@@ -1,0 +1,24 @@
+@* Full-page overlay driven by the UiStore; makes the page inert while visible. *@
+@inherits DsComponent
+@inject UiStore Ui
+@inject IJSRuntime JS
+<div class="@Cx("overlay", Ui.OverlayVisible ? "show" : null)" role="alert" aria-live="assertive" aria-hidden="@(Ui.OverlayVisible ? "false" : "true")">
+    @if (Ui.OverlayVisible)
+    {
+        <Spinner Size="lg" Label="@Ui.OverlayText" /><span class="overlay-text">@Ui.OverlayText</span>
+    }
+</div>
+
+@code {
+    [Parameter] public string PageId { get; set; } = "page";
+    private bool? _applied;
+
+    protected override void OnInitialized() => Subscribe(Ui);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_applied == Ui.OverlayVisible) return;
+        _applied = Ui.OverlayVisible;
+        await JS.InvokeVoidAsync("ds.setInert", PageId, Ui.OverlayVisible);
+    }
+}

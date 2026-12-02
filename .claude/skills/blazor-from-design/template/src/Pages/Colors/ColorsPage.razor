@@ -1,0 +1,38 @@
+@page "/colors"
+@inherits PageBase
+<PageShell Title="@T["title"]" Intro="@T["intro"]">
+    <h3>@T["brand"]</h3>
+    <div class="swatch-group">@foreach (var n in BrandTokens){<Swatch Token="@n" Label="@T[$"n.{n}"]" />}</div>
+    <h3>@T["scales"]</h3>
+    @foreach (var n in new[] { "primary", "secondary", "accent" }){<ScaleStrip Name="@n" />}
+    <h3>@T["neutral"]</h3>
+    <div class="swatch-group">@foreach (var n in Neutrals){<Swatch Token="@n" Label="@T[$"n.{n}"]" />}</div>
+    <div class="swatch-group">@foreach (var n in Semantic){<Swatch Token="@n" Label="@T[$"n.{n}"]" />}</div>
+    @if (Surfaces.Count > 0)
+    {
+        <h3>@T["surfaces"]</h3>
+        <p class="text-muted">@T["surfacesIntro"]</p>
+        <Row G="3" Class="mb-5">
+            @for (var i = 0; i < Surfaces.Count; i++)
+            {
+                var s = Surfaces[i];
+                <GridCol Xs="12" Sm="6" Lg="3"><SurfaceSwatch ClassName="@s.ClassName" Label="@(s.Label ?? $"{s.Kind} {i + 1}")" Kind="@s.Kind" Bg="@s.Bg" Fg="@s.Fg" /></GridCol>
+            }
+        </Row>
+    }
+    @if (Sources.Count > 0)
+    {
+        <h3>@T["sources"]</h3>
+        <SimpleTable Variant="table-sm" Caption="@T["sources"]" Head="@(new[] { T["token"], "Hex", T["how"] })" Rows="SourceRows" />
+        @if (Source is not null){<p class="text-muted small">@Source</p>}
+    }
+    <Demo Title="@T["spacing"]">
+        @for (var i = 0; i < Space.Length; i++)
+        {
+            <div class="space-row"><span style="width:90px">--space-@(i + 1)</span><i style="width:@(Space[i])px"></i>@(Space[i])px</div>
+        }
+    </Demo>
+    <Demo Title="@T["radius"]" Row>
+        @foreach (var r in Radii){<div class="radius-box" style="border-radius:@r">@r.Replace("var(", "").Replace(")", "")</div>}
+    </Demo>
+</PageShell>

@@ -1,0 +1,19 @@
+@inherits DsComponent
+@if (Variant == "dots")
+{
+    <span class="dots" role="status" aria-label="@Label"><i></i><i></i><i></i></span>
+}
+else
+{
+    <span class="@Cx("spinner", Size != "md" ? $"spinner-{Size}" : null, Color != "primary" ? $"spinner-{Color}" : null)" role="status" aria-label="@Label"></span>
+}
+
+@code {
+    /// <summary>sm | md | lg</summary>
+    [Parameter] public string Size { get; set; } = "md";
+    /// <summary>primary | accent | secondary</summary>
+    [Parameter] public string Color { get; set; } = "primary";
+    /// <summary>ring | dots</summary>
+    [Parameter] public string Variant { get; set; } = "ring";
+    [Parameter] public string Label { get; set; } = "Loading";
+}

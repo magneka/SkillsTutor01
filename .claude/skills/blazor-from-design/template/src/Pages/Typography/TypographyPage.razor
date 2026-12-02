@@ -1,0 +1,18 @@
+@page "/typography"
+@inherits PageBase
+<PageShell Title="@T["title"]" Intro="@Config.Fonts.Note">
+    @foreach (var f in Fonts)
+    {
+        <FontSpecimen Family="@f.Family" Weights="f.Weights" Role="@string.Join(" · ", f.Roles.Select(r => T[$"r.{r}"]))"
+                      Sample="@(f.Mono ? "const x = await fetch(url); // 0O 1lI {}" : "The quick brown fox jumps over the lazy dog")" />
+    }
+    <Demo Title="@T["headings"]">
+        <h1>@T["h1"]</h1><h2>@T["h2"]</h2><h3>@T["h3"]</h3><h4>@T["h4"]</h4><h5>@T["h5"]</h5><h6>@T["h6"]</h6>
+        <p class="lead">@T["lead"]</p>
+        <p>@((MarkupString)T["body"])</p>
+        <blockquote>@T["quote"]</blockquote>
+    </Demo>
+    <Demo Title="@T["code"]">
+        <pre><code>@CodeSample</code></pre>
+    </Demo>
+</PageShell>

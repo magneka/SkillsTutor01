@@ -1,0 +1,81 @@
+@* Sticky header in the site's own menu style. It routes between the design-system pages; groups are dropdowns; the current page and its group get aria-current. *@
+@inherits DsComponent
+@implements IAsyncDisposable
+@inject NavigationManager Nav
+@inject DesignConfig Config
+@inject ToastStore Toasts
+@inject IJSRuntime JS
+<header class="site-header" id="top">
+    <div class="container-xl header-inner">
+        <a class="brand" href="./" aria-label="@($"{Config.Brand.Name} – {T["app.home"]}")"><Logo /></a>
+        <button type="button" class="nav-toggle" aria-expanded="@(_mobile ? "true" : "false")" aria-controls="main-nav" aria-label="@T["app.openMenu"]" @onclick="() => _mobile = !_mobile">
+            <Icon Name="menu" />
+        </button>
+        <nav id="main-nav" @ref="_nav" class="@Cx("main-nav", _mobile ? "open" : null)" aria-label="@T["app.designSystem"]">
+            <ul class="nav-list">
+                @foreach (var e in Entries)
+                {
+                    if (e.IsGroup)
+                    {
+                        var current = e.Children!.Any(c => Navigation.IsCurrent(c.Path, Path));
+                        <li class="nav-item has-sub">
+                            <button type="button" class="nav-link" aria-haspopup="true" aria-expanded="@(_open == e.Key ? "true" : "false")" aria-current="@(current ? "page" : null)"
+                                    @onclick="() => _open = _open == e.Key ? null : e.Key">@T[$"menu.{e.Key}"]<Icon Name="chevron" /></button>
+                            <ul class="sub-menu">
+                                @foreach (var c in e.Children!)
+                                {
+                                    <li><a href="@Navigation.Href(c.Path)" aria-current="@(Navigation.IsCurrent(c.Path, Path) ? "page" : null)">@T[$"menu.{c.Key}"]</a></li>
+                                }
+                            </ul>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="nav-item"><a class="nav-link" href="@Navigation.Href(e.Path!)" aria-current="@(Navigation.IsCurrent(e.Path!, Path) ? "page" : null)">@T[$"menu.{e.Key}"]</a></li>
+                    }
+                }
+            </ul>
+            <LanguageSwitcher />
+            <form class="nav-search" role="search" @onsubmit="Search" @onsubmit:preventDefault>
+                <input type="search" name="q" placeholder="@T["app.search"]" aria-label="@T["app.search"]" @bind="_q" />
+                <button type="submit" aria-label="@T["app.search"]"><Icon Name="search" /></button>
+            </form>
+        </nav>
+    </div>
+</header>
+
+@code {
+    [Parameter] public IReadOnlyList<Navigation.NavEntry> Entries { get; set; } = Navigation.Nav;
+
+    private string? _open;
+    private bool _mobile;
+    private string _q = "";
+    private ElementReference _nav;
+    private DotNetObjectReference<TopMenu>? _ref;
+
+    private string Path => Nav.ToBaseRelativePath(Nav.Uri);
+
+    protected override void OnInitialized() => Nav.LocationChanged += OnLocationChanged;
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e) { _open = null; _mobile = false; _ = InvokeAsync(StateHasChanged); }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        _ref = DotNetObjectReference.Create(this);
+        await JS.InvokeVoidAsync("ds.onOutside", _nav, _ref, nameof(CloseMenus));
+    }
+
+    /// <summary>Called from JS on a click outside the menu or Escape.</summary>
+    [JSInvokable] public void CloseMenus() { if (_open is null) return; _open = null; StateHasChanged(); }
+
+    private void Search() => Toasts.Info(T.T("app.searchToast", ("q", string.IsNullOrWhiteSpace(_q) ? "…" : _q)));
+
+    public async ValueTask DisposeAsync()
+    {
+        Nav.LocationChanged -= OnLocationChanged;
+        try { await JS.InvokeVoidAsync("ds.offOutside", _nav); } catch (JSDisconnectedException) { } catch (InvalidOperationException) { }
+        _ref?.Dispose();
+        Dispose();
+    }
+}

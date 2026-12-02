@@ -1,0 +1,30 @@
+@page "/modals"
+@inherits PageBase
+<PageShell Title="@T["title"]" Intro="@T["intro"]">
+    <Demo Row>
+        <Button OnClick="@(() => _open = "okcancel")" data-modal-open="dlg-okcancel">@T["okcancel"]</Button>
+        <Button Variant="danger" OnClick="@(() => _open = "confirm")" data-modal-open="dlg-confirm">@T["confirm"]</Button>
+        <Button Variant="info" OnClick="@(() => _open = "alert")" data-modal-open="dlg-alert">@T["alert"]</Button>
+        <Button Appearance="outline" OnClick="@(() => _open = "form")" data-modal-open="dlg-form">@T["form"]</Button>
+    </Demo>
+    <ConfirmDialog Id="dlg-okcancel" Open="@(_open == "okcancel")" Title="@T["saveT"]" Message="@T["saveM"]" OnConfirm="@(() => Close("ok"))" OnCancel="@(() => Close("cancel"))" />
+    <ConfirmDialog Id="dlg-confirm" Open="@(_open == "confirm")" Kind="danger" Icon="trash" Title="@T["deleteT"]" Message="@T["deleteM"]" ConfirmLabel="@T["common:actions.delete"]"
+                   OnConfirm="@(() => Close("delete"))" OnCancel="@(() => Close("cancel"))" />
+    <ConfirmDialog Id="dlg-alert" Open="@(_open == "alert")" Alert Kind="info" Icon="alert" Title="@T["alertT"]" Message="@T["alertM"]" OnConfirm="@(() => Close("ok"))" OnCancel="@(() => Close("escape"))" />
+    <Modal Id="dlg-form" Open="@(_open == "form")" Size="lg" Title="@T["inviteT"]" OnClose="CancelForm">
+        <form novalidate @onsubmit="Submit">
+            <FormAlert Count="Form.VisibleErrorCount" />
+            <Row>
+                <GridCol Xs="12" Md="6"><TextField Label="@T["name"]" Required Help="@T["nameH"]" Error="@Err("name")" Value="@Form.Get("name")" ValueChanged="@(v => Form.Set("name", v))" name="name" /></GridCol>
+                <GridCol Xs="12" Md="6"><TextField Label="@T["email"]" Type="email" Required Help="@T["emailH"]" Error="@Err("email")" Value="@Form.Get("email")" ValueChanged="@(v => Form.Set("email", v))" name="email" /></GridCol>
+                <GridCol Xs="12"><SelectField Label="@T["role"]" Required Placeholder="@T["choose"]" Help="@T["roleH"]" Error="@Err("role")" Value="@Form.Get("role")" ValueChanged="@(v => Form.Set("role", v))"
+                                          Options="@InviteForm.Roles.Select(r => new Option(r, T[$"r.{r}"])).ToList()" name="role" /></GridCol>
+            </Row>
+            <div class="modal-footer" style="margin:0 calc(-1 * var(--space-5)) calc(-1 * var(--space-5))">
+                <Button Appearance="ghost" OnClick="CancelForm">@T["common:actions.cancel"]</Button>
+                <Button Appearance="outline" OnClick="Form.Reset">@T["common:actions.reset"]</Button>
+                <Button Type="submit" Disabled="!Form.IsValid">@T["common:actions.save"]</Button>
+            </div>
+        </form>
+    </Modal>
+</PageShell>

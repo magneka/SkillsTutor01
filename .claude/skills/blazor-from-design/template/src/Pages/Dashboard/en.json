@@ -1,0 +1,30 @@
+{
+  "title": "Dashboard",
+  "intro": "KPI cards, charts and tables composed on the grid.",
+  "revenue": "Revenue",
+  "users": "Active users",
+  "tickets": "Open tickets",
+  "satisfaction": "Satisfaction",
+  "vsLast": "vs last month",
+  "sinceY": "since yesterday",
+  "sales": "Monthly sales",
+  "thisYear": "This year",
+  "lastYear": "Last year",
+  "plans": "Users by plan",
+  "usersShort": "users",
+  "growth": "Growth",
+  "goals": "Goals",
+  "g": {
+    "sales": "Sales target",
+    "customers": "New customers",
+    "sla": "Support SLA"
+  },
+  "activity": "Activity",
+  "act1": "Grace closed ticket #482",
+  "act2": "Alan deployed version 2.4",
+  "act3": "Ada invited 3 users",
+  "ago1": "5 min ago",
+  "ago2": "1 hour ago",
+  "ago3": "Yesterday",
+  "recent": "Recent hires"
+}

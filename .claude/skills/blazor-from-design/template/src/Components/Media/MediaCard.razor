@@ -1,0 +1,43 @@
+@* Image with caption, hover zoom, click-to-open (lightbox) and a context menu (right click, ContextMenu key or Shift+F10). *@
+@inherits DsComponent
+@inject IJSRuntime JS
+<figure class="@Cx("media-card", Variant != "default" ? $"media-{Variant}" : null)" style="@(Ratio is null ? null : $"--ar:{Ratio}")">
+    <button @ref="_btn" type="button" class="media-frame" aria-label="@($"{OpenLabel}: {Title}")" @onclick="OnOpen"
+            @oncontextmenu="Context" @oncontextmenu:preventDefault="OnMenu.HasDelegate" @onkeydown="Key">
+        <img src="@Src" alt="@(Alt ?? Title)" />
+    </button>
+    <figcaption><b>@Title</b>@Caption</figcaption>
+</figure>
+
+@code {
+    private ElementReference _btn;
+
+    [Parameter, EditorRequired] public string Src { get; set; } = "";
+    [Parameter] public string? Alt { get; set; }
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter] public string? Caption { get; set; }
+    /// <summary>CSS aspect ratio, e.g. "16/9", "4/5", "1"</summary>
+    [Parameter] public string? Ratio { get; set; }
+    /// <summary>default | framed | overlay | rounded</summary>
+    [Parameter] public string Variant { get; set; } = "default";
+    [Parameter] public EventCallback OnOpen { get; set; }
+    /// <summary>Right click, ContextMenu key or Shift+F10: x/y in viewport pixels.</summary>
+    [Parameter] public EventCallback<(double X, double Y)> OnMenu { get; set; }
+    [Parameter] public string OpenLabel { get; set; } = "Open image";
+
+    private Task Context(MouseEventArgs e) => OnMenu.InvokeAsync((e.ClientX, e.ClientY));
+
+    private async Task Key(KeyboardEventArgs e)
+    {
+        if (!OnMenu.HasDelegate || !(e.Key == "ContextMenu" || (e.ShiftKey && e.Key == "F10"))) return;
+        var r = await JS.InvokeAsync<Rect>("ds.rect", _btn);
+        await OnMenu.InvokeAsync((r.Left + 20, r.Top + 20));
+    }
+
+    private sealed record Rect(double Left, double Top, double Width, double Height);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender) await JS.InvokeVoidAsync("ds.preventKeys", _btn, new[] { "ContextMenu", "Shift+F10" });
+    }
+}

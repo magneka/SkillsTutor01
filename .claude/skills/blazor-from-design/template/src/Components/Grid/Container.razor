@@ -1,0 +1,9 @@
+@inherits DsComponent
+<div class="@Cx(Fluid ? "container-fluid" : "container-xl", Class)" @attributes="Attributes">@ChildContent</div>
+
+@code {
+    [Parameter] public bool Fluid { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+}

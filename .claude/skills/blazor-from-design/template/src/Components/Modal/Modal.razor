@@ -1,0 +1,40 @@
+@* Native <dialog>: focus trap, Esc or a backdrop click calls OnClose, focus returns to the opener. *@
+@inherits DsComponent
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+<dialog @ref="_dlg" id="@Id" class="@Cx("modal", Size == "lg" ? "modal-lg" : null, Class)" aria-label="@Title">
+    <div class="modal-header"><h2>@Title</h2><button type="button" class="btn btn-ghost btn-icon btn-sm" aria-label="@T["actions.close"]" @onclick="OnClose"><Icon Name="x" /></button></div>
+    <div class="modal-body">@ChildContent</div>
+    @if (Footer is not null)
+    {
+        <div class="modal-footer">@Footer</div>
+    }
+</dialog>
+
+@code {
+    private ElementReference _dlg;
+    private DotNetObjectReference<Modal>? _ref;
+    private bool? _shown;
+
+    [Parameter] public bool Open { get; set; }
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter] public EventCallback OnClose { get; set; }
+    /// <summary>md | lg</summary>
+    [Parameter] public string Size { get; set; } = "md";
+    [Parameter] public RenderFragment? Footer { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter] public string? Id { get; set; }
+
+    [JSInvokable] public Task OnDialogCancel() => OnClose.InvokeAsync();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_shown == Open) return;
+        _shown = Open;
+        _ref ??= DotNetObjectReference.Create(this);
+        await JS.InvokeVoidAsync("ds.dialog", _dlg, Open, _ref);
+    }
+
+    public ValueTask DisposeAsync() { _ref?.Dispose(); Dispose(); return ValueTask.CompletedTask; }
+}

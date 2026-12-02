@@ -1,0 +1,17 @@
+@* The language is kept in the LanguageStore; the layout cascades the new texts (no reload). *@
+@inherits DsComponent
+@inject LanguageStore Language
+<label class="lang-switch">
+    <Icon Name="globe" />
+    <span class="sr-only">@T["app.language"]</span>
+    <select value="@Language.Language" @onchange="Change">
+        @foreach (var l in Language.Languages)
+        {
+            <option value="@l" selected="@(l == Language.Language)">@T[$"lang.{l}"]</option>
+        }
+    </select>
+</label>
+
+@code {
+    private void Change(ChangeEventArgs e) => Language.SetLanguage(e.Value?.ToString() ?? "");
+}

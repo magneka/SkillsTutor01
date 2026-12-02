@@ -1,0 +1,30 @@
+@* <Button Variant="danger" Appearance="outline" Size="sm" Icon="trash" OnClick="…">Delete</Button>. Extra attributes (aria-*, data-*) go on the <button>. *@
+@inherits DsComponent
+<button type="@Type" class="@Classes" data-tip="@Tooltip" aria-busy="@(Loading ? "true" : null)" disabled="@Disabled" @onclick="OnClick" @attributes="Attributes">@if (Icon is not null){<Icon Name="@Icon" />}@ChildContent@if (IconRight is not null){<Icon Name="@IconRight" />}</button>
+
+@code {
+    /// <summary>primary | secondary | accent | success | warning | danger | info</summary>
+    [Parameter] public string Variant { get; set; } = "primary";
+    /// <summary>solid | outline | ghost | link</summary>
+    [Parameter] public string Appearance { get; set; } = "solid";
+    /// <summary>sm | md | lg</summary>
+    [Parameter] public string Size { get; set; } = "md";
+    [Parameter] public string? Icon { get; set; }
+    [Parameter] public string? IconRight { get; set; }
+    /// <summary>Icon-only button: give it an aria-label.</summary>
+    [Parameter] public bool IconOnly { get; set; }
+    [Parameter] public bool Loading { get; set; }
+    [Parameter] public bool Block { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+    /// <summary>Hover message (tooltip).</summary>
+    [Parameter] public string? Tooltip { get; set; }
+    /// <summary>button | submit | reset</summary>
+    [Parameter] public string Type { get; set; } = "button";
+    [Parameter] public string? Class { get; set; }
+    [Parameter] public EventCallback<MouseEventArgs> OnClick { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? Attributes { get; set; }
+
+    private string Classes => Cx("btn", Variant != "primary" ? $"btn-{Variant}" : null, Appearance != "solid" ? $"btn-{Appearance}" : null,
+        Size != "md" ? $"btn-{Size}" : null, IconOnly ? "btn-icon" : null, Block ? "btn-block" : null, Loading ? "is-loading" : null, Class);
+}

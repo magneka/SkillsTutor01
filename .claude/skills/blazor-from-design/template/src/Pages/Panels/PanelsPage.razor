@@ -1,0 +1,65 @@
+@page "/panels"
+@inherits PageBase
+<PageShell Title="@T["title"]" Intro="@T["intro"]">
+    <Demo Title="@T["styles"]">
+        <Row G="4">
+            @foreach (var v in Variants)
+            {
+                var plain = v is "edge" or "dashed";
+                <GridCol Xs="12" Md="6" Lg="4">
+                    <Panel Variant="@v" Title="@(plain ? null : v)" Footer="@(v is "default" or "dark" ? Text(T["footer"]) : null)">
+                        @if (plain){<h4>@v</h4>}<p>@T["body"]</p>
+                    </Panel>
+                </GridCol>
+            }
+        </Row>
+    </Demo>
+    <Demo Title="@T["gridIn"]">
+        <Panel Variant="thick" Icon="user" Title="@T["profile"]">
+            <Footer><div class="d-flex justify-between align-center flex-wrap gap-2"><span>@T["updated"]</span><Button Size="sm">@T["edit"]</Button></div></Footer>
+            <ChildContent>
+                <Row G="4">
+                    <GridCol Xs="12" Md="4"><h4>@T["contact"]</h4><p>Kari Nordmann<br />kari@example.com</p></GridCol>
+                    <GridCol Xs="12" Md="4"><h4>@T["plan"]</h4><p><span class="badge">Business</span></p></GridCol>
+                    <GridCol Xs="12" Md="4"><h4>@T["usage"]</h4><ProgressBar Value="72" Label="@T["used"]" /></GridCol>
+                </Row>
+            </ChildContent>
+        </Panel>
+    </Demo>
+    @if (SiteCards.Count > 0)
+    {
+        <Demo Title="@T["site"]">
+            <Row G="4">@foreach (var s in SiteCards){<GridCol Xs="12" Md="6" Lg="4"><Panel Surface="s.N" Title="@(s.Label ?? $"Card {s.N}")"><p>@T["siteText"] <code>.surface-@s.N</code></p></Panel></GridCol>}</Row>
+        </Demo>
+    }
+    <Demo Title="@T["alerts"]">
+        <Alert Type="info" Title="@T["a.infoT"]">@T["a.info"]</Alert>
+        <Alert Type="success" Title="@T["a.successT"]">@T["a.success"]</Alert>
+        <Alert Type="warning" Title="@T["a.warningT"]">@T["a.warning"]</Alert>
+        <Alert Type="danger" Title="@T["a.dangerT"]" Dismissible>@T["a.danger"]</Alert>
+        <Alert Type="primary" Dismissible>@T["a.primary"]</Alert>
+    </Demo>
+    <Demo Title="@T["toasts"]" Row>
+        <Button Variant="secondary" OnClick="@(() => Notify("info"))">@T["b.info"]</Button>
+        <Button Variant="success" OnClick="@(() => Notify("success"))">@T["b.success"]</Button>
+        <Button Variant="danger" OnClick="@(() => Notify("error"))">@T["b.error"]</Button>
+    </Demo>
+    <Demo Title="@T["jumbos"]">
+        <Jumbotron Title="@T["j.primary"]">
+            <ChildContent>@T["j.text"]</ChildContent>
+            <Actions><Button Size="lg" Variant="accent">@T["j.start"]</Button></Actions>
+        </Jumbotron>
+        <Jumbotron Variant="secondary" Title="@T["j.secondary"]">@T["j.text"]</Jumbotron>
+        <Row G="4">
+            <GridCol Xs="12" Md="6"><Jumbotron Variant="accent" Size="sm" Class="mb-0" Title="@T["j.accent"]" /></GridCol>
+            <GridCol Xs="12" Md="6"><Jumbotron Variant="outline" Size="sm" Class="mb-0" Title="@T["j.outline"]" /></GridCol>
+        </Row>
+        <Jumbotron Variant="gradient" Class="mt-4" Title="@T["j.gradient"]">@T["j.text"]</Jumbotron>
+    </Demo>
+    @if (SiteBands.Count > 0)
+    {
+        <Demo Title="@T["siteBands"]">
+            @foreach (var s in SiteBands){<Jumbotron Size="sm" Surface="s.N" Title="@(s.Label ?? $"Section {s.N}")">@T["siteBandText"]</Jumbotron>}
+        </Demo>
+    }
+</PageShell>

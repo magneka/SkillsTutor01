@@ -1,0 +1,9 @@
+@* A demo block with an optional heading; Row lays the children out in a wrapping row. *@
+@if (!string.IsNullOrEmpty(Title)){<h3>@Title</h3>}
+<div class="@(Row ? "demo demo-row mb-5" : "demo mb-5")" style="border-radius:var(--radius-lg)">@ChildContent</div>
+
+@code {
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public bool Row { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

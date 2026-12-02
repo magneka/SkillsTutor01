@@ -1,0 +1,7 @@
+@* Routes: every page has @page "/<path>" (see Navigation.cs). Unknown paths show the home page, like the SPA templates. *@
+<Router AppAssembly="@typeof(App).Assembly" NotFoundPage="typeof(Pages.Home.HomePage)">
+    <Found Context="routeData">
+        <RouteView RouteData="@routeData" DefaultLayout="@typeof(Layout.MainLayout)" />
+        <FocusOnNavigate RouteData="@routeData" Selector="main h1" />
+    </Found>
+</Router>

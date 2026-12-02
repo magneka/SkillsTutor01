@@ -1,0 +1,11 @@
+/* ===== Colours, spacing, radius ===== */
+.swatch-group{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:var(--space-4);margin-bottom:var(--space-5)}
+.swatch{border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;background:var(--surface)}
+.swatch-chip{height:84px;display:flex;align-items:flex-end;padding:8px;font:600 .75rem var(--font-mono)}
+.swatch-meta{padding:8px 10px;font-size:.8rem;line-height:1.4}.swatch-meta b{display:block;font-size:.9rem}.swatch-meta code{font-size:.75rem;background:none;padding:0}
+.scale-strip{display:grid;grid-template-columns:repeat(10,1fr);border-radius:var(--radius);overflow:hidden;margin-bottom:var(--space-3);border:1px solid var(--border)}
+.scale-strip span{height:44px;display:flex;align-items:flex-end;padding:4px;font:500 .65rem var(--font-mono)}
+.space-row{display:flex;align-items:center;gap:var(--space-4);margin-bottom:6px;font:.8rem var(--font-mono)}.space-row i{display:block;height:14px;background:var(--primary);border-radius:2px}
+.radius-box{width:96px;height:72px;background:var(--primary-100);border:2px solid var(--primary);display:flex;align-items:center;justify-content:center;font:.75rem var(--font-mono)}
+
+
