@@ -1,5 +1,7 @@
 #!/usr/bin/env node
-// Usage: node verify.mjs <app-folder> [--skip-tests] [--skip-build]
+// Usage: node verify.mjs <app-folder> [--skip-tests] [--skip-build] [--docker]
+// Uses the local .NET SDK when it is new enough, otherwise (or with --docker) builds, tests and runs the app in the official
+// mcr.microsoft.com/dotnet/sdk image; build output then stays in a Docker volume. Chrome always runs on the host.
 // 1. dotnet build (compiles C# and every Razor view), 2. dotnet test (xUnit: units, tag helpers, every page in every language),
 // 3. starts the built app on a free port and drives headless Chrome/Edge through every route:
 // theme colour, active menu, table (10,000 rows, Norwegian sorting), language switch, live form validation + drafts,
@@ -15,7 +17,21 @@ const app = path.resolve(args.find((a) => !a.startsWith('--')) || '.');
 const src = path.join(app, 'src');
 const ok = [], fail = [];
 const strip = (s) => s.replace(/\x1b\[[0-9;]*m/g, '');
-const run = (cmd) => { try { return { ok: true, out: execSync(cmd, { cwd: app, stdio: 'pipe', encoding: 'utf8', maxBuffer: 64 << 20 }) }; } catch (e) { return { ok: false, out: `${e.stdout || ''}${e.stderr || ''}` }; } };
+const sh = (cmd) => { try { return { ok: true, out: execSync(cmd, { cwd: app, stdio: 'pipe', encoding: 'utf8', maxBuffer: 64 << 20 }) }; } catch (e) { return { ok: false, out: `${e.stdout || ''}${e.stderr || ''}` }; } };
+
+// .NET: local SDK, or the official SDK image when the local one is missing/too old
+const tfm = (fs.readFileSync(path.join(src, 'DesignSystem.csproj'), 'utf8').match(/<TargetFramework>([^<]+)</) || [])[1] || 'net10.0';
+const major = Number(tfm.replace(/^net/, '').split('.')[0]);
+const localOk = sh('dotnet --list-sdks').out?.split('\n').some((l) => Number(l.split('.')[0]) >= major);
+const docker = flags.has('--docker') || !localOk;
+const image = `mcr.microsoft.com/dotnet/sdk:${major}.0`;
+const volume = `aspmvc-verify-${path.basename(app).toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+const dockerArgs = ['-v', `${app}:/w`, '-v', `${volume}:/artifacts`, '-w', '/w', '-e', 'UseArtifactsOutput=true', '-e', 'ArtifactsPath=/artifacts',
+  '-e', 'NUGET_PACKAGES=/artifacts/nuget', '-e', 'DOTNET_NOLOGO=1', '-e', 'DOTNET_CLI_TELEMETRY_OPTOUT=1'];
+const q = (a) => `'${a.replace(/'/g, `'\\''`)}'`;
+const run = (cmd) => sh(docker ? `docker run --rm ${dockerArgs.map(q).join(' ')} ${image} ${cmd}` : cmd);
+if (docker && !sh('docker info --format "{{.ServerVersion}}"').ok) { console.log(`FAIL: no .NET ${major} SDK and Docker is not running`); process.exit(1); }
+if (docker) console.log(`using ${image} in Docker (build output in volume ${volume})`);
 const report = () => {
   console.log(`PASS (${ok.length}): ${ok.join('; ')}`);
   console.log(fail.length ? `FAIL (${fail.length}):\n  ${fail.join('\n  ')}` : 'FAIL: none');
@@ -23,7 +39,7 @@ const report = () => {
 
 if (!flags.has('--skip-build')) {
   const t0 = Date.now(), b = run('dotnet build -c Release --nologo -v q');
-  if (b.ok) ok.push(`build incl. Razor views (${((Date.now() - t0) / 1000).toFixed(1)} s)`);
+  if (b.ok) ok.push(`build incl. Razor views${docker ? ' in Docker' : ''} (${((Date.now() - t0) / 1000).toFixed(1)} s)`);
   else { fail.push('build failed:\n    ' + [...new Set(strip(b.out).split('\n').filter((l) => /error/i.test(l)).map((l) => l.trim()))].slice(0, 15).join('\n    ')); report(); process.exit(1); }
 }
 if (!flags.has('--skip-tests')) {
@@ -34,18 +50,24 @@ if (!flags.has('--skip-tests')) {
   if (!t.ok) fail.push(out.split('\n').filter((l) => /\[FAIL\]|Assert|Expected|Actual|error/i.test(l)).slice(0, 14).map((l) => l.trim()).join('\n    '));
 }
 
-const dll = path.join(src, 'bin', 'Release', 'net9.0', 'DesignSystem.dll');
-if (!fs.existsSync(dll)) { fail.push(`no ${path.relative(app, dll)} (build first)`); report(); process.exit(1); }
+const dll = path.join(src, 'bin', 'Release', tfm, 'DesignSystem.dll');
+if (!docker && !fs.existsSync(dll)) { fail.push(`no ${path.relative(app, dll)} (build first)`); report(); process.exit(1); }
 
 const port = await new Promise((r) => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => r(p)); }); });
 const base = `http://127.0.0.1:${port}`;
-const server = spawn('dotnet', [dll, '--urls', base, '--contentRoot', src], { cwd: src, env: { ...process.env, ASPNETCORE_ENVIRONMENT: 'Production', DOTNET_NOLOGO: '1' }, stdio: ['ignore', 'pipe', 'pipe'] });
+const container = `${volume}-app`;
+if (docker) sh(`docker rm -f ${container}`);
+const server = docker
+  ? spawn('docker', ['run', '--rm', '--name', container, '-p', `127.0.0.1:${port}:8080`, ...dockerArgs, '-e', 'ASPNETCORE_ENVIRONMENT=Production', '-e', 'ASPNETCORE_URLS=http://0.0.0.0:8080',
+    image, 'dotnet', '/artifacts/bin/DesignSystem/release/DesignSystem.dll', '--contentRoot', '/w/src'], { stdio: ['ignore', 'pipe', 'pipe'] })
+  : spawn('dotnet', [dll, '--urls', base, '--contentRoot', src], { cwd: src, env: { ...process.env, ASPNETCORE_ENVIRONMENT: 'Production', DOTNET_NOLOGO: '1' }, stdio: ['ignore', 'pipe', 'pipe'] });
+const stopServer = () => { server.kill(); if (docker) sh(`docker rm -f ${container}`); };
 let serverLog = '';
 server.stdout.on('data', (d) => { serverLog += d; });
 server.stderr.on('data', (d) => { serverLog += d; });
 let up = false;
 for (let i = 0; i < 150 && !up; i++) { try { up = (await fetch(base + '/')).ok; } catch { await sleep(200); } }
-if (!up) { fail.push('app did not start:\n' + serverLog.slice(-1500)); server.kill(); report(); process.exit(1); }
+if (!up) { fail.push('app did not start:\n' + serverLog.slice(-1500)); stopServer(); report(); process.exit(1); }
 
 const config = JSON.parse(fs.readFileSync(path.join(src, 'design.config.json'), 'utf8'));
 const routes = ['/', '/colors', '/typography', '/grid', '/buttons', '/tabs', '/forms', '/table', '/modals', '/spinner', '/panels', '/media', '/dashboard', '/header-footer'];
@@ -143,7 +165,7 @@ try {
   (mob.overflow ? fail : ok).push('no horizontal scroll at 390px');
 } catch (e) {
   fail.push(`browser check crashed: ${e.message}`);
-} finally { await page.close(); server.kill(); }
+} finally { await page.close(); stopServer(); }
 
 const errs = [...new Set(errors)].filter((e) => !/favicon|net::ERR|Failed to load resource|fonts\.g|flower\.mp4/i.test(e));
 if (errs.length) fail.push('console errors: ' + errs.slice(0, 5).join(' | '));

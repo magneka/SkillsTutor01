@@ -6,7 +6,7 @@
       "type": "coreclr",
       "request": "launch",
       "preLaunchTask": "build",
-      "program": "${workspaceFolder}/src/bin/Debug/net9.0/DesignSystem.dll",
+      "program": "${workspaceFolder}/src/bin/Debug/net10.0/DesignSystem.dll",
       "args": ["--urls", "http://0.0.0.0:5080"],
       "cwd": "${workspaceFolder}/src",
       "env": { "ASPNETCORE_ENVIRONMENT": "Development" },

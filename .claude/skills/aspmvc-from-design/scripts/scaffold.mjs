@@ -4,7 +4,7 @@
 //  - splits the design system's own CSS into the matching src/wwwroot/css files (identical look, radius, surfaces)
 //  - writes src/design.config.json (colours, fonts, shape, menu labels, surfaces, table + i18n settings, all CSS vars)
 //  - copies the logo(s) to src/wwwroot/, writes the README
-//  --install: dotnet restore (needs the .NET 9 SDK or newer)
+//  --install: dotnet restore with the local .NET 10 SDK, or in the official SDK image (Docker) when there is none
 import fs from 'node:fs';
 import path from 'node:path';
 import { execSync } from 'node:child_process';
@@ -104,7 +104,7 @@ fs.writeFileSync(path.join(out, 'src/design.config.json'), JSON.stringify(config
 if (!intoTemplate) {
   fs.writeFileSync(path.join(out, 'README.md'), `# ${name} design system (ASP.NET Core MVC)
 
-Generated from \`${path.relative(process.cwd(), ds) || ds}\` by the aspmvc-from-design skill. .NET 9, Razor views, tag helpers, vanilla JS.
+Generated from \`${path.relative(process.cwd(), ds) || ds}\` by the aspmvc-from-design skill. .NET 10, Razor views, tag helpers, vanilla JS.
 
 - \`dotnet watch --project src\` – start with hot reload (http://localhost:5080)
 - \`dotnet test\` – unit, component and page tests (xUnit)
@@ -122,9 +122,16 @@ console.log(`  css: ${Object.entries(files).filter(([, t]) => t.length > 80).len
 // ---------- 6. install ----------
 if (flags.has('--install') && !intoTemplate) {
   const t0 = Date.now();
+  const major = Number(((fs.readFileSync(path.join(out, 'src/DesignSystem.csproj'), 'utf8').match(/<TargetFramework>net(\d+)/) || [])[1]) || 10);
   let sdks = '';
-  try { sdks = execSync('dotnet --list-sdks', { encoding: 'utf8' }); } catch { console.error('dotnet is missing: install the .NET 9 SDK from https://dotnet.microsoft.com/download'); process.exit(1); }
-  if (!sdks.split('\n').some((l) => Number(l.split('.')[0]) >= 9)) { console.error(`The .NET 9 SDK (or newer) is needed. Installed:\n${sdks}`); process.exit(1); }
-  execSync('dotnet restore --nologo', { cwd: out, stdio: 'inherit' });
+  try { sdks = execSync('dotnet --list-sdks', { encoding: 'utf8' }); } catch { /* no local .NET */ }
+  if (sdks.split('\n').some((l) => Number(l.split('.')[0]) >= major)) execSync('dotnet restore --nologo', { cwd: out, stdio: 'inherit' });
+  else {
+    // No local SDK: restore once in the official image (output in a Docker volume, nothing in the project), so verify.mjs can build there too.
+    try { execSync('docker info', { stdio: 'ignore' }); } catch { console.error(`Needs the .NET ${major} SDK (https://dotnet.microsoft.com/download) or a running Docker.`); process.exit(1); }
+    const vol = `aspmvc-verify-${path.basename(out).toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+    console.log(`  no local .NET ${major} SDK: restoring in mcr.microsoft.com/dotnet/sdk:${major}.0 (volume ${vol})`);
+    execSync(`docker run --rm -v "${out}:/w" -v ${vol}:/artifacts -w /w -e UseArtifactsOutput=true -e ArtifactsPath=/artifacts -e NUGET_PACKAGES=/artifacts/nuget -e DOTNET_NOLOGO=1 mcr.microsoft.com/dotnet/sdk:${major}.0 dotnet restore`, { stdio: 'inherit' });
+  }
   console.log(`INSTALLED in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
 }

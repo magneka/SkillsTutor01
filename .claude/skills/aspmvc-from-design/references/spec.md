@@ -2,7 +2,7 @@
 
 | Requirement | Implementation |
 |---|---|
-| ASP.NET Core MVC, C# everywhere | `template/`: .NET 9 (`global.json`), `DesignSystem.sln` with `src/DesignSystem.csproj` (web, nullable, warnings as errors) and `tests/DesignSystem.Tests.csproj` (xUnit). `dotnet build` compiles every Razor view, so it is the type check |
+| ASP.NET Core MVC, C# everywhere | `template/`: .NET 10 LTS (`global.json`), `DesignSystem.sln` with `src/DesignSystem.csproj` (web, nullable, warnings as errors) and `tests/DesignSystem.Tests.csproj` (xUnit). `dotnet build` compiles every Razor view, so it is the type check |
 | Feature folders: a routed page per component family | `src/Features/<Page>/` = `<Page>Controller.cs` (attribute route, e.g. `/table`), `Index.cshtml`, `{nb,nn,en}.json`, and page logic (`ProfileForm.cs`, `InviteForm.cs`, model records). View lookup is set in `Program.cs` (`/Features/{1}/{0}.cshtml`, `/Features/Shared/{0}.cshtml`) |
 | Persistent top menu, active page and group | `src/Navigation.cs` (groups + pages) and `Components/Header` `<ds-top-menu>`: dropdown groups, `aria-current` on the page and its group from the request path. `js/components/header.js`: dropdowns, hamburger, Escape/outside click |
 | Reusable components with a folder per family | `src/Components/<Family>/*.cs` = Razor **tag helpers** (`<ds-button>`, `<ds-panel>`, `<ds-tabs>`/`<ds-tab>`, `<ds-text-field>`, `<ds-dual-list>`, `<ds-data-table>`, `<ds-modal>`, …); styles in `src/wwwroot/css/components/<family>.css` (generated from the design system); behaviour in `src/wwwroot/js/components/<family>.js`; render tests in `tests/ComponentTests.cs` |
