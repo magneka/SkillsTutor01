@@ -1,0 +1,8 @@
+bin/
+obj/
+TestResults/
+coverage/
+*.user
+.vs/
+_check-*.png
+aspmvc-apps/

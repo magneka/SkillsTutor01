@@ -1,0 +1,5 @@
+{
+  "title": "Topp og botn",
+  "intro": "Toppmenyen øvst er komponenten: logo, meny med nedtrekkslister, språkval og søk. Han er klistra, og under 992 px vert menyen ein hamburgarknapp. Skrift, fargar, hover og aktiv markering kjem frå referansesida, og her vert han brukt som navigasjon mellom sidene. Under ser du same topp med nettstaden sine eigne menypunkt. Botnteksten er nedst på sida.",
+  "original": "Den originale menyen til nettstaden"
+}

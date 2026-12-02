@@ -1,0 +1,31 @@
+@using DesignSystem.Components.Header
+@using DesignSystem.Components.Icon
+@{ var t = Text.Page("headerFooter"); }
+@* The site's original menu items, rendered with the same header styles (static example; header.js opens the dropdowns). *@
+<ds-page title="@t["title"]" intro="@t["intro"]">
+  <h3>@t["original"]</h3>
+  <div class="site-header site-header-demo" role="presentation">
+    <div class="header-inner">
+      <span class="brand">@Html.Raw(Logo.Markup(Config, Context.Request.PathBase))</span>
+      <nav class="main-nav" aria-label="@t["original"]">
+        <ul class="nav-list">
+          @for (var i = 0; i < Config.Nav.Count; i++)
+          {
+            var n = Config.Nav[i];
+            if (n.Children is { Count: > 0 })
+            {
+              <li class="nav-item has-sub">
+                <button type="button" class="nav-link" aria-haspopup="true" aria-expanded="false" aria-current="@(i == 0 ? "page" : null)">@n.Label@Html.Raw(Icons.Svg("chevron"))</button>
+                <ul class="sub-menu">@foreach (var c in n.Children) { <li><a href="#top" data-noop>@c</a></li> }</ul>
+              </li>
+            }
+            else
+            {
+              <li class="nav-item"><a class="nav-link" href="#top" data-noop aria-current="@(i == 0 ? "page" : null)">@n.Label</a></li>
+            }
+          }
+        </ul>
+      </nav>
+    </div>
+  </div>
+</ds-page>

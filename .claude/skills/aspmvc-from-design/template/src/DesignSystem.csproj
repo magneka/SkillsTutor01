@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>DesignSystem</RootNamespace>
+    <AssemblyName>DesignSystem</AssemblyName>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- Real ICU collation is needed: nb/nn sort Æ Ø Å (and Aa) after Z. -->
+    <InvariantGlobalization>false</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Texts and config are read at runtime from the content root. -->
+    <Content Update="**/*.json" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

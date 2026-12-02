@@ -1,0 +1,31 @@
+@model DesignSystem.Features.Table.TableModel
+@{
+  var t = Text.Page("table");
+  var pb = Context.Request.PathBase;
+  var q = Model.Table.Query;
+  var here = Context.Request.Path + Context.Request.QueryString;
+}
+<ds-page title="@t["title"]" intro="@t["intro"]">
+  <form method="post" action="@pb/table/reload" class="demo-row mb-4" data-table-reload>
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="returnUrl" value="@here">
+    <ds-button type="submit" icon="download" name="fail" value="false">@t["reload"]</ds-button>
+    <ds-button type="submit" appearance="outline" variant="danger" name="fail" value="true">@t["fail"]</ds-button>
+  </form>
+  <ds-data-table model="@Model.Table">
+    <ds-slot name="filters">
+      <select name="dept" aria-label="@t["department"]">
+        <option value="">@t["department"]: @t["common:table.all"]</option>
+        @foreach (var d in Model.Departments) { <option value="@d" selected="@(d == q.Department)">@d</option> }
+      </select>
+    </ds-slot>
+  </ds-data-table>
+  <ds-demo title="@t["styles"]">
+    <ds-row g="4">
+      <ds-col xs="12" lg="6"><h4>@t["s.default"]</h4><ds-simple-table caption="@t["s.default"]" head="@Model.SampleHead" rows="@Model.Sample" /></ds-col>
+      <ds-col xs="12" lg="6"><h4>@t["s.striped"]</h4><ds-simple-table variant="table-striped table-hover" caption="@t["s.striped"]" head="@Model.SampleHead" rows="@Model.Sample" /></ds-col>
+      <ds-col xs="12" lg="6"><h4>@t["s.bordered"]</h4><ds-simple-table variant="table-bordered table-head-primary" caption="@t["s.bordered"]" head="@Model.SampleHead" rows="@Model.Sample" /></ds-col>
+      <ds-col xs="12" lg="6"><h4>@t["s.compact"]</h4><ds-simple-table variant="table-sm table-head-dark" caption="@t["s.compact"]" head="@Model.SampleHead" rows="@Model.Sample" /></ds-col>
+    </ds-row>
+  </ds-demo>
+</ds-page>

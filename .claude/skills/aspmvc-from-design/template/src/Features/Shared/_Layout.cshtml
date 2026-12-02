@@ -1,0 +1,29 @@
+@* The app shell: design-system CSS in cascade order, theme variables from design.config.json, header, page, footer, toasts and overlay. *@
+<!doctype html>
+<html lang="@Text.Language">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>@ViewData["Title"]@(ViewData["Title"] is null ? "" : " – ")@Config.Brand.Name Design System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="@ThemeVars.FontsUrl(Config)">
+  @foreach (var css in Assets.Css)
+  {
+    <link rel="stylesheet" href="~/@css" asp-append-version="true">
+  }
+  <style id="ds-theme">@Html.Raw(Theme.Css())</style>
+  <script type="module" src="~/js/app.js" asp-append-version="true"></script>
+</head>
+<body data-indicator="@Config.Header.Indicator">
+  <ds-icon-sprite />
+  <a class="skip-link" href="#main">@Text["app.skip"]</a>
+  <div id="page">
+    <ds-top-menu />
+    <main id="main">@RenderBody()</main>
+    <ds-footer />
+  </div>
+  <ds-toaster items="@Toasts.Take(TempData)" />
+  <ds-loading-overlay />
+</body>
+</html>

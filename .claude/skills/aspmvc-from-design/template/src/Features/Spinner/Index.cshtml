@@ -1,0 +1,10 @@
+@{ var t = Text.Page("spinner"); var l = t["common:loading"]; }
+<ds-page title="@t["title"]" intro="@t["intro"]">
+  <ds-demo title="@t["inline"]" row="true">
+    <ds-spinner size="sm" label="@l" /><ds-spinner label="@l" /><ds-spinner size="lg" label="@l" /><ds-spinner color="accent" label="@l" /><ds-spinner color="secondary" label="@l" /><ds-spinner variant="dots" label="@l" />
+  </ds-demo>
+  <ds-demo row="true">
+    <ds-button data-overlay-demo="2500" data-overlay-text="@t["overlayText"]" data-done-toast="@t["done"]">@t["overlay"]</ds-button>
+    <ds-button appearance="outline" data-busy-ms="1800">@t["button"]</ds-button>
+  </ds-demo>
+</ds-page>

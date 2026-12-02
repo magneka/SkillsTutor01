@@ -1,0 +1,40 @@
+@{
+  var t = Text.Page("colors");
+  string[] brand = ["primary", "secondary", "accent", "extra1", "extra2"], neutrals = ["bg", "surface", "surface-2", "text", "muted", "border"], semantic = ["success", "warning", "danger", "info"];
+  int[] space = [4, 8, 12, 16, 24, 32, 48, 64];
+  string[] radii = ["0", "var(--radius-sm)", "var(--radius)", "var(--radius-lg)", "var(--radius-pill)"];
+}
+<ds-page title="@t["title"]" intro="@t["intro"]">
+  <h3>@t["brand"]</h3>
+  <div class="swatch-group">@foreach (var n in brand) { <ds-swatch token="@n" label="@t[$"n.{n}"]" /> }</div>
+  <h3>@t["scales"]</h3>
+  @foreach (var n in new[] { "primary", "secondary", "accent" }) { <ds-scale-strip name="@n" /> }
+  <h3>@t["neutral"]</h3>
+  <div class="swatch-group">@foreach (var n in neutrals) { <ds-swatch token="@n" label="@t[$"n.{n}"]" /> }</div>
+  <div class="swatch-group">@foreach (var n in semantic) { <ds-swatch token="@n" label="@t[$"n.{n}"]" /> }</div>
+  @if (Config.Surfaces.Count > 0)
+  {
+    <h3>@t["surfaces"]</h3>
+    <p class="text-muted">@t["surfacesIntro"]</p>
+    <ds-row g="3" class="mb-5">
+      @for (var i = 0; i < Config.Surfaces.Count; i++)
+      {
+        var s = Config.Surfaces[i];
+        <ds-col xs="12" sm="6" lg="3"><ds-surface-swatch surface="@s" label="@(s.Label ?? $"{s.Kind} {i + 1}")" /></ds-col>
+      }
+    </ds-row>
+  }
+  @if (Config.Sources.Count > 0)
+  {
+    <h3>@t["sources"]</h3>
+    <ds-simple-table variant="table-sm" caption="@t["sources"]" head="@(new[] { t["token"], "Hex", t["how"] })"
+      rows="@Config.Sources.Select(kv => new object?[] { new HtmlString($"<code>--{Html.Encode(kv.Key)}</code>"), Config.Colors.GetValueOrDefault(kv.Key, ""), kv.Value })" />
+    @if (Config.Brand.Source is not null) { <p class="text-muted small">@Config.Brand.Source</p> }
+  }
+  <ds-demo title="@t["spacing"]">
+    @for (var i = 0; i < space.Length; i++) { <div class="space-row"><span style="width:90px">--space-@(i + 1)</span><i style="width:@(space[i])px"></i>@(space[i])px</div> }
+  </ds-demo>
+  <ds-demo title="@t["radius"]" row="true">
+    @foreach (var r in radii) { <div class="radius-box" style="border-radius:@r">@r.Replace("var(", "").Replace(")", "")</div> }
+  </ds-demo>
+</ds-page>

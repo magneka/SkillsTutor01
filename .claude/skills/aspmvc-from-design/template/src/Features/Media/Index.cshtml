@@ -1,0 +1,23 @@
+@using DesignSystem.Features.Media
+@{ var t = Text.Page("media"); }
+<ds-page title="@t["title"]" intro="@t["intro"]">
+  <ds-demo>
+    <ds-row g="4" data-media-gallery data-copied="@t["copied"]">
+      @for (var i = 0; i < MediaController.Cards.Count; i++)
+      {
+        var c = MediaController.Cards[i];
+        <ds-col spans="@c.Span">
+          <ds-media-card src="@Art.Image(Theme, i)" title="@t[c.TitleKey]" caption="@t[c.CaptionKey]" ratio="@c.Ratio" variant="@c.Variant" open-label="@t["openImage"]" />
+        </ds-col>
+      }
+      <ds-col xs="12" lg="6">
+        <figure class="media-card">
+          <div class="ratio-16x9"><video controls preload="none" poster="@Art.Image(Theme, 3)"><source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4"></video></div>
+          <figcaption><b>@t["video"]</b>@t["videoC"]</figcaption>
+        </figure>
+      </ds-col>
+    </ds-row>
+  </ds-demo>
+  <ds-lightbox previous="@t["prev"]" next="@t["next"]" close="@t["common:actions.close"]" viewer="@t["viewer"]" />
+  <ds-context-menu label="@t["viewer"]" items="@(new[] { new MenuItem("open", t["open"], "external"), new MenuItem("download", t["download"], "download"), new MenuItem("copy", t["copy"], "copy"), new MenuItem("info", t["info"], "info") })" />
+</ds-page>

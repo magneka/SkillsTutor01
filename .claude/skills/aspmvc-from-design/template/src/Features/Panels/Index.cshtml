@@ -1,0 +1,67 @@
+@{
+  var t = Text.Page("panels");
+  string[] variants = ["default", "primary", "secondary", "accent", "soft", "soft-accent", "edge", "dashed", "dark"];
+  var surfaces = Config.Surfaces.Select((s, i) => (S: s, N: i + 1)).ToList();
+  var cards = surfaces.Where(x => x.S.Kind == "card").ToList();
+  var bands = surfaces.Where(x => x.S.Kind == "band").ToList();
+}
+<ds-page title="@t["title"]" intro="@t["intro"]">
+  <ds-demo title="@t["styles"]">
+    <ds-row g="4">
+      @foreach (var v in variants)
+      {
+        var plain = v is "edge" or "dashed";
+        <ds-col xs="12" md="6" lg="4">
+          <ds-panel variant="@v" title="@(plain ? null : v)" footer="@(v is "default" or "dark" ? t["footer"] : null)">
+            @if (plain) { <h4>@v</h4> }<p>@t["body"]</p>
+          </ds-panel>
+        </ds-col>
+      }
+    </ds-row>
+  </ds-demo>
+  <ds-demo title="@t["gridIn"]">
+    <ds-panel variant="thick" icon="user" title="@t["profile"]">
+      <ds-row g="4">
+        <ds-col xs="12" md="4"><h4>@t["contact"]</h4><p>Kari Nordmann<br>kari@example.com</p></ds-col>
+        <ds-col xs="12" md="4"><h4>@t["plan"]</h4><p><span class="badge">Business</span></p></ds-col>
+        <ds-col xs="12" md="4"><h4>@t["usage"]</h4><ds-progress-bar value="72" label="@t["used"]" /></ds-col>
+      </ds-row>
+      <ds-slot name="footer"><div class="d-flex justify-between align-center flex-wrap gap-2"><span>@t["updated"]</span><ds-button size="sm">@t["edit"]</ds-button></div></ds-slot>
+    </ds-panel>
+  </ds-demo>
+  @if (cards.Count > 0)
+  {
+    <ds-demo title="@t["site"]">
+      <ds-row g="4">
+        @foreach (var c in cards) { <ds-col xs="12" md="6" lg="4"><ds-panel surface="@c.N" title="@(c.S.Label ?? $"Card {c.N}")"><p>@t["siteText"] <code>.surface-@c.N</code></p></ds-panel></ds-col> }
+      </ds-row>
+    </ds-demo>
+  }
+  <ds-demo title="@t["alerts"]">
+    <ds-alert type="info" title="@t["a.infoT"]">@t["a.info"]</ds-alert>
+    <ds-alert type="success" title="@t["a.successT"]">@t["a.success"]</ds-alert>
+    <ds-alert type="warning" title="@t["a.warningT"]">@t["a.warning"]</ds-alert>
+    <ds-alert type="danger" title="@t["a.dangerT"]" dismissible="true">@t["a.danger"]</ds-alert>
+    <ds-alert type="primary" dismissible="true">@t["a.primary"]</ds-alert>
+  </ds-demo>
+  <ds-demo title="@t["toasts"]" row="true">
+    <ds-button variant="secondary" data-toast="@t["t.info"]">@t["b.info"]</ds-button>
+    <ds-button variant="success" data-toast="@t["t.success"]" data-type="success">@t["b.success"]</ds-button>
+    <ds-button variant="danger" data-toast="@t["t.error"]" data-type="danger">@t["b.error"]</ds-button>
+  </ds-demo>
+  <ds-demo title="@t["jumbos"]">
+    <ds-jumbotron title="@t["j.primary"]">@t["j.text"]<ds-slot name="actions"><ds-button size="lg" variant="accent">@t["j.start"]</ds-button></ds-slot></ds-jumbotron>
+    <ds-jumbotron variant="secondary" title="@t["j.secondary"]">@t["j.text"]</ds-jumbotron>
+    <ds-row g="4">
+      <ds-col xs="12" md="6"><ds-jumbotron variant="accent" size="sm" class="mb-0" title="@t["j.accent"]"></ds-jumbotron></ds-col>
+      <ds-col xs="12" md="6"><ds-jumbotron variant="outline" size="sm" class="mb-0" title="@t["j.outline"]"></ds-jumbotron></ds-col>
+    </ds-row>
+    <ds-jumbotron variant="gradient" class="mt-4" title="@t["j.gradient"]">@t["j.text"]</ds-jumbotron>
+  </ds-demo>
+  @if (bands.Count > 0)
+  {
+    <ds-demo title="@t["siteBands"]">
+      @foreach (var b in bands) { <ds-jumbotron size="sm" surface="@b.N" title="@(b.S.Label ?? $"Section {b.N}")">@t["siteBandText"]</ds-jumbotron> }
+    </ds-demo>
+  }
+</ds-page>

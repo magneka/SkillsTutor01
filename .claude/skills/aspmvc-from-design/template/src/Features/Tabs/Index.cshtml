@@ -1,0 +1,19 @@
+@{ var t = Text.Page("tabs"); }
+@functions {
+  // The same four tabs in every style
+  private static readonly (string Variant, string Color, string Title)[] Styles =
+    [("underline", "default", "underline"), ("bordered", "default", "bordered"), ("bordered", "primary", "primary"), ("filled", "default", "filled"), ("pills", "default", "pills")];
+}
+<ds-page title="@t["title"]" intro="@t["intro"]">
+  @foreach (var s in Styles)
+  {
+    <ds-demo title="@t[s.Title]">
+      <ds-tabs label="@t[s.Title]" variant="@s.Variant" color="@s.Color">
+        <ds-tab id="overview" label="@t["overview"]"><p>@t["overviewText"]</p></ds-tab>
+        <ds-tab id="details" label="@t["details"]"><p>@t["detailsText"]</p></ds-tab>
+        <ds-tab id="history" label="@t["history"]"><p>@t["historyText"]</p></ds-tab>
+        <ds-tab id="disabled" label="@t["disabled"]" disabled="true"></ds-tab>
+      </ds-tabs>
+    </ds-demo>
+  }
+</ds-page>

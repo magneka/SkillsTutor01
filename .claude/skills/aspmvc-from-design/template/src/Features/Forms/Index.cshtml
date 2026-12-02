@@ -1,0 +1,61 @@
+@model FormState
+@using DesignSystem.Features.Forms
+@{
+  var t = Text.Page("forms");
+  var v = Model.Values;
+  var pb = Context.Request.PathBase;
+  IEnumerable<Option> Opts(IEnumerable<string> values, string prefix = "") => values.Select(x => new Option(x, prefix.Length == 0 ? x : t[$"{prefix}{x}"]));
+}
+<ds-page title="@t["title"]" intro="@t["intro"]">
+  <div class="demo mb-5" style="border-radius:var(--radius-lg)">
+    <form method="post" action="@pb/forms" novalidate data-live-form data-validate="@pb/forms/validate" data-touched="@string.Join(',', Model.Touched)">
+      @Html.AntiForgeryToken()
+      <ds-form-alert count="@Model.VisibleErrorCount" />
+      <ds-row>
+        <ds-col xs="12" md="6"><ds-text-field name="name" label="@t["name"]" required="true" help="@t["nameH"]" error="@Model.Error("name")" value="@v.Get("name")" autocomplete="name" /></ds-col>
+        <ds-col xs="12" md="6"><ds-text-field name="email" type="email" label="@t["email"]" required="true" help="@t["emailH"]" error="@Model.Error("email")" value="@v.Get("email")" autocomplete="email" /></ds-col>
+        <ds-col xs="12" md="6"><ds-text-field name="password" type="password" label="@t["password"]" required="true" help="@t["passwordH"]" error="@Model.Error("password")" value="@v.Get("password")" autocomplete="new-password" /></ds-col>
+        <ds-col xs="12" md="6"><ds-text-field name="phone" type="tel" label="@t["phone"]" help="@t["phoneH"]" error="@Model.Error("phone")" value="@v.Get("phone")" /></ds-col>
+        <ds-col xs="12" md="4"><ds-text-field name="team" type="number" min="1" max="500" label="@t["team"]" help="@t["teamH"]" error="@Model.Error("team")" value="@v.Get("team")" /></ds-col>
+        <ds-col xs="12" md="4"><ds-text-field name="start" type="date" label="@t["start"]" required="true" help="@t["startH"]" error="@Model.Error("start")" value="@v.Get("start")" /></ds-col>
+        <ds-col xs="12" md="4"><ds-text-field name="website" type="url" placeholder="https://" label="@t["website"]" help="@t["websiteH"]" error="@Model.Error("website")" value="@v.Get("website")" /></ds-col>
+        <ds-col xs="12" md="6"><ds-select-field name="country" label="@t["country"]" required="true" placeholder="@t["choose"]" help="@t["countryH"]" error="@Model.Error("country")" value="@v.Get("country")" options="@Opts(ProfileForm.Countries, "c.")" /></ds-col>
+        <ds-col xs="12" md="6"><ds-select-field name="skills" label="@t["skills"]" multiple="true" help="@t["skillsH"]" values="@v.All("skills")" options="@Opts(ProfileForm.Skills)" /></ds-col>
+        <ds-col xs="12"><ds-dual-list name="members" label="@t["members"]" required="true" labels="@(new[] { t["people"], t["teamList"] })" help="@t["membersH"]" error="@Model.Error("members")" value="@v.All("members")" options="@Opts(ProfileForm.People)" /></ds-col>
+        <ds-col xs="12"><ds-textarea-field name="message" label="@t["message"]" required="true" help="@t["messageH"]" error="@Model.Error("message")" value="@v.Get("message")" /></ds-col>
+        <ds-col xs="12" md="4"><ds-choice-group type="radio" name="contact" legend="@t["contact"]" required="true" help="@t["contactH"]" error="@Model.Error("contact")" value="@v.Get("contact")" options="@Opts(new[] { "email", "phone", "none" }, "ct.")" /></ds-col>
+        <ds-col xs="12" md="4"><ds-choice-group type="checkbox" name="interests" legend="@t["interests"]" values="@v.All("interests")" options="@Opts(new[] { "news", "events", "product" }, "i.")" /></ds-col>
+        <ds-col xs="12" md="4">
+          <ds-choice-group type="switch" name="prefs" legend="@t["prefs"]" values="@v.All("prefs")" options="@(new[] { new Option("dark", t["dark"]) })" />
+          <ds-choice-group type="checkbox" name="terms" legend="@t["terms"]" required="true" error="@Model.Error("terms")" values="@v.All("terms")" options="@(new[] { new Option("yes", t["terms"]) })" />
+        </ds-col>
+      </ds-row>
+      <div class="d-flex gap-3 flex-wrap">
+        <ds-button type="submit" disabled="@(!Model.IsValid)">@t["common:actions.save"]</ds-button>
+        <ds-button type="submit" appearance="outline" formaction="@pb/forms/reset" formnovalidate>@t["common:actions.reset"]</ds-button>
+        <ds-button type="submit" appearance="ghost" formaction="@pb/forms/cancel" formnovalidate>@t["common:actions.cancel"]</ds-button>
+      </div>
+    </form>
+  </div>
+  <ds-demo title="@t["dualTitle"]">
+    <p>@t["dualIntro"]</p>
+    <ds-row>
+      <ds-col xs="12" lg="6">
+        <ds-dual-list id="columns" label="@t["cols"]" ordered="true" labels="@(new[] { t["hidden"], t["shown"] })" help="@t["colsH"]" value="@(new[] { "id", "name", "role" })"
+          options="@(ProfileForm.Columns.Select(c => new Option(c, t[$"col.{c}"], Locked: c == "id")).Append(new Option("salary", t["col.salary"], Disabled: true)))" />
+      </ds-col>
+      <ds-col xs="12" lg="6">
+        <ds-dual-list id="perms" label="@t["perms"]" disabled="true" labels="@(new[] { t["availableP"], t["granted"] })" help="@t["permsH"]" value="@(new[] { "write", "share" })"
+          options="@(new[] { "read", "write", "delete", "share", "admin" }.Select(p => new Option(p, t[$"perm.{p}"])))" />
+      </ds-col>
+    </ds-row>
+  </ds-demo>
+  <ds-demo title="@t["states"]">
+    <ds-row>
+      <ds-col xs="12" md="6"><ds-text-field id="state-username" label="@t["username"]" required="true" help="@t["usernameH"]" error="@t.T("common:form.minLength", new { n = 3 })" value="ab" /></ds-col>
+      <ds-col xs="12" md="6"><ds-text-field id="state-org" label="@t["org"]" disabled="true" help="@t["orgH"]" value="@t["orgV"]" /></ds-col>
+      <ds-col xs="12" md="6"><ds-select-field id="state-plan" label="@t["planL"]" disabled="true" help="@t["planH"]" value="b" options="@(new[] { new Option("b", "Business") })" /></ds-col>
+      <ds-col xs="12" md="6"><ds-choice-group id="state-interests" type="checkbox" legend="@t["interests"]" disabled="true" values="@(new[] { "news" })" options="@(new[] { new Option("news", t["i.news"]) })" /></ds-col>
+    </ds-row>
+  </ds-demo>
+</ds-page>

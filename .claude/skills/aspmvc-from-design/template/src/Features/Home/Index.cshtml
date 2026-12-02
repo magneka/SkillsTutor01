@@ -1,0 +1,19 @@
+@{ var t = Text.Page("home"); var pb = Context.Request.PathBase; }
+<ds-jumbotron full="true" variant="soft" eyebrow="@t["eyebrow"]" title="@t.T("title", new { name = Config.Brand.Name })">
+  @Config.Brand.Tagline
+  <ds-slot name="actions">
+    <ds-button size="lg" icon-right="arrow" href="@pb/colors">@t["explore"]</ds-button>
+    <ds-button size="lg" appearance="outline" href="@pb/buttons">@t["components"]</ds-button>
+  </ds-slot>
+</ds-jumbotron>
+<div class="container-xl page">
+  <h2>@t["overview"]</h2>
+  <ds-row g="4" class="home-cards">
+    @foreach (var p in Navigation.AllPages)
+    {
+      <ds-col xs="12" sm="6" lg="4">
+        <a href="@pb@p.Path"><ds-panel title="@t[$"common:menu.{p.Key}"]">@t[$"desc.{p.Key}"]</ds-panel></a>
+      </ds-col>
+    }
+  </ds-row>
+</div>

@@ -1,0 +1,36 @@
+@model DesignSystem.Features.Modals.ModalsModel
+@using DesignSystem.Features.Modals
+@{
+  var t = Text.Page("modals");
+  var f = Model.Invite;
+  var pb = Context.Request.PathBase;
+  var closed = t.T("closed", new { r = "{r}" });
+}
+<ds-page title="@t["title"]" intro="@t["intro"]">
+  <ds-demo row="true">
+    <ds-button data-modal-open="dlg-okcancel">@t["okcancel"]</ds-button>
+    <ds-button variant="danger" data-modal-open="dlg-confirm">@t["confirm"]</ds-button>
+    <ds-button variant="info" data-modal-open="dlg-alert">@t["alert"]</ds-button>
+    <ds-button appearance="outline" data-modal-open="dlg-invite">@t["form"]</ds-button>
+  </ds-demo>
+  <ds-confirm-dialog id="dlg-okcancel" title="@t["saveT"]" message="@t["saveM"]" closed-toast="@closed" />
+  <ds-confirm-dialog id="dlg-confirm" kind="danger" icon="trash" title="@t["deleteT"]" message="@t["deleteM"]" confirm-label="@t["common:actions.delete"]" confirm-result="delete" closed-toast="@closed" />
+  <ds-confirm-dialog id="dlg-alert" alert="true" kind="info" icon="alert" title="@t["alertT"]" message="@t["alertM"]" closed-toast="@closed" />
+  <ds-modal id="dlg-invite" size="lg" title="@t["inviteT"]" open="@Model.OpenInvite">
+    <form method="post" action="@pb/modals/invite" novalidate data-live-form data-validate="@pb/modals/validate" data-touched="@string.Join(',', f.Touched)">
+      @Html.AntiForgeryToken()
+      <ds-form-alert count="@f.VisibleErrorCount" />
+      <ds-row>
+        <ds-col xs="12" md="6"><ds-text-field id="invite-name" name="name" label="@t["name"]" required="true" help="@t["nameH"]" error="@f.Error("name")" value="@f.Values.Get("name")" /></ds-col>
+        <ds-col xs="12" md="6"><ds-text-field id="invite-email" name="email" type="email" label="@t["email"]" required="true" help="@t["emailH"]" error="@f.Error("email")" value="@f.Values.Get("email")" /></ds-col>
+        <ds-col xs="12"><ds-select-field id="invite-role" name="role" label="@t["role"]" required="true" placeholder="@t["choose"]" help="@t["roleH"]" error="@f.Error("role")" value="@f.Values.Get("role")"
+          options="@InviteForm.Roles.Select(r => new Option(r, t[$"r.{r}"]))" /></ds-col>
+      </ds-row>
+      <div class="modal-footer" style="margin:0 calc(-1 * var(--space-5)) calc(-1 * var(--space-5))">
+        <ds-button type="submit" appearance="ghost" formaction="@pb/modals/invite/cancel" formnovalidate>@t["common:actions.cancel"]</ds-button>
+        <ds-button type="submit" appearance="outline" formaction="@pb/modals/invite/reset" formnovalidate>@t["common:actions.reset"]</ds-button>
+        <ds-button type="submit" disabled="@(!f.IsValid)">@t["common:actions.save"]</ds-button>
+      </div>
+    </form>
+  </ds-modal>
+</ds-page>

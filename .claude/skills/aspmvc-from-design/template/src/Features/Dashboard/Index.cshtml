@@ -1,0 +1,32 @@
+@model DesignSystem.Features.Dashboard.DashboardModel
+@{ var t = Text.Page("dashboard"); }
+<ds-page title="@t["title"]" intro="@t["intro"]">
+  <ds-row g="4">
+    @foreach (var k in Model.Kpis) { <ds-col xs="12" sm="6" xl="3"><ds-kpi-card label="@k.Label" value="@k.Value" delta="@k.Delta" trend="@k.Trend" icon="@k.Icon" /></ds-col> }
+    <ds-col xs="12" lg="8"><ds-panel title="@t["sales"]"><ds-bar-chart label="@t["sales"]" labels="@Model.Months" series="@Model.Sales" /></ds-panel></ds-col>
+    <ds-col xs="12" md="6" lg="4"><ds-panel title="@t["plans"]"><ds-donut-chart label="@t["plans"]" center="@Model.Total" sub="@t["usersShort"]" parts="@Model.Plans" /></ds-panel></ds-col>
+    <ds-col xs="12" md="6" lg="4"><ds-panel title="@t["growth"]"><ds-line-chart label="@t["growth"]" values="@Model.Growth" /></ds-panel></ds-col>
+    <ds-col xs="12" lg="4">
+      <ds-panel title="@t["goals"]">
+        <ds-progress-bar label="@t["g.sales"]" value="82" />
+        <ds-progress-bar label="@t["g.customers"]" value="64" color="var(--accent-600)" />
+        <ds-progress-bar label="@t["g.sla"]" value="95" color="var(--success)" />
+      </ds-panel>
+    </ds-col>
+    <ds-col xs="12" lg="4">
+      <ds-panel title="@t["activity"]">
+        <ul class="activity">
+          @foreach (var (a, g, c) in new[] { ("act1", "ago1", "var(--primary)"), ("act2", "ago2", "var(--accent-600)"), ("act3", "ago3", "var(--extra1)") })
+          {
+            <li><span class="dot" style="background:@c"></span><div>@t[a]<br><small class="text-muted">@t[g]</small></div></li>
+          }
+        </ul>
+      </ds-panel>
+    </ds-col>
+    <ds-col xs="12">
+      <h3>@t["recent"]</h3>
+      <ds-simple-table variant="table-hover table-stack" caption="@t["recent"]" head="@(new[] { t["table:c.name"], t["table:c.city"], t["table:c.department"] })"
+        rows="@Model.Recent.Select(r => new object?[] { r.Name, r.City, r.Department })" />
+    </ds-col>
+  </ds-row>
+</ds-page>

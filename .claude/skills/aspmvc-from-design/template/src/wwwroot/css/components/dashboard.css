@@ -1,0 +1,13 @@
+/* ===== Dashboard ===== */
+.kpi{padding:var(--space-5);border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--surface);height:100%}
+.kpi-label{color:var(--muted);font-size:.85rem;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+.kpi-value{font:var(--heading-weight) 2rem/1.1 var(--font-heading);margin:8px 0 4px;color:var(--text)}
+.kpi-delta{font-size:.85rem;font-weight:600}.kpi-delta.up{color:var(--success-700)}.kpi-delta.down{color:var(--danger-700)}
+.kpi .icon-badge{width:36px;height:36px;border-radius:var(--radius);display:flex;align-items:center;justify-content:center;background:var(--primary-100);color:var(--primary-800)}
+.chart{width:100%;height:auto;display:block;font-family:var(--font-body)}.chart text{fill:var(--muted);font-size:11px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.85rem;color:var(--muted);margin-top:8px}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+.progress{height:8px;border-radius:4px;background:var(--surface-2);overflow:hidden;margin:6px 0 14px}.progress>span{display:block;height:100%;background:var(--primary);border-radius:inherit}
+.activity{list-style:none;margin:0;padding:0}.activity li{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);font-size:.92rem}.activity li:last-child{border:0}
+.activity .dot{width:10px;height:10px;border-radius:50%;margin-top:7px;flex:none;background:var(--primary)}
+
+

@@ -1,0 +1,32 @@
+@{
+  var t = Text.Page("typography");
+  var f = Config.Fonts;
+  // one card per distinct family, with its roles
+  var roles = new List<(string Family, List<string> Roles)>();
+  foreach (var (role, fam) in new[] { ("body", f.Body), ("heading", f.Heading), ("nav", f.Nav), ("accent", f.Accent), ("mono", f.Mono) })
+  {
+    if (string.IsNullOrWhiteSpace(fam)) continue;
+    var e = roles.FirstOrDefault(r => r.Family == fam);
+    if (e.Family is null) roles.Add((fam, [role])); else e.Roles.Add(role);
+  }
+  List<int> Weights(string fam) => f.Weights.TryGetValue(fam, out var w) && w.Count > 0 ? w : [300, 400, 500, 600, 700];
+}
+<ds-page title="@t["title"]" intro="@f.Note">
+  @foreach (var (family, r) in roles)
+  {
+    var mono = r.Contains("mono");
+    <ds-font-specimen family="@family" weights="@Weights(family)" role="@string.Join(" · ", r.Select(x => t[$"r.{x}"]))"
+      sample="@(mono ? "const x = await fetch(url); // 0O 1lI {}" : "The quick brown fox jumps over the lazy dog")" />
+  }
+  <ds-demo title="@t["headings"]">
+    <h1>@t["h1"]</h1><h2>@t["h2"]</h2><h3>@t["h3"]</h3><h4>@t["h4"]</h4><h5>@t["h5"]</h5><h6>@t["h6"]</h6>
+    <p class="lead">@t["lead"]</p>
+    <p>@Html.Raw(t["body"])</p>
+    <blockquote>@t["quote"]</blockquote>
+  </ds-demo>
+  <ds-demo title="@t["code"]">
+    <pre><code>// @t["code"]
+var primary = theme["--primary"];
+TempData.Toast("success", $"Primary: {primary}");</code></pre>
+  </ds-demo>
+</ds-page>

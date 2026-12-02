@@ -1,0 +1,34 @@
+@{ var t = Text.Page("buttons"); }
+<ds-page title="@t["title"]" intro="@t["intro"]">
+  <ds-demo title="@t["variants"]" row="true">
+    @foreach (var v in ButtonTagHelper.Variants) { <ds-button variant="@v" tooltip="@t.T("tip", new { name = v })">@v</ds-button> }
+  </ds-demo>
+  <ds-demo title="@t["outline"]" row="true">
+    <ds-button appearance="outline" tooltip="@t["outlineL"]">@t["outlineL"]</ds-button>
+    <ds-button appearance="outline" variant="secondary" tooltip="@($"{t["outlineL"]} secondary")">@t["outlineL"] secondary</ds-button>
+    <ds-button appearance="outline" variant="danger" tooltip="@($"{t["outlineL"]} danger")">@t["outlineL"] danger</ds-button>
+    <ds-button appearance="ghost" tooltip="@t["ghost"]">@t["ghost"]</ds-button>
+    <ds-button appearance="link" tooltip="@t["link"]">@t["link"]</ds-button>
+  </ds-demo>
+  <ds-demo title="@t["sizes"]" row="true">
+    <ds-button size="sm" tooltip="@t["small"]">@t["small"]</ds-button>
+    <ds-button tooltip="@t["default"]">@t["default"]</ds-button>
+    <ds-button size="lg" tooltip="@t["large"]">@t["large"]</ds-button>
+    <ds-button icon="plus" tooltip="@t["new"]">@t["new"]</ds-button>
+    <ds-button appearance="outline" icon-right="download" tooltip="@t["download"]">@t["download"]</ds-button>
+    <ds-button icon-only="true" icon="edit" aria-label="@t["edit"]" tooltip="@t["edit"]" />
+    <ds-button icon-only="true" icon="trash" appearance="outline" variant="danger" aria-label="@t["common:actions.delete"]" tooltip="@t["common:actions.delete"]" />
+    <ds-button icon-only="true" icon="heart" appearance="ghost" aria-label="@t["fav"]" tooltip="@t["fav"]" />
+    <ds-button disabled="true">@t["disabled"]</ds-button>
+    <ds-button variant="secondary" tooltip="@t["loading"]" data-busy-ms="1800">@t["loading"]</ds-button>
+  </ds-demo>
+  <ds-demo title="@t["group"]">
+    <ds-button-group label="@t["view"]" data-toggle>
+      @foreach (var v in new[] { "day", "week", "month" })
+      {
+        <ds-button appearance="@(v == "week" ? "solid" : "outline")" aria-pressed="@(v == "week" ? "true" : "false")" tooltip="@t[v]">@t[v]</ds-button>
+      }
+    </ds-button-group>
+    <ds-button block="true" class="mt-4" tooltip="@t["full"]">@t["full"]</ds-button>
+  </ds-demo>
+</ds-page>
