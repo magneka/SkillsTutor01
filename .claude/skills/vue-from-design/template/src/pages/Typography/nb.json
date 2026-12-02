@@ -1,0 +1,21 @@
+{
+  "title": "Typografi",
+  "headings": "Overskrifter og brødtekst",
+  "h1": "Overskrift 1: sidetittel",
+  "h2": "Overskrift 2: seksjon",
+  "h3": "Overskrift 3: underseksjon",
+  "h4": "Overskrift 4: gruppe",
+  "h5": "Overskrift 5: liten tittel",
+  "h6": "Overskrift 6: overlinje",
+  "lead": "En ingress introduserer siden med litt større, mykere tekst.",
+  "body": "Brødtekst er satt for god lesbarhet, med <strong>sterk utheving</strong>, <em>kursiv</em>, <a href=\"#\">lenker</a> og <code>kode</code>.",
+  "quote": "God design er så lite design som mulig.",
+  "code": "Programkode",
+  "r": {
+    "body": "Brødtekst",
+    "heading": "Overskrifter",
+    "nav": "Meny",
+    "accent": "Aksent og sitater",
+    "mono": "Kode"
+  }
+}

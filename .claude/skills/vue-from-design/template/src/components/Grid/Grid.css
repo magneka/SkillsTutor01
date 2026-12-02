@@ -1,0 +1,6 @@
+/* ===== Grid demo ===== */
+.grid-demo .row{margin-bottom:var(--space-3)}
+.grid-demo .row>*>div{background:var(--primary-100);color:var(--primary-900);border:1px solid var(--primary-200);border-radius:var(--radius-sm);padding:10px;text-align:center;font:500 .8rem/1.3 var(--font-mono)}
+.grid-demo .row.nested-demo>*>div{background:var(--accent-100);border-color:var(--accent-200);color:var(--accent-900)}
+
+

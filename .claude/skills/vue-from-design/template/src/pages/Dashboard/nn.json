@@ -1,0 +1,30 @@
+{
+  "title": "Dashbord",
+  "intro": "Nøkkeltal, grafar og tabellar sette saman i rutenettet.",
+  "revenue": "Omsetnad",
+  "users": "Aktive brukarar",
+  "tickets": "Opne saker",
+  "satisfaction": "Tilfreds­heit",
+  "vsLast": "mot førre månad",
+  "sinceY": "sidan i går",
+  "sales": "Sal per månad",
+  "thisYear": "I år",
+  "lastYear": "I fjor",
+  "plans": "Brukarar per abonnement",
+  "usersShort": "brukarar",
+  "growth": "Vekst",
+  "goals": "Mål",
+  "g": {
+    "sales": "Salsmål",
+    "customers": "Nye kundar",
+    "sla": "Kundeservice-SLA"
+  },
+  "activity": "Aktivitet",
+  "act1": "Grace lukka sak #482",
+  "act2": "Alan rulla ut versjon 2.4",
+  "act3": "Ada inviterte 3 brukarar",
+  "ago1": "for 5 minutt sidan",
+  "ago2": "for 1 time sidan",
+  "ago3": "i går",
+  "recent": "Nyleg tilsette"
+}

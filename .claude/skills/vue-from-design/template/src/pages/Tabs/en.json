@@ -1,0 +1,16 @@
+{
+  "title": "Tabs",
+  "intro": "Use the arrow keys to move between tabs. Disabled tabs are skipped.",
+  "underline": "Underline",
+  "bordered": "Bordered, with a border around the content",
+  "primary": "Primary bordered",
+  "filled": "Filled",
+  "pills": "Pills",
+  "overview": "Overview",
+  "details": "Details",
+  "history": "History",
+  "disabled": "Disabled",
+  "overviewText": "The overview shows a summary.",
+  "detailsText": "Details list every field and setting.",
+  "historyText": "History records who changed what, and when."
+}

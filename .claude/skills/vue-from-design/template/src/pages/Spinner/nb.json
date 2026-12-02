@@ -1,0 +1,9 @@
+{
+  "title": "Spinner og overlegg",
+  "intro": "Overlegget dekker siden og gjør den inaktiv (inert), så ingenting kan klikkes eller få fokus mens noe lastes.",
+  "inline": "Spinnere",
+  "overlay": "Vis overlegg (2,5 s)",
+  "overlayText": "Laster inn …",
+  "button": "Knapp som laster",
+  "done": "Ferdig lastet"
+}

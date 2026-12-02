@@ -1,0 +1,22 @@
+{
+  "eyebrow": "Design system",
+  "title": "{{name}} Design System",
+  "explore": "Explore the colours",
+  "components": "See the components",
+  "overview": "Contents",
+  "desc": {
+    "colors": "Palette, scales, surfaces, spacing and corners.",
+    "typography": "Fonts in every weight, headings and body text.",
+    "grid": "Responsive 12-column grid.",
+    "buttons": "Variants, sizes, icons and states.",
+    "tabs": "Keyboard-friendly tabs.",
+    "forms": "Validation, error messages and saving.",
+    "table": "10,000 rows with search, sort and paging.",
+    "modals": "Confirmations, alerts and forms in dialogs.",
+    "spinner": "Loading indicators and overlay.",
+    "panels": "Panels, alerts, jumbotrons and toasts.",
+    "media": "Images with lightbox, context menu and video.",
+    "dashboard": "KPIs, charts and activity.",
+    "headerFooter": "The site's header and footer."
+  }
+}

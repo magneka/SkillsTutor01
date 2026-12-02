@@ -1,0 +1,9 @@
+{
+  "title": "Spinner and overlay",
+  "intro": "The overlay covers the page and makes it inert, so nothing can be clicked or focused while loading.",
+  "inline": "Spinners",
+  "overlay": "Show page overlay (2.5 s)",
+  "overlayText": "Loading…",
+  "button": "Button loading state",
+  "done": "Finished loading"
+}

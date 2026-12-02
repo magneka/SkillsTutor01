@@ -1,0 +1,21 @@
+{
+  "title": "Typography",
+  "headings": "Headings and running text",
+  "h1": "Heading 1: the page title",
+  "h2": "Heading 2: a section",
+  "h3": "Heading 3: a subsection",
+  "h4": "Heading 4: a group",
+  "h5": "Heading 5: a small title",
+  "h6": "Heading 6: an overline",
+  "lead": "A lead paragraph introduces the page in slightly larger, softer text.",
+  "body": "Running text is set for comfortable reading, with <strong>strong emphasis</strong>, <em>italics</em>, <a href=\"#\">links</a> and <code>code</code>.",
+  "quote": "Good design is as little design as possible.",
+  "code": "Program code",
+  "r": {
+    "body": "Body text",
+    "heading": "Headings",
+    "nav": "Menu",
+    "accent": "Accent and quotes",
+    "mono": "Code"
+  }
+}
