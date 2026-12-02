@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="nb">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <base data-trunk-public-url />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <title>Ulriken Design System</title>
+    <!-- CSS order matters: design-system base first, component CSS, then surfaces, app and theme overrides last. -->
+    <link data-trunk rel="css" href="src/styles/global.css" />
+    <link data-trunk rel="css" href="src/styles/layout.css" />
+    <link data-trunk rel="css" href="src/components/header/header.css" />
+    <link data-trunk rel="css" href="src/components/grid/grid.css" />
+    <link data-trunk rel="css" href="src/components/colors/colors.css" />
+    <link data-trunk rel="css" href="src/components/typography/typography.css" />
+    <link data-trunk rel="css" href="src/components/buttons/buttons.css" />
+    <link data-trunk rel="css" href="src/components/panels/panels.css" />
+    <link data-trunk rel="css" href="src/components/tabs/tabs.css" />
+    <link data-trunk rel="css" href="src/components/forms/forms.css" />
+    <link data-trunk rel="css" href="src/components/table/table.css" />
+    <link data-trunk rel="css" href="src/components/modal/modal.css" />
+    <link data-trunk rel="css" href="src/components/spinner/spinner.css" />
+    <link data-trunk rel="css" href="src/components/media/media.css" />
+    <link data-trunk rel="css" href="src/components/dashboard/dashboard.css" />
+    <link data-trunk rel="css" href="src/components/footer/footer.css" />
+    <link data-trunk rel="css" href="src/components/icon/icon.css" />
+    <link data-trunk rel="css" href="src/styles/surfaces.css" />
+    <link data-trunk rel="css" href="src/styles/app.css" />
+    <link data-trunk rel="css" href="src/styles/theme.css" />
+    <link data-trunk rel="copy-dir" href="public" />
+    <link data-trunk rel="rust" data-bin="app" data-wasm-opt="0" />
+  </head>
+  <body data-indicator="bar">
+    <div id="app"></div>
+  </body>
+</html>

@@ -1,0 +1,5 @@
+{
+  "title": "Header and footer",
+  "intro": "The header at the top is the component: logo, menu with dropdowns, language switcher and search. It is sticky, and below 992px the menu collapses behind a hamburger button. Its font, colours, hover and active styles come from the reference site, and here it navigates between pages. Below is the same header with the site's own menu items. The footer is at the bottom of the page.",
+  "original": "The site's original menu"
+}

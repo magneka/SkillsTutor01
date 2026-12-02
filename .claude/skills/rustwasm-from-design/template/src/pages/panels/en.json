@@ -1,0 +1,52 @@
+{
+  "title": "Panels, alerts and jumbotrons",
+  "intro": "Panels group content with colour and borders, never shadows.",
+  "styles": "Panel styles",
+  "body": "Panel content.",
+  "footer": "Footer text",
+  "gridIn": "Grid layout inside a panel",
+  "profile": "Customer profile",
+  "contact": "Contact",
+  "plan": "Plan",
+  "usage": "Usage",
+  "used": "72% of 50 GB used",
+  "edit": "Edit profile",
+  "updated": "Updated today",
+  "site": "Panels in the site's own colours",
+  "siteText": "Card surface from the site.",
+  "alerts": "Alerts",
+  "a": {
+    "info": "A new version is available.",
+    "infoT": "Information",
+    "success": "Your changes were saved.",
+    "successT": "Saved",
+    "warning": "Your subscription ends in 3 days.",
+    "warningT": "Warning",
+    "danger": "The payment could not be completed.",
+    "dangerT": "Error",
+    "primary": "A brand-coloured notice. Dismissible."
+  },
+  "toasts": "Notifications (toasts)",
+  "t": {
+    "info": "You have 3 new messages",
+    "success": "Upload complete",
+    "error": "Could not connect to server"
+  },
+  "b": {
+    "info": "Show notification",
+    "success": "Success toast",
+    "error": "Error toast"
+  },
+  "jumbos": "Jumbotrons",
+  "j": {
+    "primary": "Primary jumbotron",
+    "text": "Large type and generous padding draw attention to a key message.",
+    "secondary": "Secondary jumbotron",
+    "accent": "Small accent",
+    "outline": "Small outline",
+    "gradient": "Gradient jumbotron",
+    "start": "Get started"
+  },
+  "siteBands": "Jumbotrons in the site's section colours",
+  "siteBandText": "Section style from the site."
+}

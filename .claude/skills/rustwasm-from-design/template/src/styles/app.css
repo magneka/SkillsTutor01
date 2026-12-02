@@ -1,0 +1,20 @@
+/* Svelte-app-only styles. Everything else comes from the design system's own CSS (generated files). */
+.page{padding-block:var(--space-7)}
+.page>.ds-section:last-child{border-bottom:0;margin-bottom:0}
+.page-intro{margin-bottom:var(--space-6)}
+.m-0{margin:0}
+.lang-switch{display:inline-flex;align-items:center;gap:6px;color:var(--header-fg)}
+.lang-switch select{border:1px solid var(--search-border);border-radius:var(--input-radius);background:var(--search-bg);color:inherit;font:inherit;font-size:.9rem;padding:6px 8px}
+.sub-menu a[aria-current]{font-weight:600;background:var(--dd-hover-bg)}
+.pagination-gap{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:36px;color:var(--muted)}
+.table-toolbar select{border:1px solid var(--input-border);border-radius:var(--input-radius);padding:8px 12px;font:inherit;background:var(--input-bg);color:var(--text)}
+.home-cards .panel{text-decoration:none;color:inherit}
+.home-cards a{text-decoration:none;color:inherit;display:block;height:100%}
+.home-cards a:hover .panel{border-color:var(--primary)}
+.toast-stack:empty{display:none}
+@media (max-width:991.98px){.lang-switch{padding:8px 0}}
+.lang-switch option{color:#111;background:#fff}
+/* header has one more control (language) than the design-system page: keep items on one line */
+.main-nav .nav-link{white-space:nowrap}
+@media (min-width:992px) and (max-width:1599.98px){.main-nav{gap:var(--space-3)}.nav-search input{width:110px}.lang-switch .icon{display:none}}
+.site-header .brand{flex-shrink:0}

@@ -1,0 +1,6 @@
+# Pinned toolchain: rustup installs it automatically the first time cargo runs in this folder.
+[toolchain]
+channel = "1.100.1"
+targets = ["wasm32-unknown-unknown"]
+components = ["clippy", "rustfmt"]
+profile = "minimal"
