@@ -1,0 +1,28 @@
+{
+  "title": "Modals",
+  "intro": "Native <dialog>: focus is trapped, Esc closes, and focus returns to the button that opened it.",
+  "okcancel": "OK / Cancel",
+  "confirm": "Confirm delete",
+  "alert": "Alert",
+  "form": "Form in modal",
+  "saveT": "Save changes?",
+  "saveM": "Your changes will be saved to the draft.",
+  "deleteT": "Delete project?",
+  "deleteM": "This permanently deletes the project and all its files. This cannot be undone.",
+  "alertT": "Session expiring",
+  "alertM": "You will be signed out in 2 minutes due to inactivity.",
+  "closed": "Dialog closed with: {{r}}",
+  "inviteT": "Invite a colleague",
+  "name": "Name",
+  "nameH": "Their full name.",
+  "email": "Email",
+  "emailH": "The invitation is sent here.",
+  "role": "Role",
+  "roleH": "You can change this later.",
+  "choose": "Choose…",
+  "r": {
+    "viewer": "Viewer",
+    "editor": "Editor",
+    "admin": "Admin"
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "title": "Topp og bunn",
+  "intro": "Toppmenyen øverst er komponenten: logo, meny med nedtrekkslister, språkvalg og søk. Den er klebrig, og under 992 px blir menyen en hamburgerknapp. Skrift, farger, hover og aktiv markering kommer fra referansesiden, og her brukes den som navigasjon mellom sidene. Under ser du samme topp med nettstedets egne menypunkter. Bunnteksten er nederst på siden.",
+  "original": "Nettstedets originale meny"
+}

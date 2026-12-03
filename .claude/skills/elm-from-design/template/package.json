@@ -1,0 +1,19 @@
+{
+  "name": "design-system-elm",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "elm make src/Main.elm --output=elm-stuff/check.js && vite build",
+    "preview": "vite preview",
+    "test": "elm-test --compiler ./node_modules/.bin/elm",
+    "typecheck": "elm make src/Main.elm --output=elm-stuff/check.js"
+  },
+  "devDependencies": {
+    "elm": "0.19.1-6",
+    "elm-test": "0.19.1-revision16",
+    "vite": "^6.4.1",
+    "vite-plugin-elm": "^4.0.0"
+  }
+}

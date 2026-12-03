@@ -1,0 +1,52 @@
+{
+  "title": "Panel, varsel og jumbotronar",
+  "intro": "Panel grupperer innhald med farge og kantar, aldri skuggar.",
+  "styles": "Panelstilar",
+  "body": "Innhald i panelet.",
+  "footer": "Botntekst",
+  "gridIn": "Rutenett i eit panel",
+  "profile": "Kundeprofil",
+  "contact": "Kontakt",
+  "plan": "Abonnement",
+  "usage": "Bruk",
+  "used": "72 % av 50 GB brukt",
+  "edit": "Rediger profil",
+  "updated": "Oppdatert i dag",
+  "site": "Panel i nettstaden sine eigne fargar",
+  "siteText": "Kortflate frå nettstaden.",
+  "alerts": "Varsel",
+  "a": {
+    "info": "Ein ny versjon er tilgjengeleg.",
+    "infoT": "Informasjon",
+    "success": "Endringane dine er lagra.",
+    "successT": "Lagra",
+    "warning": "Abonnementet ditt går ut om 3 dagar.",
+    "warningT": "Åtvaring",
+    "danger": "Betalinga kunne ikkje gjennomførast.",
+    "dangerT": "Feil",
+    "primary": "Eit varsel i merkevarefargen. Kan lukkast."
+  },
+  "toasts": "Meldingar (toasts)",
+  "t": {
+    "info": "Du har 3 nye meldingar",
+    "success": "Opplasting fullført",
+    "error": "Fekk ikkje kontakt med tenaren"
+  },
+  "b": {
+    "info": "Vis melding",
+    "success": "Suksess",
+    "error": "Feil"
+  },
+  "jumbos": "Jumbotronar",
+  "j": {
+    "primary": "Primær jumbotron",
+    "text": "Stor tekst og romsleg luft dreg merksemd mot ein viktig bodskap.",
+    "secondary": "Sekundær jumbotron",
+    "accent": "Liten aksent",
+    "outline": "Liten kontur",
+    "gradient": "Fargeovergang",
+    "start": "Kom i gang"
+  },
+  "siteBands": "Jumbotronar i nettstaden sine seksjonsfargar",
+  "siteBandText": "Seksjonsstil frå nettstaden."
+}

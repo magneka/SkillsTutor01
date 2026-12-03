@@ -1,0 +1,52 @@
+{
+  "title": "Paneler, varsler og jumbotroner",
+  "intro": "Paneler grupperer innhold med farge og kanter, aldri skygger.",
+  "styles": "Panelstiler",
+  "body": "Innhold i panelet.",
+  "footer": "Bunntekst",
+  "gridIn": "Rutenett i et panel",
+  "profile": "Kundeprofil",
+  "contact": "Kontakt",
+  "plan": "Abonnement",
+  "usage": "Bruk",
+  "used": "72 % av 50 GB brukt",
+  "edit": "Rediger profil",
+  "updated": "Oppdatert i dag",
+  "site": "Paneler i nettstedets egne farger",
+  "siteText": "Kortflate fra nettstedet.",
+  "alerts": "Varsler",
+  "a": {
+    "info": "En ny versjon er tilgjengelig.",
+    "infoT": "Informasjon",
+    "success": "Endringene dine er lagret.",
+    "successT": "Lagret",
+    "warning": "Abonnementet ditt utløper om 3 dager.",
+    "warningT": "Advarsel",
+    "danger": "Betalingen kunne ikke gjennomføres.",
+    "dangerT": "Feil",
+    "primary": "Et varsel i merkevarefargen. Kan lukkes."
+  },
+  "toasts": "Meldinger (toasts)",
+  "t": {
+    "info": "Du har 3 nye meldinger",
+    "success": "Opplasting fullført",
+    "error": "Fikk ikke kontakt med serveren"
+  },
+  "b": {
+    "info": "Vis melding",
+    "success": "Suksess",
+    "error": "Feil"
+  },
+  "jumbos": "Jumbotroner",
+  "j": {
+    "primary": "Primær jumbotron",
+    "text": "Stor tekst og romslig luft trekker oppmerksomhet mot et viktig budskap.",
+    "secondary": "Sekundær jumbotron",
+    "accent": "Liten aksent",
+    "outline": "Liten kontur",
+    "gradient": "Fargeovergang",
+    "start": "Kom i gang"
+  },
+  "siteBands": "Jumbotroner i nettstedets seksjonsfarger",
+  "siteBandText": "Seksjonsstil fra nettstedet."
+}

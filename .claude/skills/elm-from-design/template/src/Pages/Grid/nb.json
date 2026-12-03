@@ -1,0 +1,12 @@
+{
+  "title": "Rutenett",
+  "intro": "Mobilførst rutenett med 12 kolonner og Bootstrap-klasser, som <Container>, <Row> og <Col>.",
+  "tier": "Nivå",
+  "min": "Minste bredde",
+  "prefix": "Klasse",
+  "container": "Beholder",
+  "spans": "Spenn: 12 × 1, 3 × 4, 2 × 6",
+  "responsive": "Responsivt: stablet på mobil, 2 på nettbrett, 4 på PC",
+  "auto": "Automatisk bredde, forskyvning og nøsting",
+  "gutters": "Mellomrom"
+}
