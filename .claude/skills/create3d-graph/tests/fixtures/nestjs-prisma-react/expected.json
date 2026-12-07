@@ -1,0 +1,36 @@
+{
+  "pages": ["/", "/customers", "/customers/{id}", "/orders"],
+  "endpoints": [
+    "GET /api/customers",
+    "GET /api/customers/{id}",
+    "POST /api/customers",
+    "DELETE /api/customers/{id}",
+    "GET /api/orders",
+    "GET /api/orders/{id}",
+    "POST /api/orders",
+    "GET /api/products",
+    "PATCH /api/products/{id}"
+  ],
+  "pageCalls": {
+    "/": [],
+    "/customers": ["GET /api/customers", "POST /api/customers", "DELETE /api/customers/{id}"],
+    "/customers/{id}": ["GET /api/customers/{id}"],
+    "/orders": ["GET /api/orders", "GET /api/products", "POST /api/orders"]
+  },
+  "tables": ["customers", "products", "orders"],
+  "foreignKeys": [
+    ["orders", "customers"],
+    ["orders", "products"]
+  ],
+  "endpointTables": {
+    "GET /api/customers": ["customers"],
+    "GET /api/customers/{id}": ["customers", "orders"],
+    "POST /api/customers": ["customers"],
+    "DELETE /api/customers/{id}": ["customers"],
+    "GET /api/orders": ["orders", "customers", "products"],
+    "GET /api/orders/{id}": ["orders"],
+    "POST /api/orders": ["products", "orders"],
+    "GET /api/products": ["products"],
+    "PATCH /api/products/{id}": ["products"]
+  }
+}

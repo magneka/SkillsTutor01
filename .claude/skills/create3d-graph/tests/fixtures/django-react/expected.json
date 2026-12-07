@@ -1,0 +1,52 @@
+{
+  "pages": ["/customers", "/customers/{id}", "/orders", "/reports"],
+  "endpoints": [
+    "GET /api",
+    "GET /api/customers",
+    "POST /api/customers",
+    "GET /api/customers/{id}",
+    "PUT /api/customers/{id}",
+    "PATCH /api/customers/{id}",
+    "DELETE /api/customers/{id}",
+    "GET /api/customers/{id}/orders",
+    "GET /api/products",
+    "GET /api/products/{id}",
+    "GET /api/orders",
+    "POST /api/orders",
+    "GET /api/orders/{id}",
+    "PUT /api/orders/{id}",
+    "PATCH /api/orders/{id}",
+    "DELETE /api/orders/{id}",
+    "GET /api/reports/sales-by-customer"
+  ],
+  "pageCalls": {
+    "/customers": ["GET /api/customers", "POST /api/customers"],
+    "/customers/{id}": ["GET /api/customers/{id}", "GET /api/customers/{id}/orders"],
+    "/orders": ["GET /api/orders", "GET /api/products", "POST /api/orders", "DELETE /api/orders/{id}"],
+    "/reports": ["GET /api/reports/sales-by-customer"]
+  },
+  "tables": ["shop_customer", "shop_product", "orders"],
+  "foreignKeys": [
+    ["orders", "shop_customer"],
+    ["orders", "shop_product"]
+  ],
+  "endpointTables": {
+    "GET /api": [],
+    "GET /api/customers": ["shop_customer"],
+    "POST /api/customers": ["shop_customer"],
+    "GET /api/customers/{id}": ["shop_customer"],
+    "PUT /api/customers/{id}": ["shop_customer"],
+    "PATCH /api/customers/{id}": ["shop_customer"],
+    "DELETE /api/customers/{id}": ["shop_customer", "orders"],
+    "GET /api/customers/{id}/orders": ["shop_customer", "orders"],
+    "GET /api/products": ["shop_product"],
+    "GET /api/products/{id}": ["shop_product"],
+    "GET /api/orders": ["orders"],
+    "POST /api/orders": ["orders", "shop_customer", "shop_product"],
+    "GET /api/orders/{id}": ["orders"],
+    "PUT /api/orders/{id}": ["orders", "shop_customer", "shop_product"],
+    "PATCH /api/orders/{id}": ["orders", "shop_customer", "shop_product"],
+    "DELETE /api/orders/{id}": ["orders"],
+    "GET /api/reports/sales-by-customer": ["shop_customer", "orders", "shop_product"]
+  }
+}

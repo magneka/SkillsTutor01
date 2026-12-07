@@ -1,0 +1,7 @@
+@if (customer$ | async; as customer) {
+  <h1>{{ customer.name }}</h1>
+  <p>{{ customer.email }}</p>
+
+  <h2>Orders</h2>
+  <app-order-table [customerId]="customer.id"></app-order-table>
+}

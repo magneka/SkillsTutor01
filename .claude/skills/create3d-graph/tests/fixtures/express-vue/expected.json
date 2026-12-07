@@ -1,0 +1,113 @@
+{
+  "pages": [
+    "/",
+    "/customers",
+    "/customers/{id}",
+    "/orders",
+    "/orders/new",
+    "/orders/{id}"
+  ],
+  "endpoints": [
+    "GET /api/customers",
+    "GET /api/customers/totals",
+    "GET /api/customers/{id}",
+    "GET /api/customers/{id}/orders",
+    "POST /api/customers",
+    "GET /api/orders",
+    "GET /api/orders/{id}",
+    "POST /api/orders",
+    "DELETE /api/orders/{id}",
+    "GET /api/products",
+    "PUT /api/products/{id}"
+  ],
+  "pageCalls": {
+    "/": [],
+    "/customers": [
+      "GET /api/customers",
+      "POST /api/customers"
+    ],
+    "/customers/{id}": [
+      "GET /api/customers/{id}",
+      "GET /api/customers/{id}/orders"
+    ],
+    "/orders": [
+      "GET /api/orders",
+      "GET /api/customers/totals",
+      "DELETE /api/orders/{id}"
+    ],
+    "/orders/new": [
+      "GET /api/customers",
+      "GET /api/products",
+      "POST /api/orders"
+    ],
+    "/orders/{id}": [
+      "GET /api/orders/{id}"
+    ]
+  },
+  "tables": [
+    "customers",
+    "products",
+    "orders",
+    "order_items",
+    "customer_order_totals",
+    "order_total"
+  ],
+  "foreignKeys": [
+    [
+      "orders",
+      "customers"
+    ],
+    [
+      "order_items",
+      "orders"
+    ],
+    [
+      "order_items",
+      "products"
+    ]
+  ],
+  "endpointTables": {
+    "GET /api/customers": [
+      "customers"
+    ],
+    "GET /api/customers/totals": [
+      "customer_order_totals",
+      "customers",
+      "order_items",
+      "orders"
+    ],
+    "GET /api/customers/{id}": [
+      "customers"
+    ],
+    "GET /api/customers/{id}/orders": [
+      "orders"
+    ],
+    "POST /api/customers": [
+      "customers"
+    ],
+    "GET /api/orders": [
+      "orders",
+      "customers"
+    ],
+    "GET /api/orders/{id}": [
+      "orders",
+      "order_items",
+      "products",
+      "order_total"
+    ],
+    "POST /api/orders": [
+      "orders",
+      "order_items",
+      "products"
+    ],
+    "DELETE /api/orders/{id}": [
+      "orders"
+    ],
+    "GET /api/products": [
+      "products"
+    ],
+    "PUT /api/products/{id}": [
+      "products"
+    ]
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "pages": ["/", "/products", "/products/{id}", "/categories"],
+  "endpoints": [
+    "GET /api/products",
+    "POST /api/products",
+    "GET /api/products/{id}",
+    "PUT /api/products/{id}",
+    "PATCH /api/products/{id}",
+    "DELETE /api/products/{id}",
+    "GET /api/catalog/categories",
+    "GET /api/catalog/categories/{id}/products"
+  ],
+  "pageCalls": {
+    "/": [],
+    "/products": ["GET /api/products"],
+    "/products/{id}": ["GET /api/products/{id}", "DELETE /api/products/{id}"],
+    "/categories": ["GET /api/catalog/categories"]
+  },
+  "tables": ["categories", "catalog_products", "reviews"],
+  "foreignKeys": [
+    ["catalog_products", "categories"],
+    ["reviews", "catalog_products"]
+  ],
+  "endpointTables": {
+    "GET /api/products": ["catalog_products", "categories"],
+    "POST /api/products": ["catalog_products", "categories"],
+    "GET /api/products/{id}": ["catalog_products", "categories", "reviews"],
+    "PUT /api/products/{id}": ["catalog_products"],
+    "PATCH /api/products/{id}": ["catalog_products"],
+    "DELETE /api/products/{id}": ["catalog_products"],
+    "GET /api/catalog/categories": ["categories", "catalog_products"],
+    "GET /api/catalog/categories/{id}/products": ["categories", "catalog_products"]
+  }
+}

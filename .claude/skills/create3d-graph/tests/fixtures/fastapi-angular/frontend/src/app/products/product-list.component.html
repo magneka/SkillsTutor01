@@ -1,0 +1,11 @@
+<h1>Products</h1>
+<table>
+  @for (product of products$ | async; track product.id) {
+    <tr>
+      <td>{{ product.name }}</td>
+      <td>{{ product.price | currency }}</td>
+      <td>{{ product.stock }}</td>
+      <td><button type="button" (click)="remove(product.id)">Delete</button></td>
+    </tr>
+  }
+</table>

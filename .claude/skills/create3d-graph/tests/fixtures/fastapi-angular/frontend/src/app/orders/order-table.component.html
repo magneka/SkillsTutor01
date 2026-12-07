@@ -1,0 +1,16 @@
+<table class="orders">
+  <thead>
+    <tr><th>#</th><th>Product</th><th>Qty</th><th>Status</th><th>Created</th></tr>
+  </thead>
+  <tbody>
+    @for (order of orders; track order.id) {
+      <tr>
+        <td>{{ order.id }}</td>
+        <td>{{ order.product_id }}</td>
+        <td>{{ order.quantity }}</td>
+        <td>{{ order.status }}</td>
+        <td>{{ order.created_at | date: 'short' }}</td>
+      </tr>
+    }
+  </tbody>
+</table>

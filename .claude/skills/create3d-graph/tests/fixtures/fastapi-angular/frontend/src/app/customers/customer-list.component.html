@@ -1,0 +1,17 @@
+<h1>Customers</h1>
+<ul>
+  @for (customer of customers; track customer.id) {
+    <li>
+      <a [routerLink]="['/customers', customer.id]">{{ customer.name }}</a>
+      <small>{{ customer.email }}</small>
+    </li>
+  } @empty {
+    <li>No customers yet.</li>
+  }
+</ul>
+
+<form (ngSubmit)="addCustomer()">
+  <input name="name" [(ngModel)]="newCustomer.name" placeholder="Name" required />
+  <input name="email" [(ngModel)]="newCustomer.email" placeholder="Email" type="email" required />
+  <button type="submit">Add</button>
+</form>

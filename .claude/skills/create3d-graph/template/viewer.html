@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>3D application graph</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --bg: #0b0f17; --panel: rgba(17, 24, 39, .92); --line: #2a3446; --text: #e5e7eb; --muted: #94a3b8; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 13px/1.45 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; overflow: hidden; }
+  #graph { position: fixed; inset: 0; }
+  .card { position: fixed; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; backdrop-filter: blur(6px); }
+  #controls { top: 12px; left: 12px; width: 270px; }
+  #controls h1 { font-size: 15px; margin: 0 0 2px; }
+  #controls .sub { color: var(--muted); margin-bottom: 10px; }
+  #search { width: 100%; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--line); background: #0f172a; color: var(--text); margin-bottom: 10px; }
+  .legend label { display: flex; align-items: center; gap: 8px; padding: 3px 0; cursor: pointer; }
+  .legend .dot { width: 11px; height: 11px; border-radius: 50%; flex: none; }
+  .legend .count { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .opts { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 8px; }
+  .opts label { display: flex; gap: 8px; padding: 2px 0; cursor: pointer; }
+  .hint { color: var(--muted); font-size: 12px; margin-top: 8px; }
+  #details { top: 12px; right: 12px; width: 380px; max-height: calc(100% - 24px); overflow: auto; display: none; }
+  #details h2 { font-size: 15px; margin: 4px 0 6px; word-break: break-word; }
+  #details .type { display: inline-block; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; padding: 1px 7px; border-radius: 99px; color: #0b0f17; font-weight: 600; }
+  #details .meta { color: var(--muted); margin-bottom: 8px; word-break: break-all; }
+  #details h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 12px 0 4px; }
+  #details ul { margin: 0; padding-left: 16px; }
+  #details li { cursor: pointer; }
+  #details li:hover { text-decoration: underline; }
+  #details li small { color: var(--muted); }
+  #details pre { background: #0f172a; border: 1px solid var(--line); border-radius: 6px; padding: 8px; white-space: pre-wrap; font-size: 11.5px; margin: 0; }
+  #close { float: right; background: none; border: 0; color: var(--muted); font-size: 18px; cursor: pointer; }
+  .slider { display: flex; align-items: center; gap: 8px; padding-top: 4px; }
+  .slider input { flex: 1; }
+  .zoom { display: flex; gap: 6px; margin-top: 10px; }
+  .zoom button { flex: 1; padding: 5px 0; border-radius: 6px; border: 1px solid var(--line); background: #0f172a; color: var(--text); font-size: 14px; cursor: pointer; }
+  .zoom button:hover { background: #1e293b; }
+  .stack { color: var(--muted); font-size: 12px; margin: -6px 0 10px; }
+  .warn { color: #fca5a5; }
+  #layers { left: 12px; bottom: 12px; padding: 8px 12px; color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<div id="graph"></div>
+
+<div id="controls" class="card">
+  <h1 id="title">Application</h1>
+  <div class="sub" id="summary"></div>
+  <div class="stack" id="stack"></div>
+  <input id="search" type="search" placeholder="Search nodes… (Enter to focus)">
+  <div class="legend" id="legend"></div>
+  <div class="opts">
+    <label><input type="checkbox" id="optLabels" checked> Text labels</label>
+    <label><input type="checkbox" id="optIsolated" checked> Show unconnected nodes</label>
+    <label><input type="checkbox" id="optFk" checked> Foreign keys between tables</label>
+    <label><input type="checkbox" id="optFlow" checked> Animate data flow</label>
+    <label><input type="checkbox" id="optRotate"> Auto-rotate</label>
+    <label class="slider">Label size <input type="range" id="optSize" min="0.5" max="3" step="0.25" value="1.5"></label>
+  </div>
+  <div class="zoom">
+    <button id="zoomIn" title="Zoom in (+)">+</button><button id="zoomOut" title="Zoom out (−)">−</button><button id="zoomFit" title="Fit everything (F)">Fit</button>
+  </div>
+  <div class="hint">Click a node to trace everything it reaches up and down the stack. Click empty space to clear. Drag to rotate, scroll or pinch to zoom towards the mouse, right-drag (or shift-drag) to pan. Keys: + / − zoom, F fit, Esc clear.</div>
+</div>
+
+<div id="details" class="card"></div>
+<div id="layers" class="card">Top → bottom: frontend pages · API endpoints · API methods · DB queries · DB tables, views &amp; routines</div>
+
+<script type="module">
+import ForceGraph3D from 'https://esm.sh/3d-force-graph@1.80.3?deps=three@0.187.0';
+import SpriteText from 'https://esm.sh/three-spritetext@1.10?deps=three@0.187.0';
+import { forceX, forceZ } from 'https://esm.sh/d3-force-3d@3';
+
+const GRAPH = /*__GRAPH__*/null;
+
+const TYPES = {
+  page:     { label: 'Frontend pages', color: '#60a5fa' },
+  endpoint: { label: 'API endpoints',  color: '#34d399' },
+  method:   { label: 'API methods',    color: '#fbbf24' },
+  query:    { label: 'DB queries',     color: '#f472b6' },
+  table:    { label: 'DB objects',     color: '#a78bfa' },
+};
+const SUBTYPE_COLORS = { view: '#c4b5fd', procedure: '#e879f9', function: '#f0abfc', trigger: '#fda4af' };
+const UNMATCHED = '#f87171';
+const colorOf = (n) => (n.unmatched ? UNMATCHED : n.type === 'table' && SUBTYPE_COLORS[n.subtype] ? SUBTYPE_COLORS[n.subtype] : TYPES[n.type].color);
+const LINK_COLORS = { fetches: '#60a5fa', mutates: '#fb923c', calls: '#94a3b8', read: '#34d399', insert: '#f87171', update: '#fb923c', delete: '#ef4444', exec: '#e879f9', trigger: '#fda4af', 'foreign-key': '#a78bfa' };
+const LAYER_GAP = 140;
+
+const visibleTypes = new Set(Object.keys(TYPES));
+// big graphs: start without labels / particles so the view stays smooth (both can be switched on)
+const opts = { labels: GRAPH.nodes.length <= 350, isolated: true, fk: true, flow: GRAPH.links.length <= 1200, size: 1.5 };
+document.getElementById('optLabels').checked = opts.labels;
+document.getElementById('optFlow').checked = opts.flow;
+document.title = `${GRAPH.application} — 3D application graph`;
+document.getElementById('title').textContent = GRAPH.application;
+
+// ---- data
+const nodes = GRAPH.nodes.map((n) => ({ ...n, fy: (2 - n.layer) * LAYER_GAP }));
+const byId = new Map(nodes.map((n) => [n.id, n]));
+const links = GRAPH.links.map((l) => ({ ...l }));
+const out = new Map(nodes.map((n) => [n.id, []]));
+const inc = new Map(nodes.map((n) => [n.id, []]));
+for (const l of links) { out.get(l.source).push(l); inc.get(l.target).push(l); }
+
+// ---- trace: everything downstream and upstream of a node (FK links are not followed)
+let selected = null, trace = null;
+function computeTrace(id) {
+  const ns = new Set([id]), ls = new Set();
+  const walk = (start, edges, key) => {
+    const stack = [start];
+    while (stack.length) {
+      const cur = stack.pop();
+      for (const l of edges.get(cur)) {
+        if (l.kind === 'foreign-key') continue;
+        ls.add(l);
+        const next = idOf(l[key]);
+        if (!ns.has(next)) { ns.add(next); stack.push(next); }
+      }
+    }
+  };
+  walk(id, out, 'target');
+  walk(id, inc, 'source');
+  return { nodes: ns, links: ls };
+}
+const idOf = (x) => (typeof x === 'object' ? x.id : x);
+
+// ---- graph
+const Graph = new ForceGraph3D(document.getElementById('graph'), { controlType: 'orbit' })
+  .backgroundColor('#0b0f17')
+  .nodeId('id')
+  .nodeVal((n) => 2 + Math.min(n.degree, 12))
+  .nodeColor((n) => (trace && !trace.nodes.has(n.id) ? '#1f2937' : colorOf(n)))
+  .nodeOpacity(0.95)
+  .nodeLabel((n) => `<b>${esc(n.name)}</b><br><span style="opacity:.7">${n.unmatched ? 'client call — no backend route found' : n.type === 'table' ? (n.subtype ?? 'table') + (n.inferred ? ' (inferred)' : '') : TYPES[n.type].label}</span>`)
+  .nodeThreeObjectExtend(true)
+  .nodeThreeObject((n) => {
+    if (!opts.labels) return null;
+    const s = new SpriteText(n.type === 'page' ? n.path : n.name);
+    const dim = trace && !trace.nodes.has(n.id);
+    s.color = dim ? 'rgba(148,163,184,.3)' : '#f1f5f9';
+    s.backgroundColor = dim ? false : 'rgba(11,15,23,.75)';
+    s.padding = 1;
+    s.borderRadius = 1.5;
+    s.fontWeight = '600';
+    s.textHeight = (n.type === 'table' || n.type === 'page' ? 4 : 3) * opts.size;
+    s.position.y = -(6 + s.textHeight);
+    s.material.depthTest = false; // draw labels on top of spheres so they stay readable
+    s.renderOrder = dim ? 1 : 2;
+    return s;
+  })
+  .linkColor((l) => (trace && !trace.links.has(l) ? 'rgba(55,65,81,.25)' : LINK_COLORS[l.kind] ?? '#94a3b8'))
+  .linkWidth((l) => (trace && trace.links.has(l) ? 1.6 : 0.4))
+  .linkOpacity(0.55)
+  .linkCurvature((l) => (l.kind === 'foreign-key' ? 0.35 : 0))
+  .linkDirectionalArrowLength(3)
+  .linkDirectionalArrowRelPos(1)
+  .linkDirectionalParticles((l) => (!opts.flow ? 0 : trace ? (trace.links.has(l) ? 3 : 0) : l.kind === 'foreign-key' ? 0 : 1))
+  .linkDirectionalParticleWidth((l) => (trace && trace.links.has(l) ? 2.2 : 1.2))
+  .linkDirectionalParticleSpeed(0.006)
+  .linkLabel((l) => esc(l.label ?? l.kind))
+  .onNodeClick((n) => select(n.id))
+  .onBackgroundClick(() => select(null));
+
+Graph.d3Force('charge').strength(-60);
+Graph.d3Force('link').distance((l) => (l.kind === 'foreign-key' ? 60 : 40)).strength(0.4);
+// Keep unconnected nodes from drifting away, and lay the graph out before the first frame.
+Graph.d3Force('x', forceX(0).strength(0.05)).d3Force('z', forceZ(0).strength(0.05));
+Graph.warmupTicks(200).cooldownTime(4000);
+
+// Orbit controls: zoom (wheel / trackpad pinch) goes towards the mouse pointer.
+const controls = Graph.controls();
+controls.zoomToCursor = true;
+controls.zoomSpeed = 1.6;
+controls.minDistance = 5;
+controls.maxDistance = 5000;
+controls.screenSpacePanning = true;
+
+// Fit the view once at start — but never after the user has moved the camera.
+let userMoved = false;
+controls.addEventListener('start', () => { userMoved = true; });
+Graph.cameraPosition({ x: 420, y: 260, z: 620 }, { x: 0, y: 0, z: 0 });
+setTimeout(() => { if (!userMoved) Graph.zoomToFit(600, 30); }, 400);
+
+function dolly(factor) {
+  const cam = Graph.camera().position, t = controls.target;
+  Graph.cameraPosition({ x: t.x + (cam.x - t.x) * factor, y: t.y + (cam.y - t.y) * factor, z: t.z + (cam.z - t.z) * factor }, t, 250);
+}
+document.getElementById('zoomIn').onclick = () => dolly(0.7);
+document.getElementById('zoomOut').onclick = () => dolly(1 / 0.7);
+document.getElementById('zoomFit').onclick = () => Graph.zoomToFit(600, 30);
+window.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT') { if (e.key === 'Escape') e.target.blur(); return; }
+  if (e.key === '+' || e.key === '=') dolly(0.7);
+  else if (e.key === '-' || e.key === '_') dolly(1 / 0.7);
+  else if (e.key === 'f' || e.key === 'F') Graph.zoomToFit(600, 30);
+  else if (e.key === 'Escape') select(null);
+});
+
+function refresh() {
+  const shown = nodes.filter((n) => visibleTypes.has(n.type) && (opts.isolated || n.degree > 0));
+  const ids = new Set(shown.map((n) => n.id));
+  const shownLinks = links.filter((l) => ids.has(idOf(l.source)) && ids.has(idOf(l.target)) && (opts.fk || l.kind !== 'foreign-key'));
+  Graph.graphData({ nodes: shown, links: shownLinks });
+}
+const restyle = () => Graph.nodeColor(Graph.nodeColor()).linkColor(Graph.linkColor()).linkWidth(Graph.linkWidth())
+  .linkDirectionalParticles(Graph.linkDirectionalParticles()).nodeThreeObject(Graph.nodeThreeObject());
+
+// ---- selection + details panel
+const details = document.getElementById('details');
+function select(id, fly = false) {
+  selected = id ? byId.get(id) : null;
+  trace = selected ? computeTrace(id) : null;
+  restyle();
+  if (!selected) { details.style.display = 'none'; return; }
+  if (fly && selected.x !== undefined) {
+    const d = 110, r = 1 + d / Math.hypot(selected.x || 1, selected.y || 1, selected.z || 1);
+    Graph.cameraPosition({ x: selected.x * r, y: selected.y * r, z: selected.z * r }, selected, 1200);
+  }
+  renderDetails(selected);
+}
+
+function renderDetails(n) {
+  const t = TYPES[n.type];
+  const rows = [];
+  if (n.unmatched) rows.push('<span class="warn">Called by the frontend, but no matching backend route was found (external API, proxy rewrite, or a route the extractor missed).</span>');
+  if (n.type === 'endpoint' && !n.unmatched) rows.push(`${n.framework ? esc(n.framework) + ' · ' : ''}${n.auth ? 'auth: <b>' + esc(n.auth) + '</b> · ' : ''}${n.action ? 'handler: ' + esc(n.action) : ''}`);
+  if (n.type === 'page' && n.framework) rows.push(`${esc(n.framework)}${n.routeFile ? ' · route defined in ' + esc(n.routeFile) : ''}${n.matchedBy ? ' · matched by name' : ''}`);
+  if (n.type === 'table') rows.push(`${esc(n.subtype ?? 'table')}${n.inferred ? ' · inferred from code' + (n.entity ? ' (entity ' + esc(n.entity) + ')' : '') : ''}`);
+  if (n.via) rows.push(`via ${esc(n.via)}`);
+  if (n.signature) rows.push(`<code>${esc(n.signature)}</code>`);
+  if (n.helpers?.length) rows.push(`Private helpers: ${n.helpers.map(esc).join(', ')}`);
+  const list = (title, ls, key) => {
+    if (!ls.length) return '';
+    return `<h3>${title} (${ls.length})</h3><ul>${ls.map((l) => {
+      const o = byId.get(idOf(l[key]));
+      return `<li data-id="${esc(o.id)}"><span style="color:${colorOf(o)}">●</span> ${esc(o.name)} <small>${esc(l.label && l.kind !== 'foreign-key' ? l.kind + ' · ' + l.label : l.label ?? l.kind)}</small></li>`;
+    }).join('')}</ul>`;
+  };
+  const reach = [...trace.nodes].map((x) => byId.get(x)).filter((o) => o.id !== n.id);
+  const reachTables = reach.filter((o) => o.type === 'table').map((o) => o.name);
+  const reachPages = reach.filter((o) => o.type === 'page').map((o) => o.path);
+  details.innerHTML = `
+    <button id="close" title="Close">×</button>
+    <span class="type" style="background:${t.color}">${t.label.replace(/s$/, '')}</span>
+    <h2>${esc(n.name)}</h2>
+    <div class="meta">${n.file ? `${esc(n.file)}:${n.line}` : ''}</div>
+    ${rows.map((r) => `<div>${r}</div>`).join('')}
+    ${n.type !== 'page' && reachPages.length ? `<h3>Used by pages</h3><div>${reachPages.map(esc).join(', ')}</div>` : ''}
+    ${n.type !== 'table' && reachTables.length ? `<h3>Touches tables</h3><div>${reachTables.map(esc).join(', ')}</div>` : ''}
+    ${list('Incoming', inc.get(n.id), 'source')}
+    ${list('Outgoing', out.get(n.id), 'target')}
+    ${n.sql ? `<h3>SQL</h3><pre>${esc(n.sql)}</pre>` : ''}
+    ${n.columns?.length ? `<h3>Columns</h3><pre>${esc(n.columns.join('\n'))}</pre>` : ''}
+    ${n.body ? `<h3>Definition</h3><pre>${esc(n.body)}</pre>` : ''}`;
+  details.style.display = 'block';
+  details.querySelector('#close').onclick = () => select(null);
+  details.querySelectorAll('li[data-id]').forEach((li) => (li.onclick = () => select(li.dataset.id, true)));
+}
+
+function esc(s) { return String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]); }
+
+// ---- controls
+document.getElementById('summary').textContent = `${GRAPH.nodes.length} nodes · ${GRAPH.links.length} links · generated ${GRAPH.generatedAt.slice(0, 16).replace('T', ' ')}`;
+{
+  const d = GRAPH.detected ?? {};
+  const stack = document.getElementById('stack');
+  const parts = [...(d.frameworks ?? []), ...(d.database ?? []).map((x) => 'db: ' + x)];
+  stack.textContent = parts.join(' · ');
+  if (GRAPH.warnings?.length) {
+    const w = document.createElement('div');
+    w.className = 'warn'; w.textContent = `${GRAPH.warnings.length} extraction warning(s) — hover to see`;
+    w.title = GRAPH.warnings.slice(0, 40).join('\n');
+    stack.append(w);
+  }
+}
+const legend = document.getElementById('legend');
+for (const [type, t] of Object.entries(TYPES)) {
+  const label = document.createElement('label');
+  label.innerHTML = `<input type="checkbox" checked><span class="dot" style="background:${t.color}"></span>${t.label}<span class="count">${GRAPH.counts[type] ?? 0}</span>`;
+  label.querySelector('input').onchange = (e) => { e.target.checked ? visibleTypes.add(type) : visibleTypes.delete(type); refresh(); };
+  legend.append(label);
+}
+const bind = (id, fn) => (document.getElementById(id).onchange = (e) => fn(e.target.checked));
+bind('optLabels', (v) => { opts.labels = v; restyle(); });
+bind('optIsolated', (v) => { opts.isolated = v; refresh(); });
+bind('optFk', (v) => { opts.fk = v; refresh(); });
+bind('optFlow', (v) => { opts.flow = v; restyle(); });
+bind('optRotate', (v) => { controls.autoRotate = v; controls.autoRotateSpeed = 0.6; });
+document.getElementById('optSize').oninput = (e) => { opts.size = +e.target.value; restyle(); };
+
+const search = document.getElementById('search');
+search.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter') return;
+  const q = search.value.trim().toLowerCase();
+  if (!q) return select(null);
+  const ordered = [...nodes].sort((x, y) => x.layer - y.layer);
+  const hit = ordered.find((n) => n.name.toLowerCase() === q || (n.type === 'page' && (n.path ?? '').toLowerCase() === q))
+    ?? ordered.find((n) => n.name.toLowerCase().includes(q) || (n.path ?? '').toLowerCase().includes(q));
+  if (hit) select(hit.id, true);
+});
+
+window.addEventListener('resize', () => Graph.width(innerWidth).height(innerHeight));
+window.Graph = Graph;
+refresh();
+</script>
+</body>
+</html>
