@@ -8,3 +8,6 @@ vue-apps/
 aspmvc-apps/
 blazor-apps/
 elm-apps/
+
+# Skills ship without lockfiles; npm install creates one in each generated app
+.claude/skills/**/package-lock.json

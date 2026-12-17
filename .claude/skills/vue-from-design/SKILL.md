@@ -13,7 +13,7 @@ The app is a **prebuilt, tested template**. A script fills it with the brand. **
 0. **Is this a dockerized environment**: If there is a docker-compose.yml in the folder pointed to, create a new folder ./workspace-frontend. The application should be created in this folder, in a dockerized environment. Add it to the compose file. Prepare for debugging in VS Code inside the container, with files for launch, tasks, extensions, claude etc.
 1. **Scaffold + install** (one call, ~20 s):
    `node $S/scaffold.mjs design-systems/<slug> vue-apps/<slug> --install`
-   It copies `template/` and splits the design system's own CSS into the matching component CSS files, so corners, borders, surfaces, header and menu stay identical. It also writes `src/design.config.json` (colours, fonts, shape, menu labels, surfaces, table page sizes, languages, all CSS variables), copies the logo, and runs `npm ci`.
+   It copies `template/` and splits the design system's own CSS into the matching component CSS files, so corners, borders, surfaces, header and menu stay identical. It also writes `src/design.config.json` (colours, fonts, shape, menu labels, surfaces, table page sizes, languages, all CSS variables), copies the logo, and runs `npm install`.
 2. **Verify** (one call, ~30 s):
    `node $S/verify.mjs vue-apps/<slug>`
    It type-checks (vue-tsc), builds, runs the unit tests, then opens every route in headless Chrome. It checks: theme colour applied, active menu item, 10,000-row table loaded, language switch, form save disabled while invalid, dual list selector styled and working, board swimlanes with a keyboard move and lane collapse, mobile menu, no horizontal scroll, no console errors.

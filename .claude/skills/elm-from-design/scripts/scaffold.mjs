@@ -4,7 +4,7 @@
 //  - splits the design system's own CSS into the matching component/style files (identical look, radius, surfaces)
 //  - writes src/design.config.json (colours, fonts, shape, menu labels, surfaces, table + i18n settings, all CSS vars)
 //  - copies the logo(s) to public/, sets title and package name
-//  --install: npm ci (Elm compiler, elm-test, Vite) and downloads the Elm packages in elm.json
+//  --install: npm install (Elm compiler, elm-test, Vite) and downloads the Elm packages in elm.json
 import fs from 'node:fs';
 import path from 'node:path';
 import { execSync } from 'node:child_process';
@@ -117,7 +117,7 @@ console.log(`  css: ${Object.entries(files).filter(([, t]) => t.length > 80).len
 // ---------- 6. install ----------
 if (flags.has('--install') && !intoTemplate) {
   const t0 = Date.now();
-  execSync('npm ci --prefer-offline --no-audit --no-fund', { cwd: out, stdio: 'inherit' });
+  execSync('npm install --prefer-offline --no-audit --no-fund', { cwd: out, stdio: 'inherit' });
   // downloads the Elm packages from elm.json into ~/.elm (once per machine)
   execSync('npx elm make src/Main.elm --output=elm-stuff/check.js', { cwd: out, stdio: 'inherit' });
   console.log(`INSTALLED in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
