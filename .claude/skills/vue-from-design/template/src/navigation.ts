@@ -5,7 +5,7 @@ export type NavEntry = NavPage | NavGroup;
 
 export const NAV: NavEntry[] = [
   { key: 'foundations', children: [{ key: 'colors', path: '/colors' }, { key: 'typography', path: '/typography' }, { key: 'grid', path: '/grid' }] },
-  { key: 'components', children: [{ key: 'buttons', path: '/buttons' }, { key: 'tabs', path: '/tabs' }, { key: 'forms', path: '/forms' }, { key: 'table', path: '/table' }, { key: 'modals', path: '/modals' }, { key: 'spinner', path: '/spinner' }] },
+  { key: 'components', children: [{ key: 'buttons', path: '/buttons' }, { key: 'tabs', path: '/tabs' }, { key: 'forms', path: '/forms' }, { key: 'table', path: '/table' }, { key: 'board', path: '/board' }, { key: 'modals', path: '/modals' }, { key: 'spinner', path: '/spinner' }] },
   { key: 'content', children: [{ key: 'panels', path: '/panels' }, { key: 'media', path: '/media' }] },
   { key: 'dashboard', path: '/dashboard' },
   { key: 'headerFooter', path: '/header-footer' },

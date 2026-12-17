@@ -16,7 +16,7 @@ The app is a **prebuilt, tested template**. A script fills it with the brand. **
    It copies `template/` and splits the design system's own CSS into the matching component CSS files, so corners, borders, surfaces, header and menu stay identical. It also writes `src/design.config.json` (colours, fonts, shape, menu labels, surfaces, table page sizes, languages, all CSS variables), copies the logo, and runs `npm ci`.
 2. **Verify** (one call, ~30 s):
    `node $S/verify.mjs vue-apps/<slug>`
-   It type-checks (vue-tsc), builds, runs the unit tests, then opens every route in headless Chrome. It checks: theme colour applied, active menu item, 10,000-row table loaded, language switch, form save disabled while invalid, dual list selector styled and working, mobile menu, no horizontal scroll, no console errors.
+   It type-checks (vue-tsc), builds, runs the unit tests, then opens every route in headless Chrome. It checks: theme colour applied, active menu item, 10,000-row table loaded, language switch, form save disabled while invalid, dual list selector styled and working, board swimlanes with a keyboard move and lane collapse, mobile menu, no horizontal scroll, no console errors.
 3. **Look once** at `vue-apps/<slug>/_check-home.png` and compare it with `design-systems/<slug>/_check-desktop.png`. Fix only real differences:
    - **Brand values:** edit `src/design.config.json`. Base colours regenerate all 50–900 shades at runtime.
    - **Brand-only CSS:** add it to `src/styles/theme.css`.

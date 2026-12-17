@@ -39,7 +39,7 @@ const MAP = [
   [/^Base components/, 'src/styles/global.css'], [/^Header/, 'src/components/Header/Header.css'], [/^Page navigation/, 'src/components/Header/Header.css'],
   [/^Showcase layout/, 'src/styles/layout.css'], [/^Grid demo/, 'src/components/Grid/Grid.css'], [/^Colours/, 'src/components/Colors/Colors.css'],
   [/^Fonts/, 'src/components/Typography/Typography.css'], [/^Buttons/, 'src/components/Buttons/Buttons.css'], [/^Panels/, 'src/components/Panels/Panels.css'],
-  [/^Tabs/, 'src/components/Tabs/Tabs.css'], [/^Forms/, 'src/components/Forms/Forms.css'], [/^Tables/, 'src/components/Table/Table.css'],
+  [/^Tabs/, 'src/components/Tabs/Tabs.css'], [/^Forms/, 'src/components/Forms/Forms.css'], [/^Tables/, 'src/components/Table/Table.css'], [/^Board/, 'src/components/Board/Board.css'],
   [/^Modals/, 'src/components/Modal/Modal.css'], [/^Spinner/, 'src/components/Spinner/Spinner.css'], [/^Media/, 'src/components/Media/Media.css'],
   [/^Dashboard/, 'src/components/Dashboard/Dashboard.css'], [/^Footer/, 'src/components/Footer/Footer.css'], [/^Site surfaces|^site surfaces/, 'src/styles/surfaces.css'],
   [/^theme\.css/, 'src/styles/theme.css'],

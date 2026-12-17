@@ -10,6 +10,7 @@ import ButtonsPage from './pages/Buttons/ButtonsPage.vue';
 import TabsPage from './pages/Tabs/TabsPage.vue';
 import FormsPage from './pages/Forms/FormsPage.vue';
 import TablePage from './pages/Table/TablePage.vue';
+import BoardPage from './pages/Board/BoardPage.vue';
 import ModalsPage from './pages/Modals/ModalsPage.vue';
 import SpinnerPage from './pages/Spinner/SpinnerPage.vue';
 import PanelsPage from './pages/Panels/PanelsPage.vue';
@@ -18,7 +19,7 @@ import DashboardPage from './pages/Dashboard/DashboardPage.vue';
 import HeaderFooterPage from './pages/HeaderFooter/HeaderFooterPage.vue';
 
 export const PAGES: Record<string, Component> = {
-  colors: ColorsPage, typography: TypographyPage, grid: GridPage, buttons: ButtonsPage, tabs: TabsPage, forms: FormsPage, table: TablePage,
+  colors: ColorsPage, typography: TypographyPage, grid: GridPage, buttons: ButtonsPage, tabs: TabsPage, forms: FormsPage, table: TablePage, board: BoardPage,
   modals: ModalsPage, spinner: SpinnerPage, panels: PanelsPage, media: MediaPage, dashboard: DashboardPage, headerFooter: HeaderFooterPage,
 };
 
