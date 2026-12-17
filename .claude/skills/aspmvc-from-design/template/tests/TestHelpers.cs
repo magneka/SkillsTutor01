@@ -43,7 +43,7 @@ public static class T
         return w.ToString();
     }
 
-    private static readonly Regex RawKey = new(@"\b(common|form|table|menu|dualList|app|lang|actions)\.[a-z]\w+", RegexOptions.Compiled);
+    private static readonly Regex RawKey = new(@"\b(common|form|table|menu|dualList|app|lang|actions|board)\.[a-z]\w+", RegexOptions.Compiled);
 
     /// <summary>Text keys that were not translated (shown as the key itself).</summary>
     public static IEnumerable<string> RawKeys(string text) => RawKey.Matches(text).Select(m => m.Value);

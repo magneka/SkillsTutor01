@@ -10,8 +10,9 @@ import * as modal from './components/modal.js';
 import * as forms from './components/forms.js';
 import * as dualList from './components/dual-list.js';
 import * as table from './components/table.js';
+import * as board from './components/board.js';
 import * as media from './components/media.js';
 
-const modules = [toast, header, buttons, panels, spinner, tabs, modal, dualList, forms, table, media];
+const modules = [toast, header, buttons, panels, spinner, tabs, modal, dualList, forms, table, board, media];
 const start = () => modules.forEach((m) => m.init(document));
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();

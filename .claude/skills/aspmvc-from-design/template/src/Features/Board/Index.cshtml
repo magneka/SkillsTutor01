@@ -1,0 +1,10 @@
+@model DesignSystem.Components.Board.BoardViewModel
+@{ var t = Text.Page("board"); }
+<ds-page title="@t["title"]" intro="@t["intro"]">
+  <p>@t["keyboard"]</p>
+  @* lane and collapse-all buttons post here without JavaScript; board.js takes the antiforgery token from it *@
+  <form id="@Model.FormId" method="post" action="@Model.Action/lane" hidden>@Html.AntiForgeryToken()</form>
+  <ds-demo>
+    <partial name="_Board" model="Model" />
+  </ds-demo>
+</ds-page>

@@ -177,6 +177,47 @@ public class PageTests(WebApplicationFactory<Program> factory) : IClassFixture<W
     }
 
     [Fact]
+    public async Task Board_moves_cards_on_the_server_and_keeps_them_in_the_session()
+    {
+        var (c, token) = await Session(factory, "/board");
+        var d = await Html(await c.GetAsync("/board"));
+        Assert.Equal(5, d.QuerySelectorAll(".board-lane").Length);
+        Assert.Equal("Ada Lovelace, Å gjøre", d.QuerySelector(".board-card[data-id='DS-101']")!.ParentElement!.GetAttribute("aria-label"));
+        Assert.Equal("4 / maks 3, over grensen", d.QuerySelector(".board-col-head.is-over-limit .board-count")!.TextContent);
+
+        // a fetch move returns the re-rendered board; dropping in another lane changes the assignee
+        var req = new HttpRequestMessage(HttpMethod.Post, "/board/move") { Content = Form(token, ("id", "DS-101"), ("status", "review"), ("lane", "Grace Hopper"), ("snapshot", "true")) };
+        req.Headers.Add("X-Requested-With", "fetch");
+        var part = await Html(await c.SendAsync(req));
+        Assert.Null(part.QuerySelector("header.site-header"));
+        Assert.Equal("Grace Hopper, Til gjennomgang", part.QuerySelector(".board-card[data-id='DS-101']")!.ParentElement!.GetAttribute("aria-label"));
+        // without JS: post + redirect; the move is still there on the next visit
+        var res = await c.PostAsync("/board/move", Form(token, ("id", "DS-101"), ("status", "done")));
+        Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
+        Assert.Equal("Grace Hopper, Ferdig", (await Html(await c.GetAsync("/board"))).QuerySelector(".board-card[data-id='DS-101']")!.ParentElement!.GetAttribute("aria-label"));
+        // Esc: back to before the keyboard move started
+        await c.PostAsync("/board/cancel", Form(token));
+        Assert.Equal("Ada Lovelace, Å gjøre", (await Html(await c.GetAsync("/board"))).QuerySelector(".board-card[data-id='DS-101']")!.ParentElement!.GetAttribute("aria-label"));
+
+        // lanes collapse (one, all), group by and filter through the query
+        await c.PostAsync("/board/lane", Form(token, ("lane", "")));
+        d = await Html(await c.GetAsync("/board"));
+        Assert.Equal("false", d.QuerySelector(".board-lane:last-child .board-lane-head button")!.GetAttribute("aria-expanded"));
+        await c.PostAsync("/board/collapse", Form(token, ("all", "true")));
+        d = await Html(await c.GetAsync("/board"));
+        Assert.All(d.QuerySelectorAll(".board-lane-head button"), b => Assert.Equal("false", b.GetAttribute("aria-expanded")));
+        Assert.Equal("Åpne alle", d.QuerySelector("[data-board-collapse]")!.TextContent);
+        d = await Html(await c.GetAsync("/board?group=priority&q=kasse"));
+        Assert.Equal(["Høyest", "Høy", "Middels"], d.QuerySelectorAll(".board-lane").Select(l => l.GetAttribute("aria-label")));
+        Assert.All(d.QuerySelectorAll(".board-lane-head button"), b => Assert.Equal("true", b.GetAttribute("aria-expanded")));
+        Assert.Equal("4 saker", d.QuerySelector("[data-board-count]")!.TextContent);
+        Assert.Equal("kasse", (await Html(await c.GetAsync("/board"))).QuerySelector(".board-toolbar input[name=q]")!.GetAttribute("value"));
+        Assert.Equal("12 saker", (await Html(await c.GetAsync("/board?q="))).QuerySelector("[data-board-count]")!.TextContent);
+        // posts need the antiforgery token
+        Assert.Equal(HttpStatusCode.BadRequest, (await c.PostAsync("/board/move", new FormUrlEncodedContent(new Dictionary<string, string> { ["id"] = "DS-101", ["status"] = "done" }))).StatusCode);
+    }
+
+    [Fact]
     public async Task Unknown_paths_show_the_home_page()
     {
         var d = await Html(await Client().GetAsync("/does/not/exist"));

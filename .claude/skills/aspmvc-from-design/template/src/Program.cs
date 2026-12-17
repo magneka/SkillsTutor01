@@ -1,5 +1,6 @@
 using DesignSystem.Config;
 using DesignSystem.I18n;
+using DesignSystem.Stores.Board;
 using DesignSystem.Stores.Forms;
 using DesignSystem.Stores.Table;
 using DesignSystem.Theme;
@@ -18,6 +19,7 @@ builder.Services.AddSingleton(TextCatalog.Load(root));
 builder.Services.AddScoped(sp => Texts.ForRequest(sp.GetRequiredService<TextCatalog>(), config));
 builder.Services.AddSingleton<TableStore>();
 builder.Services.AddScoped<FormStore>();
+builder.Services.AddScoped<BoardStore>();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(o => { o.Cookie.Name = "ds-session"; o.Cookie.HttpOnly = true; o.Cookie.IsEssential = true; o.IdleTimeout = TimeSpan.FromHours(8); });

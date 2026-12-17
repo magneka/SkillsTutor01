@@ -1,4 +1,5 @@
 using DesignSystem.Components;
+using DesignSystem.Components.Board;
 using DesignSystem.Components.Buttons;
 using DesignSystem.Components.Colors;
 using DesignSystem.Components.Dashboard;
@@ -271,6 +272,69 @@ public class ComponentTests
         Assert.Equal(3, T.Parse(await T.Render(new LightboxTagHelper(), "ds-lightbox")).QuerySelectorAll("[data-lb]").Length);
         var menu = T.Parse(await T.Render(new ContextMenuTagHelper { Items = [new("open", "Open", "external"), new("copy", "Copy")] }, "ds-context-menu"));
         Assert.Equal(2, menu.QuerySelectorAll("[role=menuitem]").Length);
+    }
+
+    [Fact]
+    public async Task Board_renders_columns_lanes_cards_and_wip_limits()
+    {
+        var nb = new System.Globalization.CultureInfo("nb-NO");
+        BoardColumn[] cols = [new("todo", "Å gjøre"), new("progress", "Pågår", 1), new("done", "Ferdig")];
+        BoardItem[] items =
+        [
+            new(new("K-1", "progress", "bug", "highest", "Åse Ås", "checkout", 3, ["ux"]), "Første", "Kasse"),
+            new(new("K-2", "progress", "story", "low", "Arne Berg"), "Andre"),
+            new(new("K-3", "done", "task"), "Tredje"),
+        ];
+        BoardViewModel Model(string group = "assignee", string filter = "", string[]? collapsed = null) => new(cols, items, group, collapsed ?? [], filter, nb, "/board");
+        var d = T.Parse(await T.Render(new BoardTagHelper(T.Text("nb")) { Model = Model() }, "ds-board"));
+        var board = d.QuerySelector("div.board[data-board]")!;
+        Assert.Equal("--cols:3", board.QuerySelector(".board-inner")!.GetAttribute("style"));
+        // heads: count of all cards, the column over its limit is red with " / maks 1"
+        var over = board.QuerySelector(".board-col-head.is-over-limit")!;
+        Assert.Equal("Pågår", over.QuerySelector("span")!.TextContent);
+        Assert.Equal("2 / maks 1, over grensen", over.QuerySelector(".board-count")!.TextContent);
+        // lanes: Arne before Åse (nb collation), unassigned last; each with an avatar and a count
+        Assert.Equal(["Arne Berg", "Åse Ås", "Ikke tildelt"], board.QuerySelectorAll(".board-lane").Select(l => l.GetAttribute("aria-label")));
+        Assert.Equal("1 sak", board.QuerySelector(".board-lane-count")!.TextContent);
+        Assert.Equal("3 saker", board.QuerySelector("[data-board-count]")!.TextContent);
+        Assert.NotNull(board.QuerySelector(".board-lane-head .avatar[style*='--av:var(--']"));
+        Assert.NotNull(board.QuerySelector(".board-lane:last-child .board-lane-head .avatar-empty"));
+        var btn = board.QuerySelector(".board-lane-head button")!;
+        Assert.Equal(("true", "board-l0", "submit", ""), (btn.GetAttribute("aria-expanded"), btn.GetAttribute("aria-controls"), btn.GetAttribute("type"), btn.GetAttribute("value") == "Arne Berg" ? "" : "x"));
+        // cards: type, key, epic, labels, points, priority, avatar; the last column is "done"
+        var card = board.QuerySelector(".board-card[data-id='K-1']")!;
+        Assert.Equal("Åse Ås, Pågår", card.ParentElement!.GetAttribute("aria-label"));
+        Assert.Equal(("0", "true", "board-help"), (card.GetAttribute("tabindex"), card.GetAttribute("draggable"), card.GetAttribute("aria-describedby")));
+        Assert.Equal("Første", card.QuerySelector(".board-card-title")!.TextContent);
+        Assert.Equal("Epos: Kasse", card.QuerySelector(".epic-tag")!.TextContent);
+        Assert.Equal("ux", card.QuerySelector(".board-card-tags .badge")!.TextContent);
+        Assert.NotNull(card.QuerySelector(".issue-type.type-bug use[href='#i-bug']"));
+        Assert.Equal("K-1", card.QuerySelector(".board-key")!.TextContent);
+        Assert.Equal("Poeng: 3", card.QuerySelector(".board-points")!.TextContent);
+        Assert.NotNull(card.QuerySelector(".priority.priority-highest use[href='#i-chevrons']"));
+        Assert.Equal("Åse Ås", card.QuerySelector(".avatar")!.GetAttribute("title"));
+        Assert.Contains("is-done", board.QuerySelector(".board-card[data-id='K-3']")!.ClassName);
+        // details template with "move to" buttons for the other columns, texts for board.js
+        var tpl = (AngleSharp.Html.Dom.IHtmlTemplateElement)board.QuerySelector("template[data-card='K-1']")!;
+        Assert.Equal("K-1: Første", tpl.GetAttribute("data-title"));
+        Assert.Equal(["todo", "done"], tpl.Content.QuerySelectorAll("[data-move-to]").Select(b => b.GetAttribute("data-move-to")));
+        Assert.Equal("{col}{lane}, plass {n} av {total}", board.GetAttribute("data-t-position"));
+        Assert.NotNull(board.QuerySelector("dialog.modal[data-modal] .modal-footer"));
+
+        // collapsed lanes, priority lanes highest first, filter, no grouping
+        var c = T.Parse(await T.Render(new BoardTagHelper(T.Text("nb")) { Model = Model(collapsed: ["Arne Berg"]) }, "ds-board"));
+        Assert.Equal("false", c.QuerySelector(".board-lane-head button")!.GetAttribute("aria-expanded"));
+        Assert.True(c.QuerySelector("#board-l0")!.HasAttribute("hidden"));
+        var p = T.Parse(await T.Render(new BoardTagHelper(T.Text("en")) { Model = Model("priority") }, "ds-board"));
+        Assert.Equal(["Highest", "Low", "No priority"], p.QuerySelectorAll(".board-lane").Select(l => l.GetAttribute("aria-label")));
+        var f = T.Parse(await T.Render(new BoardTagHelper(T.Text("en")) { Model = Model(filter: "kasse") }, "ds-board"));
+        Assert.Equal(["K-1"], f.QuerySelectorAll(".board-card").Select(x => x.GetAttribute("data-id")));
+        Assert.Single(f.QuerySelectorAll(".board-lane"));
+        Assert.NotNull(T.Parse(await T.Render(new BoardTagHelper(T.Text("en")) { Model = Model(filter: "zzz") }, "ds-board")).QuerySelector(".board-empty"));
+        var none = T.Parse(await T.Render(new BoardTagHelper(T.Text("en")) { Model = Model("") }, "ds-board"));
+        Assert.Null(none.QuerySelector(".board-lane-head"));
+        Assert.Equal("All issues", none.QuerySelector(".board-lane")!.GetAttribute("aria-label"));
+        Assert.True(none.QuerySelector("[data-board-collapse]")!.HasAttribute("disabled"));
     }
 
     [Fact]

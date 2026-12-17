@@ -5,7 +5,7 @@
 // 1. dotnet build (compiles C# and every Razor view), 2. dotnet test (xUnit: units, tag helpers, every page in every language),
 // 3. starts the built app on a free port and drives headless Chrome/Edge through every route:
 // theme colour, active menu, table (10,000 rows, Norwegian sorting), language switch, live form validation + drafts,
-// dual list, modal + toast, tabs keyboard, mobile menu, overflow, console errors, screenshots.
+// dual list, board (swimlanes, keyboard move, lane collapse), modal + toast, tabs keyboard, mobile menu, overflow, console errors, screenshots.
 import fs from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
@@ -70,7 +70,7 @@ for (let i = 0; i < 150 && !up; i++) { try { up = (await fetch(base + '/')).ok; 
 if (!up) { fail.push('app did not start:\n' + serverLog.slice(-1500)); stopServer(); report(); process.exit(1); }
 
 const config = JSON.parse(fs.readFileSync(path.join(src, 'design.config.json'), 'utf8'));
-const routes = ['/', '/colors', '/typography', '/grid', '/buttons', '/tabs', '/forms', '/table', '/modals', '/spinner', '/panels', '/media', '/dashboard', '/header-footer'];
+const routes = ['/', '/colors', '/typography', '/grid', '/buttons', '/tabs', '/forms', '/table', '/board', '/modals', '/spinner', '/panels', '/media', '/dashboard', '/header-footer'];
 
 const page = await launch({ width: 1440, height: 900 });
 const errors = [];
@@ -92,7 +92,7 @@ try {
   for (const r of routes) {
     await page.goto(base + r, 250);
     const res = await ev(`() => ({ h1: !!document.querySelector('main h1, main h2'), primary: getComputedStyle(document.documentElement).getPropertyValue('--primary').trim().toUpperCase(),
-      cur: !!document.querySelector('.main-nav [aria-current]') || location.pathname === '/', raw: (document.querySelector('main').innerText.match(/\\b(common|form|table|menu|dualList|app)\\.[a-z]\\w+/g) || []).slice(0, 3) })`);
+      cur: !!document.querySelector('.main-nav [aria-current]') || location.pathname === '/', raw: (document.querySelector('main').innerText.match(/\\b(common|form|table|menu|dualList|app|board)\\.[a-z]\\w+/g) || []).slice(0, 3) })`);
     if (!res.h1) bad.push(`${r}: no heading`);
     if (res.primary !== config.colors.primary.toUpperCase()) bad.push(`${r}: --primary ${res.primary} ≠ config ${config.colors.primary}`);
     if (!res.cur) bad.push(`${r}: no active menu item`);
@@ -139,6 +139,27 @@ try {
     w.querySelector('.dl-a [role=option]').click(); await new Promise(r => setTimeout(r, 100)); w.querySelector('[data-dl=add]').click(); await new Promise(r => setTimeout(r, 150));
     return { found: true, styled, moved: w.querySelectorAll('.dl-b [role=option]').length, hidden: w.querySelectorAll('input[type=hidden][name=members]').length }; }`);
   (dl.found && dl.styled && dl.moved === 1 && dl.hidden === 1 ? ok : fail).push(`dual list ${!dl.found ? 'missing' : !dl.styled ? 'unstyled (no .dual-list CSS from the design system?)' : dl.moved === 1 && dl.hidden === 1 ? 'moves items' : `did not move the item (${dl.moved}/${dl.hidden})`}`);
+
+  // board: swimlanes styled by the design system's CSS, keyboard move (round-trips to the server: wait for the swap), lane collapse
+  await page.goto(base + '/board', 400);
+  const bd = await ev(`async () => { const w = document.querySelector('main .board'); if (!w) return { found: false };
+    const k = (key) => document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+    const until = async (f) => { for (let i = 0; i < 40 && !f(); i++) await new Promise(r => setTimeout(r, 100)); return f(); };
+    const lanes = w.querySelectorAll('.board-lane').length, styled = getComputedStyle(w.querySelector('.board-row')).display === 'grid';
+    const cols = w.querySelectorAll('.board-col-head').length, over = w.querySelector('.board-col-head.is-over-limit .board-count')?.textContent || '';
+    const c = w.querySelector('.board-cell .board-card'), id = c.dataset.id, from = c.closest('ul').getAttribute('aria-label');
+    const cell = () => w.querySelector('.board-card[data-id="' + id + '"]')?.closest('ul').getAttribute('aria-label');
+    c.focus(); k(' '); k('ArrowRight'); k(' ');
+    const moved = await until(() => cell() !== from && !w.querySelector('.is-grabbed')), focused = document.activeElement?.dataset?.id === id;
+    const said = w.querySelector('[aria-live]').textContent;
+    const b = w.querySelector('.board-lane-head button'); b.click(); const collapsed = b.getAttribute('aria-expanded') === 'false' && w.querySelector('#' + b.getAttribute('aria-controls')).hidden;
+    w.querySelector('.board-lane-head button').click(); await new Promise(r => setTimeout(r, 300));
+    return { found: true, lanes, styled, cols, over, moved, focused, said, collapsed, id, to: cell() }; }`);
+  (bd.found && bd.styled && bd.lanes >= 3 && bd.moved && bd.focused && bd.collapsed ? ok : fail).push(bd.found ? `board: ${bd.lanes} swimlanes, ${bd.cols} columns ("${bd.over}")${bd.styled ? '' : ', UNSTYLED (no Board CSS from the design system?)'}${bd.moved ? `, keyboard move ("${bd.said}")` : ', keyboard move FAILED'}${bd.focused ? '' : ', focus LOST'}${bd.collapsed ? ', lane collapses' : ', collapse FAILED'}` : 'board missing');
+  // the move is kept on the server (session): reload and check
+  await page.goto(base + '/board', 300);
+  const boardKept = bd.found && await ev(`() => document.querySelector('.board-card[data-id="${bd.id}"]')?.closest('ul').getAttribute('aria-label')`);
+  (bd.moved && boardKept === bd.to ? ok : fail).push(`board move kept on the server after reload ("${boardKept}")`);
 
   // modal: opens, closes with a result, toasts it
   await page.goto(base + '/modals', 300);

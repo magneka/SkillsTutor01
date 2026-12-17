@@ -23,6 +23,7 @@
     "tabs": "Tabs",
     "forms": "Forms",
     "table": "Tables",
+    "board": "Board",
     "modals": "Modals",
     "spinner": "Spinner & overlay",
     "panels": "Panels & alerts",
@@ -96,5 +97,52 @@
     "moved_other": "{{count}} items moved to {{list}}",
     "movedUp": "Moved up",
     "movedDown": "Moved down"
+  },
+  "board": {
+    "filter": "Filter cards…",
+    "groupBy": "Group by",
+    "group": {
+      "assignee": "Assignee",
+      "epic": "Epic",
+      "priority": "Priority",
+      "none": "None"
+    },
+    "collapseAll": "Collapse all",
+    "expandAll": "Expand all",
+    "issues_one": "{{count}} issue",
+    "issues_other": "{{count}} issues",
+    "allIssues": "All issues",
+    "unassigned": "Unassigned",
+    "noEpic": "No epic",
+    "noPriority": "No priority",
+    "max": "max {{n}}",
+    "overLimit": ", over the limit",
+    "type": {
+      "story": "Story",
+      "bug": "Bug",
+      "task": "Task"
+    },
+    "typeLabel": "Type",
+    "priority": {
+      "highest": "Highest",
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low"
+    },
+    "priorityOf": "{{p}} priority",
+    "assignee": "Assignee: {{name}}",
+    "epic": "Epic",
+    "points": "Story points",
+    "status": "Status",
+    "none": "None",
+    "help": "Press Space to pick up the card, the arrow keys to move it, Space to drop it and Escape to cancel. Enter opens the card.",
+    "pickedUp": "{{id}} picked up. {{where}}. Use the arrow keys to move it, Space to drop it, Escape to cancel.",
+    "dropped": "{{id}} dropped. {{where}}",
+    "moved": "{{id}} moved. {{where}}",
+    "cancelled": "Move cancelled. {{where}}",
+    "position": "{{col}}{{lane}}, position {{n}} of {{total}}",
+    "noMatch": "No cards match the filter.",
+    "moveTo": "Move to",
+    "apply": "Update"
   }
 }

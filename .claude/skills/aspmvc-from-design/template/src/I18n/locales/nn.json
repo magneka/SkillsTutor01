@@ -23,6 +23,7 @@
     "tabs": "Faner",
     "forms": "Skjema",
     "table": "Tabellar",
+    "board": "Tavle",
     "modals": "Dialogar",
     "spinner": "Spinnar og overlegg",
     "panels": "Panel og varsel",
@@ -96,5 +97,52 @@
     "moved_other": "{{count}} element flytta til {{list}}",
     "movedUp": "Flytta opp",
     "movedDown": "Flytta ned"
+  },
+  "board": {
+    "filter": "Filtrer kort …",
+    "groupBy": "Grupper etter",
+    "group": {
+      "assignee": "Ansvarleg",
+      "epic": "Epos",
+      "priority": "Prioritet",
+      "none": "Ingen"
+    },
+    "collapseAll": "Lukk alle",
+    "expandAll": "Opne alle",
+    "issues_one": "{{count}} sak",
+    "issues_other": "{{count}} saker",
+    "allIssues": "Alle saker",
+    "unassigned": "Ikkje tildelt",
+    "noEpic": "Utan epos",
+    "noPriority": "Utan prioritet",
+    "max": "maks {{n}}",
+    "overLimit": ", over grensa",
+    "type": {
+      "story": "Brukarhistorie",
+      "bug": "Feil",
+      "task": "Oppgåve"
+    },
+    "typeLabel": "Type",
+    "priority": {
+      "highest": "Høgast",
+      "high": "Høg",
+      "medium": "Middels",
+      "low": "Låg"
+    },
+    "priorityOf": "Prioritet: {{p}}",
+    "assignee": "Ansvarleg: {{name}}",
+    "epic": "Epos",
+    "points": "Poeng",
+    "status": "Status",
+    "none": "Ingen",
+    "help": "Trykk mellomrom for å plukke opp kortet, piltastane for å flytte det, mellomrom for å sleppe det og Escape for å avbryte. Enter opnar kortet.",
+    "pickedUp": "{{id}} er plukka opp. {{where}}. Flytt med piltastane, slepp med mellomrom, avbryt med Escape.",
+    "dropped": "{{id}} er sleppt. {{where}}",
+    "moved": "{{id}} er flytta. {{where}}",
+    "cancelled": "Flyttinga er avbroten. {{where}}",
+    "position": "{{col}}{{lane}}, plass {{n}} av {{total}}",
+    "noMatch": "Ingen kort passar med filteret.",
+    "moveTo": "Flytt til",
+    "apply": "Oppdater"
   }
 }
