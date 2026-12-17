@@ -33,4 +33,5 @@ Done = verify shows no FAIL lines. Report the folder, how to run it (`npm run de
 - Improve the template itself (`template/`) only for bugs or features that every app should get. After such a change, run `node $S/scaffold.mjs design-systems/<any> .claude/skills/svelte-from-design/template` to refresh its default CSS/config, then scaffold and verify one app.
 - If the design system wasn't made by creating-design-system (no `/* ===== … ===== */` section markers), the scaffold still copies its `:root` variables and CSS into `global.css`. Check the screenshot carefully.
 - Svelte 5 runes only (`$state`, `$derived`, `$props`, snippets, `onclick`). No `export let`, `$:`, `<slot>` or `on:` in new code.
+- The app's `README.md` comes from `template/README.md`; the scaffold fills `{{NAME}}` and `{{SOURCE}}`. It has a developer guide (add a page from route to state, hide/remove a page). If you change routing (`navigation.ts`, `routes.ts`, `lib/router/`), the store layout (`lib/stores/`), `pageText` or `createForm` in the template, update that guide too.
 - The full requirements, and where each one is implemented: `references/spec.md`.

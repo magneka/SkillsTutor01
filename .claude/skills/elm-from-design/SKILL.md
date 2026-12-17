@@ -24,7 +24,7 @@ The app is a **prebuilt, tested template**. A script fills it with the brand. **
 
    Rerun `verify.mjs` after any change.
 4. **Brand texts (optional):** shared texts are in `src/i18n/locales/{nb,nn,en}.json`, page texts in `src/Pages/<Page>/{nb,nn,en}.json`. Change them only if the user asks, and always in all three languages.
-5. **Endpoints from a REST API:** If the user points to a URL that returns Swagger/OpenAPI, create pages with forms and tables that use the referenced endpoints (`elm/http` + JSON decoders in the page's `Logic.elm`, data through a store like `Store/Table.elm`).
+5. **Endpoints from a REST API:** If the user points to a URL that returns Swagger/OpenAPI, create pages with forms and tables that use the referenced endpoints (`elm/http` + JSON decoders, data through a store like `Store/Table.elm`). Follow the "Add a new page" steps in the app's `README.md` (`Pages/<Page>.elm` + 3 language files, `menu.<key>`, Home `desc.<key>`, `Route` (type, `all`, `toPath`), `Navigation.nav`, `Main.elm` wiring, a `Store/<Name>.elm` with an `Effect` per resource, loaded in `enterRoute`).
 
 Done = verify shows no FAIL lines. Report the folder, how to run it (`npm run dev`), the brand values used, and anything that differs from the design system.
 
@@ -36,4 +36,5 @@ Done = verify shows no FAIL lines. Report the folder, how to run it (`npm run de
 - The Elm Architecture only: shared state lives in the store modules in `src/Store/` (pure `update` functions), page-local state in the page's `Model`. Pages talk to stores, toasts, the overlay and navigation by returning an `Effect` (`src/Effect.elm`); `Main.elm` applies it. Page rules (validation, data) go in `src/Pages/<Page>/Logic.elm` with tests in `tests/`; the page module only renders and updates.
 - Every new text goes through `I18n.page "<page>"` / `I18n.t` with keys in all three JSON files; numbers, dates and sorting go through `src/Intl.elm`, never hand-formatted.
 - JavaScript is limited to `src/main.js`: CSS imports, flags (config + texts), and the ports in `src/Ports.elm` (theme variables, `<html lang>`, clipboard, download, scroll) plus the `<dialog>` sync. Add a port only for what Elm cannot do.
+- The app's `README.md` comes from `template/README.md`; the scaffold fills `{{NAME}}` and `{{SOURCE}}`. It has a developer guide (add a page from route to state, hide/remove a page). If you change routing (`Route.elm`, `Navigation.elm`), the page wiring in `Main.elm`, `Effect.elm`, `Shared.elm`, the store layout, `I18n.page` or `Form.elm` in the template, update that guide too.
 - The full requirements, and where each one is implemented: `references/spec.md`.

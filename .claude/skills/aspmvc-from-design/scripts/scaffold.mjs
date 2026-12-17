@@ -102,19 +102,9 @@ fs.writeFileSync(path.join(out, 'src/design.config.json'), JSON.stringify(config
 
 // ---------- 5. README ----------
 if (!intoTemplate) {
-  fs.writeFileSync(path.join(out, 'README.md'), `# ${name} design system (ASP.NET Core MVC)
-
-Generated from \`${path.relative(process.cwd(), ds) || ds}\` by the aspmvc-from-design skill. .NET 10, Razor views, tag helpers, vanilla JS.
-
-- \`dotnet watch --project src\` – start with hot reload (http://localhost:5080)
-- \`dotnet test\` – unit, component and page tests (xUnit)
-- \`dotnet build\` – compile C# and every Razor view
-- VS Code: F5 ("Debug app") – needs the C# Dev Kit extension
-
-Change colours, fonts, corner radius, table page sizes and languages in **src/design.config.json** (restart to apply).
-Texts: \`src/I18n/locales/*.json\` (shared) and \`src/Features/<Page>/{nb,nn,en}.json\` (per page).
-Brand-only CSS: \`src/wwwroot/css/theme.css\`. App layout: \`src/wwwroot/css/app.css\`.
-`);
+  // README (incl. developer guide) lives in template/README.md with {{NAME}} / {{SOURCE}} placeholders
+  const readme = path.join(out, 'README.md');
+  fs.writeFileSync(readme, fs.readFileSync(readme, 'utf8').replaceAll('{{NAME}}', name).replaceAll('{{SOURCE}}', path.relative(process.cwd(), ds) || ds));
 }
 console.log(`SCAFFOLDED ${out}\n  brand ${name} | primary ${config.colors.primary} | fonts ${[...new Set([config.fonts.body, config.fonts.heading])].join(' + ')} | radius ${config.shape.radius} | btn ${config.shape.btnRadius} | surfaces ${surfaces.length} | logo ${config.brand.logo || 'wordmark'}`);
 console.log(`  css: ${Object.entries(files).filter(([, t]) => t.length > 80).length} files from the design system`);

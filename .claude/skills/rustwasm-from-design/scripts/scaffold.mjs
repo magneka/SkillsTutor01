@@ -110,7 +110,9 @@ if (!intoTemplate) {
   fs.writeFileSync(cargo, fs.readFileSync(cargo, 'utf8').replace(/^name = "design-system-yew"$/m, `name = "${crate}"`));
   const lock = path.join(out, 'Cargo.lock');
   if (fs.existsSync(lock)) fs.writeFileSync(lock, fs.readFileSync(lock, 'utf8').replace(/^name = "design-system-yew"$/m, `name = "${crate}"`));
-  fs.writeFileSync(path.join(out, 'README.md'), `# ${name} design system (Rust + WebAssembly + Yew)\n\nGenerated from \`${path.relative(process.cwd(), ds) || ds}\` by the rustwasm-from-design skill.\n\n- \`trunk serve --open\` – start (http://localhost:8080)\n- \`cargo test\` – unit + render tests (wasm-bindgen-test in Node)\n- \`trunk build --release\` – type-check and build to \`dist/\`\n\nThe Rust version is pinned in \`rust-toolchain.toml\` (rustup installs it on first use). Tests need \`wasm-bindgen-test-runner\` with the same version as \`wasm-bindgen\` in Cargo.lock:\n\`cargo install wasm-bindgen-cli --version <version> --locked\`.\n\nChange colours, fonts, corner radius, table page sizes and languages in **src/design.config.json**.\nTexts: \`src/i18n/locales/*.json\` (shared) and \`src/pages/<page>/{nb,nn,en}.json\` (per page).\n`);
+  // README (incl. developer guide) lives in template/README.md with {{NAME}} / {{SOURCE}} placeholders
+  const readme = path.join(out, 'README.md');
+  fs.writeFileSync(readme, fs.readFileSync(readme, 'utf8').replaceAll('{{NAME}}', name).replaceAll('{{SOURCE}}', path.relative(process.cwd(), ds) || ds));
 }
 console.log(`SCAFFOLDED ${out}\n  brand ${name} | primary ${config.colors.primary} | fonts ${[...new Set([config.fonts.body, config.fonts.heading])].join(' + ')} | radius ${config.shape.radius} | btn ${config.shape.btnRadius} | surfaces ${surfaces.length} | logo ${config.brand.logo || 'wordmark'}`);
 console.log(`  css: ${Object.entries(files).filter(([, t]) => t.length > 80).length} files from the design system`);

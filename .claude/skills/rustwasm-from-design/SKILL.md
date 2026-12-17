@@ -35,4 +35,5 @@ Done = verify shows no FAIL lines. Report the folder, how to run it (`trunk serv
 - Yew function components and hooks only (`#[function_component]`, `use_state`, `use_reducer`, `use_context`, `use_effect_with`). Shared state goes in a `Reducible` store in `src/stores/`, never in globals. Page rules (validation, data, formatting) go in the page's `logic.rs` with tests; `mod.rs` only renders.
 - Every new text goes through `use_t`/`use_common` with keys in all three JSON files; numbers, dates and sorting go through `src/intl.rs` (the browser's `Intl`), never hand-formatted.
 - Keep `wasm-bindgen` pinned (`=x.y.z` in Cargo.toml). If you bump it, the test runner must be reinstalled at the same version (`--install` does it).
+- The app's `README.md` comes from `template/README.md`; the scaffold fills `{{NAME}}` and `{{SOURCE}}`. It has a developer guide (add a page from route to state, hide/remove a page). If you change routing (`navigation.rs`, `routes.rs`), the store layout (`stores/mod.rs`), `use_t` or `use_form` in the template, update that guide too.
 - The full requirements, and where each one is implemented: `references/spec.md`.

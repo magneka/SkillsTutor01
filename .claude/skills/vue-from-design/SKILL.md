@@ -24,7 +24,7 @@ The app is a **prebuilt, tested template**. A script fills it with the brand. **
 
    Rerun `verify.mjs` after any change.
 4. **Brand texts (optional):** shared texts are in `src/i18n/locales/{nb,nn,en}.json`, page texts in `src/pages/<Page>/{nb,nn,en}.json`. Change them only if the user asks, and always in all three languages.
-5. **Endpoints from REST API:** If the user points to a URL that returns Swagger/OpenAPI, create pages with forms and tables that use the referenced endpoints. Follow the template's patterns: a Pinia store per resource in `src/stores/<name>/`, a `use<Page>Page.ts` composable, `DataTable`/`useForm`, texts in the page's `{nb,nn,en}.json`, and tests.
+5. **Endpoints from REST API:** If the user points to a URL that returns Swagger/OpenAPI, create pages with forms and tables that use the referenced endpoints. Follow the "Add a new page" steps in the app's `README.md` (page folder + `use<Page>Page.ts` composable + 3 language files, `menu.<key>`, Home `desc.<key>`, `NAV`, `PAGES`, a Pinia store per resource in `src/stores/<name>/` with an async fetch action, `DataTable`/`useForm`, tests).
 
 Done = verify shows no FAIL lines. Report the folder, how to run it (`npm run dev`), the brand values used, and anything that differs from the design system.
 
@@ -34,4 +34,5 @@ Done = verify shows no FAIL lines. Report the folder, how to run it (`npm run de
 - Improve the template itself (`template/`) only for bugs or features that every app should get. After such a change, run `node $S/scaffold.mjs design-systems/<any> .claude/skills/vue-from-design/template` to refresh its default CSS/config, then scaffold and verify one app.
 - If the design system wasn't made by creating-design-system (no `/* ===== … ===== */` section markers), the scaffold still copies its `:root` variables and CSS into `global.css`. Check the screenshot carefully.
 - Vue 3 Composition API only: `<script setup lang="ts">`, `defineProps`/`defineEmits`/`defineModel`/`defineSlots`, `v-model` for form controls. No Options API, no mixins, no `this` in components.
+- The app's `README.md` comes from `template/README.md`; the scaffold fills `{{NAME}}` and `{{SOURCE}}`. It has a developer guide (add a page from route to state, hide/remove a page). If you change routing (`navigation.ts`, `router.ts`), the store layout, `usePageText` or `useForm` in the template, update that guide too.
 - The full requirements, and where each one is implemented: `references/spec.md`.

@@ -107,7 +107,9 @@ if (!intoTemplate) {
   const pkg = JSON.parse(fs.readFileSync(path.join(out, 'package.json'), 'utf8'));
   pkg.name = `${(T.slug || path.basename(ds)).toLowerCase().replace(/[^a-z0-9-]/g, '-')}-design-system-elm`;
   fs.writeFileSync(path.join(out, 'package.json'), JSON.stringify(pkg, null, 2) + '\n');
-  fs.writeFileSync(path.join(out, 'README.md'), `# ${name} design system (Elm)\n\nGenerated from \`${path.relative(process.cwd(), ds) || ds}\` by the elm-from-design skill.\n\n- \`npm run dev\` – start (Vite + vite-plugin-elm, http://localhost:5173)\n- \`npm test\` – unit and view tests (elm-test)\n- \`npm run build\` – type-check (elm make) and build to \`dist/\`\n\nChange colours, fonts, corner radius, table page sizes and languages in **src/design.config.json**.\nTexts: \`src/i18n/locales/*.json\` (shared) and \`src/Pages/<Page>/{nb,nn,en}.json\` (per page).\n`);
+  // README (incl. developer guide) lives in template/README.md with {{NAME}} / {{SOURCE}} placeholders
+  const readme = path.join(out, 'README.md');
+  fs.writeFileSync(readme, fs.readFileSync(readme, 'utf8').replaceAll('{{NAME}}', name).replaceAll('{{SOURCE}}', path.relative(process.cwd(), ds) || ds));
 }
 console.log(`SCAFFOLDED ${out}\n  brand ${name} | primary ${config.colors.primary} | fonts ${[...new Set([config.fonts.body, config.fonts.heading])].join(' + ')} | radius ${config.shape.radius} | btn ${config.shape.btnRadius} | surfaces ${surfaces.length} | logo ${config.brand.logo || 'wordmark'}`);
 console.log(`  css: ${Object.entries(files).filter(([, t]) => t.length > 80).length} files from the design system`);
