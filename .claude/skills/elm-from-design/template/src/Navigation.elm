@@ -18,7 +18,7 @@ type Entry
 nav : List Entry
 nav =
     [ Group "foundations" [ Page "colors" Colors, Page "typography" Typography, Page "grid" Grid ]
-    , Group "components" [ Page "buttons" Buttons, Page "tabs" Tabs, Page "forms" Forms, Page "table" Table, Page "modals" Modals, Page "spinner" Spinner ]
+    , Group "components" [ Page "buttons" Buttons, Page "tabs" Tabs, Page "forms" Forms, Page "table" Table, Page "board" Board, Page "modals" Modals, Page "spinner" Spinner ]
     , Group "content" [ Page "panels" Panels, Page "media" Media ]
     , Single (Page "dashboard" Dashboard)
     , Single (Page "headerFooter" HeaderFooter)

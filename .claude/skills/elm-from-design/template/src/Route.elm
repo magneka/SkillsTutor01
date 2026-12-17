@@ -18,6 +18,7 @@ type Route
     | Tabs
     | Forms
     | Table
+    | Board
     | Modals
     | Spinner
     | Panels
@@ -28,7 +29,7 @@ type Route
 
 all : List Route
 all =
-    [ Home, Colors, Typography, Grid, Buttons, Tabs, Forms, Table, Modals, Spinner, Panels, Media, Dashboard, HeaderFooter ]
+    [ Home, Colors, Typography, Grid, Buttons, Tabs, Forms, Table, Board, Modals, Spinner, Panels, Media, Dashboard, HeaderFooter ]
 
 
 toPath : Route -> String
@@ -57,6 +58,9 @@ toPath route =
 
         Table ->
             "/table"
+
+        Board ->
+            "/board"
 
         Modals ->
             "/modals"

@@ -34,11 +34,14 @@ type Icon
     | Mail
     | Sort
     | Globe
+    | Bookmark
+    | Bug
+    | Equal
 
 
 all : List Icon
 all =
-    [ Search, Menu, Chevron, Chevrons, X, Check, Info, Alert, Plus, Trash, Edit, Download, User, Heart, Star, Arrow, Bell, Image, Copy, External, Chart, Mail, Sort, Globe ]
+    [ Search, Menu, Chevron, Chevrons, X, Check, Info, Alert, Plus, Trash, Edit, Download, User, Heart, Star, Arrow, Bell, Image, Copy, External, Chart, Mail, Sort, Globe, Bookmark, Bug, Equal ]
 
 
 name : Icon -> String
@@ -115,6 +118,15 @@ name icon =
 
         Globe ->
             "globe"
+
+        Bookmark ->
+            "bookmark"
+
+        Bug ->
+            "bug"
+
+        Equal ->
+            "equal"
 
 
 p : String -> Svg msg
@@ -206,6 +218,15 @@ shapes icon =
 
         Globe ->
             [ circle "12" "12" "10", p "M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20" ]
+
+        Bookmark ->
+            [ p "M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" ]
+
+        Bug ->
+            [ circle "12" "12" "5" ]
+
+        Equal ->
+            [ p "M5 9h14M5 15h14" ]
 
 
 {-| Decorative icon (hidden from screen readers). -}

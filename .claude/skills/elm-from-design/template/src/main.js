@@ -11,6 +11,7 @@ import './Components/Panels.css';
 import './Components/Tabs.css';
 import './Components/Forms.css';
 import './Components/Table.css';
+import './Components/Board.css';
 import './Components/Modal.css';
 import './Components/Spinner.css';
 import './Components/Media.css';
@@ -65,5 +66,5 @@ const syncDialogs = () => {
 };
 new MutationObserver(syncDialogs).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-open'] });
 
-// Firefox only starts a drag when the drag has data. The dual list keeps what is dragged in the Elm model.
-document.addEventListener('dragstart', (e) => { if (e.target.closest?.('.dual-list')) { e.dataTransfer.setData('text/plain', ''); e.dataTransfer.effectAllowed = 'move'; } }, true);
+// Firefox only starts a drag when the drag has data. The dual list and the board keep what is dragged in the Elm model.
+document.addEventListener('dragstart', (e) => { if (e.target.closest?.('.dual-list, .board')) { e.dataTransfer.setData('text/plain', ''); e.dataTransfer.effectAllowed = 'move'; } }, true);

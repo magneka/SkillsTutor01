@@ -7,6 +7,7 @@ import Config exposing (Config)
 import Dict exposing (Dict)
 import I18n exposing (I18n)
 import Route exposing (Route)
+import Store.Board as Board
 import Store.Forms as Forms
 import Store.Table as Table
 
@@ -18,6 +19,7 @@ type alias Shared =
     , route : Route
     , forms : Forms.Model
     , table : Table.Model
+    , board : Board.Model
     , year : Int
     , base : String
     }

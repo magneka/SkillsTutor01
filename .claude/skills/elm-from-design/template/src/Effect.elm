@@ -4,6 +4,7 @@ module Effect exposing (Effect(..), batch, map, none, toast)
 navigate, or run a command. Main turns effects into store updates and commands.
 -}
 
+import Store.Board as Board
 import Store.Forms as Forms
 import Store.Table as Table
 import Store.Ui as Ui
@@ -16,6 +17,7 @@ type Effect msg
     | Ui Ui.Msg
     | Forms Forms.Msg
     | Table Table.Msg
+    | Board Board.Msg
     | Navigate String
 
 
@@ -54,6 +56,9 @@ map f effect =
 
         Table m ->
             Table m
+
+        Board m ->
+            Board m
 
         Navigate url ->
             Navigate url

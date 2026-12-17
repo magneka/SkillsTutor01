@@ -2,7 +2,7 @@
 // Usage: node verify.mjs <app-folder> [--skip-tests] [--skip-build]
 // 1. elm make + vite build (type check), 2. elm-test, 3. i18n key parity, 4. serve dist and drive headless
 // Chrome/Edge through every route: console errors, h1 present, theme colour applied, no raw i18n keys, language switch,
-// table loaded and sorted, form validation, dual list, modal, tabs, mobile menu, overflow, screenshots.
+// table loaded and sorted, form validation, dual list, board (keyboard move, lane collapse), modal, tabs, mobile menu, overflow, screenshots.
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
@@ -63,7 +63,7 @@ const server = http.createServer((req, res) => {
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const base = `http://127.0.0.1:${server.address().port}`;
 const config = JSON.parse(fs.readFileSync(path.join(app, 'src/design.config.json'), 'utf8'));
-const routes = ['/', '/colors', '/typography', '/grid', '/buttons', '/tabs', '/forms', '/table', '/modals', '/spinner', '/panels', '/media', '/dashboard', '/header-footer'];
+const routes = ['/', '/colors', '/typography', '/grid', '/buttons', '/tabs', '/forms', '/table', '/board', '/modals', '/spinner', '/panels', '/media', '/dashboard', '/header-footer'];
 
 const page = await launch({ width: 1440, height: 900 });
 const errors = [];
@@ -115,6 +115,18 @@ try {
     w.querySelector('.dl-a [role=option]').click(); ${wait(150)}; w.querySelector('[data-dl=add]').click(); ${wait(200)};
     return { found: true, styled, moved: w.querySelectorAll('.dl-b [role=option]').length }; })()`);
   (dl.found && dl.styled && dl.moved === 1 ? ok : fail).push(`dual list ${!dl.found ? 'missing' : !dl.styled ? 'unstyled (no .dual-list CSS from the design system?)' : dl.moved === 1 ? 'moves items' : 'did not move the item'}`);
+
+  // board: swimlanes styled by the design system's CSS, keyboard move, lane collapse
+  await page.goto(base + '/board', 500);
+  const bd = await page.evaluate(`(async () => { const w = document.querySelector('main .board'); if (!w) return { found: false }; const tick = () => new Promise(r => setTimeout(r, 120));
+    const k = (key) => document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+    const lanes = w.querySelectorAll('.board-lane').length, styled = getComputedStyle(w.querySelector('.board-row')).display === 'grid';
+    const cols = [...w.querySelectorAll('.board-col-head')].length, c = w.querySelector('.board-cell .board-card'), id = c.dataset.id, from = c.closest('ul').getAttribute('aria-label');
+    c.focus(); k(' '); await tick(); k('ArrowRight'); await tick(); k(' '); await tick();
+    const to = w.querySelector('.board-card[data-id="' + id + '"]')?.closest('ul').getAttribute('aria-label');
+    const b = w.querySelector('.board-lane-head button'); b.click(); await tick(); const collapsed = b.getAttribute('aria-expanded') === 'false'; b.click(); await tick();
+    return { found: true, lanes, styled, moved: from !== to, collapsed, cols }; })()`);
+  (bd.found && bd.styled && bd.lanes >= 3 && bd.moved && bd.collapsed ? ok : fail).push(bd.found ? `board: ${bd.lanes} swimlanes, ${bd.cols} columns${bd.styled ? '' : ', UNSTYLED (no Board CSS from the design system?)'}${bd.moved ? ', keyboard move' : ', keyboard move FAILED'}${bd.collapsed ? ', lane collapses' : ', collapse FAILED'}` : 'board missing');
 
   // modal: opens as a native dialog and closes with its close button; toast appears
   await page.goto(base + '/modals', 500);

@@ -1,6 +1,6 @@
 module Main exposing (Model, Msg, main)
 
-{-| The app: one model with the stores (language, ui, forms, table), the header and each page's local state.
+{-| The app: one model with the stores (language, ui, forms, table, board), the header and each page's local state.
 Pages return `Effect`s; this module turns them into store updates and commands.
 -}
 
@@ -20,6 +20,7 @@ import Html.Attributes as A
 import I18n exposing (I18n)
 import Intl
 import Json.Decode as D
+import Pages.Board
 import Pages.Buttons
 import Pages.Colors
 import Pages.Dashboard
@@ -37,6 +38,7 @@ import Pages.Typography
 import Ports
 import Route exposing (Route)
 import Shared exposing (Shared)
+import Store.Board as Board
 import Store.Forms as Forms
 import Store.Language as Language exposing (Language)
 import Store.Table as Table
@@ -66,6 +68,7 @@ type alias Pages =
     { buttons : Pages.Buttons.Model
     , tabs : Pages.Tabs.Model
     , forms : Pages.Forms.Model
+    , board : Pages.Board.Model
     , modals : Pages.Modals.Model
     , spinner : Pages.Spinner.Model
     , panels : Pages.Panels.Model
@@ -79,6 +82,7 @@ initPages =
     { buttons = Pages.Buttons.init
     , tabs = Pages.Tabs.init
     , forms = Pages.Forms.init
+    , board = Pages.Board.init
     , modals = Pages.Modals.init
     , spinner = Pages.Spinner.init
     , panels = Pages.Panels.init
@@ -98,6 +102,7 @@ type alias Model =
     , ui : Ui.Model
     , forms : Forms.Model
     , table : Table.Model
+    , board : Board.Model
     , header : Header.Model
     , pages : Pages
     }
@@ -140,6 +145,7 @@ init json url key =
             , ui = Ui.init
             , forms = Forms.init
             , table = Table.init lang config.defaultPageSize
+            , board = Board.init
             , header = Header.init
             , pages = initPages
             }
@@ -158,6 +164,7 @@ shared model =
     , route = model.route
     , forms = model.forms
     , table = model.table
+    , board = model.board
     , year = model.year
     , base = model.base
     }
@@ -178,6 +185,7 @@ type Msg
     | TabsMsg Pages.Tabs.Msg
     | FormsMsg Pages.Forms.Msg
     | TableMsgPage Pages.Table.Msg
+    | BoardMsg Pages.Board.Msg
     | ModalsMsg Pages.Modals.Msg
     | SpinnerMsg Pages.Spinner.Msg
     | PanelsMsg Pages.Panels.Msg
@@ -275,6 +283,13 @@ update msg model =
 
         TableMsgPage m ->
             applyEffect TableMsgPage (Pages.Table.update sh m) model
+
+        BoardMsg m ->
+            let
+                ( p, eff ) =
+                    Pages.Board.update sh m pages.board
+            in
+            applyEffect BoardMsg eff { model | pages = { pages | board = p } }
 
         ModalsMsg m ->
             let
@@ -379,6 +394,9 @@ applyEffect toMsg effect model =
             in
             ( model3, Cmd.batch [ Cmd.map TableMsg cmd, toastCmd ] )
 
+        Effect.Board m ->
+            ( { model | board = Board.update m model.board }, Cmd.none )
+
         Effect.Navigate url ->
             ( model, Nav.pushUrl model.key url )
 
@@ -456,6 +474,9 @@ page sh model =
 
         Route.Table ->
             Html.map TableMsgPage (Pages.Table.view sh)
+
+        Route.Board ->
+            Html.map BoardMsg (Pages.Board.view sh p.board)
 
         Route.Modals ->
             Html.map ModalsMsg (Pages.Modals.view sh p.modals)
