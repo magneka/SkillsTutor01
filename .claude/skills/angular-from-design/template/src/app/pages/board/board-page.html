@@ -1,0 +1,8 @@
+<ds-page-shell [heading]="t('title')" [intro]="t('intro')">
+  <p>{{ t('keyboard') }}</p>
+  <ds-demo>
+    <ds-board [columns]="columns()" [cards]="cards()" [groupBy]="board.groupBy()" [collapsed]="board.collapsed()" [filter]="board.filter()" [locale]="locale()" [epicName]="epicName"
+      (move)="board.moveCard($event)" (restore)="restore($event)" (groupByChange)="board.setGroupBy($event)" (toggleLane)="board.toggleLane($event)"
+      (collapsedChange)="board.setCollapsed($event)" (filterChange)="board.setFilter($event)" />
+  </ds-demo>
+</ds-page-shell>

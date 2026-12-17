@@ -11,6 +11,7 @@ export const routes: Routes = [
   { path: 'tabs', loadComponent: () => import('./pages/tabs/tabs-page').then((m) => m.TabsPage) },
   { path: 'forms', loadComponent: () => import('./pages/forms/forms-page').then((m) => m.FormsPage) },
   { path: 'table', loadComponent: () => import('./pages/table/table-page').then((m) => m.TablePage) },
+  { path: 'board', loadComponent: () => import('./pages/board/board-page').then((m) => m.BoardPage) },
   { path: 'modals', loadComponent: () => import('./pages/modals/modals-page').then((m) => m.ModalsPage) },
   { path: 'spinner', loadComponent: () => import('./pages/spinner/spinner-page').then((m) => m.SpinnerPage) },
   { path: 'panels', loadComponent: () => import('./pages/panels/panels-page').then((m) => m.PanelsPage) },

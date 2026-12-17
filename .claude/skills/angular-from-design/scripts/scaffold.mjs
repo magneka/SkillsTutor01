@@ -39,7 +39,7 @@ const MAP = [
   [/^Base components/, 'src/styles/global.css'], [/^Header/, 'src/app/components/header/header.css'], [/^Page navigation/, 'src/app/components/header/header.css'],
   [/^Showcase layout/, 'src/styles/layout.css'], [/^Grid demo/, 'src/app/components/grid/grid.css'], [/^Colours/, 'src/app/components/colors/colors.css'],
   [/^Fonts/, 'src/app/components/typography/typography.css'], [/^Buttons/, 'src/app/components/buttons/buttons.css'], [/^Panels/, 'src/app/components/panels/panels.css'],
-  [/^Tabs/, 'src/app/components/tabs/tabs.css'], [/^Forms/, 'src/app/components/forms/forms.css'], [/^Tables/, 'src/app/components/table/table.css'],
+  [/^Tabs/, 'src/app/components/tabs/tabs.css'], [/^Forms/, 'src/app/components/forms/forms.css'], [/^Tables/, 'src/app/components/table/table.css'], [/^Board/, 'src/app/components/board/board.css'],
   [/^Modals/, 'src/app/components/modal/modal.css'], [/^Spinner/, 'src/app/components/spinner/spinner.css'], [/^Media/, 'src/app/components/media/media.css'],
   [/^Dashboard/, 'src/app/components/dashboard/dashboard.css'], [/^Footer/, 'src/app/components/footer/footer.css'], [/^Site surfaces|^site surfaces/, 'src/styles/surfaces.css'],
   [/^theme\.css/, 'src/styles/theme.css'],

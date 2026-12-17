@@ -1,0 +1,94 @@
+<ng-template #avatar let-n>
+  @if (n) {
+    <span class="avatar" [style.--av]="tone(n)" [style.--avf]="toneFg(n)" [title]="n"><span aria-hidden="true">{{ initials(n) }}</span><span class="sr-only">{{ t('board.assignee', { name: n }) }}</span></span>
+  } @else {
+    <span class="avatar avatar-empty" [title]="t('board.unassigned')"><svg ds-icon name="user"></svg><span class="sr-only">{{ t('board.unassigned') }}</span></span>
+  }
+</ng-template>
+<ng-template #prio let-p>
+  @if (p) {<span class="priority" [class]="'priority-' + p" [title]="prioText(p)"><svg ds-icon [name]="prioIcon(p)"></svg><span class="sr-only">{{ prioText(p) }}</span></span>}
+</ng-template>
+
+<div class="board">
+  <div class="board-toolbar">
+    <input type="search" [placeholder]="t('board.filter')" [attr.aria-label]="t('board.filter')" [value]="filter()" (input)="onFilter($event)" />
+    <label>{{ t('board.groupBy') }} <select (change)="onGroupBy($event)">
+      @for (g of groups; track g) {<option [value]="g" [selected]="g === groupBy()">{{ t('board.group.' + (g || 'none')) }}</option>}
+    </select></label>
+    <button type="button" class="btn btn-ghost btn-sm" [disabled]="!groupBy()" (click)="toggleAll()">{{ t(allCollapsed() ? 'board.expandAll' : 'board.collapseAll') }}</button>
+    <span class="badge badge-neutral">{{ t('board.issues', { count: shown().length }) }}</span>
+  </div>
+  <div class="board-scroll">
+    <div class="board-inner" [style.--cols]="columns().length">
+      <div class="board-row board-head">
+        @for (col of columns(); track col.key; let i = $index) {
+          <div class="board-col-head" [class.is-over-limit]="overLimit(i)"><span>{{ col.label }}</span>
+            <span class="board-count">{{ counts()[i] }}@if (col.limit) {<small> / {{ t('board.max', { n: col.limit }) }}</small>}@if (overLimit(i)) {<span class="sr-only">{{ t('board.overLimit') }}</span>}</span></div>
+        }
+      </div>
+      @for (v of lanes(); track v; let li = $index) {
+        <section class="board-lane" [attr.aria-label]="laneLabel(v)">
+          @if (groupBy()) {
+            <h3 class="board-lane-head"><button type="button" [attr.aria-expanded]="isOpen(v)" [attr.aria-controls]="uid + '-l' + li" (click)="toggleLane.emit(v)">
+              <svg ds-icon name="chevron"></svg>
+              @switch (groupBy()) {
+                @case ('assignee') {<ng-container [ngTemplateOutlet]="avatar" [ngTemplateOutletContext]="{ $implicit: v }" />}
+                @case ('priority') {<ng-container [ngTemplateOutlet]="prio" [ngTemplateOutletContext]="{ $implicit: v }" />}
+                @default { @if (v) {<span class="epic-dot" [style.--e]="tone(v)"></span>} }
+              }
+              <span class="board-lane-name">{{ laneLabel(v) }}</span><span class="board-lane-count">{{ t('board.issues', { count: laneCount(v) }) }}</span></button></h3>
+          }
+          <div class="board-row" [id]="uid + '-l' + li" [hidden]="!isOpen(v)">
+            @for (col of columns(); track col.key; let ci = $index, last = $last) {
+              <ul class="board-cell" [class.drop-target]="isOver(v, col.key)" [attr.aria-label]="laneLabel(v) + ', ' + col.label"
+                (dragover)="onDragOver($event, v, col.key)" (drop)="onDrop($event, v, col.key)">
+                @for (c of cell(v, col.key); track c.id) {
+                  <li class="board-card" [class.is-done]="last" [class.is-grabbed]="grabbed() === c.id" [class.is-dragging]="drag() === c.id"
+                    [attr.data-id]="c.id" tabindex="0" draggable="true" [attr.aria-describedby]="uid + '-help'"
+                    (keydown)="onKey($event, c)" (click)="onCardClick(c)" (dragstart)="onDragStart($event, c)" (dragend)="onDragEnd()">
+                    <p class="board-card-title">{{ c.title }}</p>
+                    @if (c.epic || c.labels?.length) {
+                      <div class="board-card-tags">
+                        @if (c.epic) {<span class="epic-tag" [style.--e]="tone(c.epic)"><span class="sr-only">{{ t('board.epic') }}: </span>{{ epicName()(c.epic) }}</span>}
+                        @for (l of c.labels ?? []; track l) {<span class="badge badge-neutral">{{ l }}</span>}
+                      </div>
+                    }
+                    <div class="board-card-meta">
+                      <span class="issue-type" [class]="'type-' + c.type" [title]="t('board.type.' + c.type)"><svg ds-icon [name]="typeIcon[c.type]"></svg><span class="sr-only">{{ t('board.type.' + c.type) }}</span></span>
+                      <span class="board-key">{{ c.id }}</span><span class="board-spacer"></span>
+                      @if (c.points != null) {<span class="board-points" [title]="t('board.points')"><span class="sr-only">{{ t('board.points') }}: </span>{{ c.points }}</span>}
+                      <ng-container [ngTemplateOutlet]="prio" [ngTemplateOutletContext]="{ $implicit: c.priority }" />
+                      <ng-container [ngTemplateOutlet]="avatar" [ngTemplateOutletContext]="{ $implicit: c.assignee }" />
+                    </div>
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+        </section>
+      }
+      @if (!shown().length) {<p class="board-empty text-muted">{{ t('board.noMatch') }}</p>}
+    </div>
+  </div>
+  <p class="sr-only" [id]="uid + '-help'">{{ t('board.help') }}</p>
+  <div class="sr-only" aria-live="assertive">{{ announce() }}</div>
+</div>
+
+<ng-template #moveButtons>
+  @if (openCard(); as c) {
+    <span class="board-move-label">{{ t('board.moveTo') }}</span>
+    @for (col of otherColumns(c); track col.key) {<button type="button" class="btn btn-outline btn-sm" (click)="moveFromDialog(c, col.key)">{{ col.label }}</button>}
+  }
+</ng-template>
+<ds-modal [open]="!!openCard()" [heading]="openCard() ? openCard()!.id + ': ' + openCard()!.title : ''" [footer]="openCard() ? moveButtons : undefined" (closed)="closeCard()">
+  @if (openCard(); as c) {
+    <dl class="board-details">
+      <dt>{{ t('board.status') }}</dt><dd>{{ colLabel(c.status) }}</dd>
+      <dt>{{ t('board.typeLabel') }}</dt><dd>{{ t('board.type.' + c.type) }}</dd>
+      <dt>{{ t('board.group.assignee') }}</dt><dd>{{ c.assignee ?? t('board.unassigned') }}</dd>
+      <dt>{{ t('board.epic') }}</dt><dd>{{ c.epic ? epicName()(c.epic) : t('board.none') }}</dd>
+      <dt>{{ t('board.group.priority') }}</dt><dd>{{ c.priority ? t('board.priority.' + c.priority) : t('board.none') }}</dd>
+      <dt>{{ t('board.points') }}</dt><dd>{{ c.points ?? '–' }}</dd>
+    </dl>
+  }
+</ds-modal>
