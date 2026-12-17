@@ -117,7 +117,7 @@ const navItems = (T.nav?.length ? T.nav : [{ label: 'Products', children: ['Over
 // navigation: the page's sections go where the site's own menu is (header = "top", sidebar = "left")
 const SECTION_NAV = [
   { label: 'Foundations', children: [['Colours', 'colors'], ['Fonts', 'fonts'], ['Grid', 'grid']] },
-  { label: 'Components', children: [['Buttons', 'buttons'], ['Tabs', 'tabs'], ['Forms', 'forms'], ['Tables', 'tables'], ['Modals', 'modals'], ['Spinner & overlay', 'spinner']] },
+  { label: 'Components', children: [['Buttons', 'buttons'], ['Tabs', 'tabs'], ['Forms', 'forms'], ['Tables', 'tables'], ['Board', 'board'], ['Modals', 'modals'], ['Spinner & overlay', 'spinner']] },
   { label: 'Content', children: [['Panels & alerts', 'panels'], ['Images & video', 'media']] },
   { label: 'Dashboard', href: 'dashboard' },
   { label: 'Header & footer', href: 'header-footer' },

@@ -268,6 +268,141 @@
   const mini = $('#dash-table');
   mini && (mini.innerHTML = rows.slice(0, 5).map(r => `<tr><td>${r.name}</td><td>${r.role}</td><td>${statusBadge(r.status)}</td></tr>`).join(''));
 
+  /* --- board with swimlanes: status columns (WIP limits), lanes grouped by a card field, drag and drop, keyboard moves, details dialog ---
+     DS.board(el, { columns: [{ key, label, limit }], cards: [{ id, title, status, type: story|bug|task, priority: highest|high|medium|low, assignee, epic, points, labels }], groupBy: 'assignee'|'epic'|'priority'|'' })
+     Keyboard on a card: arrows move focus; Space picks it up, then arrows move it (left/right = column, up/down = order, then lane), Space drops, Esc cancels; Enter opens it. */
+  DS.board = (root, { columns, cards, groupBy = 'assignee' }) => {
+    cards = cards.map(c => ({ ...c }));
+    const PRI = ['highest', 'high', 'medium', 'low'], uid = 'bd' + Math.random().toString(36).slice(2, 7);
+    const TYPE = { story: ['Story', 'bookmark'], bug: ['Bug', 'bug'], task: ['Task', 'check'] }, typ = c => TYPE[c.type] || TYPE.task;
+    const PICON = { highest: 'chevrons', high: 'chevron', medium: 'equal', low: 'chevron' };
+    const cap = s => s ? s[0].toUpperCase() + s.slice(1) : '';
+    const tone = s => ['primary', 'accent', 'extra1', 'extra2', 'secondary'][[...String(s)].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 5];
+    const avatar = n => n ? `<span class="avatar" style="--av:var(--${tone(n)});--avf:var(--${tone(n)}-fg)" title="${esc(n)}"><span aria-hidden="true">${esc(n.split(' ').map(w => w[0]).slice(0, 2).join(''))}</span><span class="sr-only">Assignee: ${esc(n)}</span></span>`
+      : `<span class="avatar avatar-empty" title="Unassigned">${icon('user')}<span class="sr-only">Unassigned</span></span>`;
+    const prio = p => p ? `<span class="priority priority-${p}" title="${cap(p)} priority">${icon(PICON[p] || 'equal')}<span class="sr-only">${cap(p)} priority</span></span>` : '';
+    const laneOf = c => (groupBy && c[groupBy]) || '';
+    const laneLabel = v => !groupBy ? 'All issues' : v ? (groupBy === 'priority' ? cap(v) : v) : { assignee: 'Unassigned', epic: 'No epic', priority: 'No priority' }[groupBy];
+    const laneLead = v => groupBy === 'assignee' ? avatar(v) : groupBy === 'priority' ? prio(v) : v ? `<span class="epic-dot" style="--e:var(--${tone(v)})"></span>` : '';
+    const collapsed = new Set(); let term = '', grabbed = null, snapshot = null, drag = null;
+    root.classList.add('board');
+    root.innerHTML = `<div class="board-toolbar"><input type="search" placeholder="Filter cards…" aria-label="Filter cards">
+      <label>Group by <select aria-label="Group swimlanes by">${[['assignee', 'Assignee'], ['epic', 'Epic'], ['priority', 'Priority'], ['', 'None']].map(([k, l]) => `<option value="${k}"${k === groupBy ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
+      <button type="button" class="btn btn-ghost btn-sm" data-b="collapse"></button><span class="badge badge-neutral"></span></div>
+      <div class="board-scroll"><div class="board-inner" style="--cols:${columns.length}"></div></div>
+      <p class="sr-only" id="${uid}-help">Press Space to pick up the card, arrow keys to move it, Space to drop it, Escape to cancel. Enter opens it.</p><div class="sr-only" aria-live="assertive"></div>`;
+    const inner = $('.board-inner', root), say = t => { $('[aria-live]', root).textContent = t; };
+    const match = c => !term || [c.id, c.title, c.epic, c.assignee, ...(c.labels || [])].some(v => String(v || '').toLowerCase().includes(term));
+    const lanes = () => {
+      const vals = [...new Set(cards.map(laneOf))];
+      return groupBy === 'priority' ? vals.sort((a, b) => (PRI.indexOf(a) + 1 || 9) - (PRI.indexOf(b) + 1 || 9)) : vals.sort((a, b) => !a - !b || a.localeCompare(b, document.documentElement.lang || undefined));
+    };
+    const card = (c, done) => `<li class="board-card${done ? ' is-done' : ''}${c.id === grabbed ? ' is-grabbed' : ''}" data-id="${esc(c.id)}" tabindex="0" draggable="true" aria-describedby="${uid}-help">
+      <p class="board-card-title">${esc(c.title)}</p>${c.epic || c.labels?.length ? `<div class="board-card-tags">${c.epic ? `<span class="epic-tag" style="--e:var(--${tone(c.epic)})"><span class="sr-only">Epic: </span>${esc(c.epic)}</span>` : ''}${(c.labels || []).map(l => `<span class="badge badge-neutral">${esc(l)}</span>`).join('')}</div>` : ''}
+      <div class="board-card-meta"><span class="issue-type type-${c.type in TYPE ? c.type : 'task'}" title="${typ(c)[0]}">${icon(typ(c)[1])}<span class="sr-only">${typ(c)[0]}</span></span><span class="board-key">${esc(c.id)}</span><span class="board-spacer"></span>${c.points != null ? `<span class="board-points" title="Story points"><span class="sr-only">Story points: </span>${esc(c.points)}</span>` : ''}${prio(c.priority)}${avatar(c.assignee)}</div></li>`;
+    const render = () => {
+      const counts = columns.map(col => cards.filter(c => c.status === col.key).length), shown = cards.filter(match);
+      const head = `<div class="board-row board-head">${columns.map((col, i) => { const over = col.limit && counts[i] > col.limit;
+        return `<div class="board-col-head${over ? ' is-over-limit' : ''}"><span>${esc(col.label)}</span><span class="board-count">${counts[i]}${col.limit ? `<small> / max ${col.limit}</small>` : ''}${over ? '<span class="sr-only">, over the limit</span>' : ''}</span></div>`; }).join('')}</div>`;
+      inner.innerHTML = head + lanes().map((v, li) => {
+        const vis = shown.filter(c => laneOf(c) === v), open = !collapsed.has(v), id = `${uid}-l${li}`, n = `${vis.length} issue${vis.length === 1 ? '' : 's'}`;
+        if (term && !vis.length) return '';
+        return `<section class="board-lane" data-lane="${esc(v)}" aria-label="${esc(laneLabel(v))}">${groupBy ? `<h3 class="board-lane-head"><button type="button" aria-expanded="${open}" aria-controls="${id}">${icon('chevron')}${laneLead(v)}<span class="board-lane-name">${esc(laneLabel(v))}</span><span class="board-lane-count">${n}</span></button></h3>` : ''}
+          <div class="board-row" id="${id}"${open ? '' : ' hidden'}>${columns.map((col, ci) => `<ul class="board-cell" data-col="${esc(col.key)}" aria-label="${esc(laneLabel(v))}, ${esc(col.label)}">${vis.filter(c => c.status === col.key).map(c => card(c, ci === columns.length - 1)).join('')}</ul>`).join('')}</div></section>`;
+      }).join('') + (shown.length ? '' : '<p class="board-empty text-muted">No cards match the filter.</p>');
+      $('.badge', root).textContent = `${shown.length} issue${shown.length === 1 ? '' : 's'}`;
+      const all = groupBy && lanes().every(v => collapsed.has(v));
+      Object.assign($('[data-b=collapse]', root), { textContent: all ? 'Expand all' : 'Collapse all', disabled: !groupBy });
+    };
+    const byId = id => cards.find(c => c.id === id), el = id => $(`.board-card[data-id="${CSS.escape(id)}"]`, inner);
+    const visibleLanes = () => $$('.board-lane', inner).filter(l => !$('.board-row', l).hidden);
+    const cellIds = cell => $$('.board-card', cell).map(e => e.dataset.id);
+    const where = c => { const e = el(c.id), cell = e.closest('.board-cell'), ids = cellIds(cell); return `${columns.find(col => col.key === c.status).label}${groupBy ? ', ' + laneLabel(laneOf(c)) : ''}, position ${ids.indexOf(c.id) + 1} of ${ids.length}`; };
+    // move card c to a column + lane, before card beforeId (or last in that cell)
+    const move = (c, status, lane, beforeId) => {
+      cards.splice(cards.indexOf(c), 1); c.status = status;
+      if (groupBy && laneOf(c) !== lane) c[groupBy] = lane || undefined;
+      const i = beforeId ? cards.findIndex(x => x.id === beforeId) : -1; i < 0 ? cards.push(c) : cards.splice(i, 0, c);
+      render(); el(c.id)?.focus();
+    };
+    const target = (cell, idx) => ({ status: cell.dataset.col, lane: cell.closest('.board-lane').dataset.lane, before: cellIds(cell).filter(x => x !== grabbed)[idx] });
+    const details = async c => {
+      const col = columns.find(x => x.key === c.status);
+      const r = await DS.modal({ title: `${esc(c.id)}: ${esc(c.title)}`, iconName: typ(c)[1], body: `<b>${typ(c)[0]}</b> in <b>${esc(col.label)}</b><br>Assignee: ${esc(c.assignee || 'Unassigned')}<br>Epic: ${esc(c.epic || 'None')}<br>Priority: ${cap(c.priority) || 'None'}<br>Story points: ${c.points ?? '–'}<br><br>Move to:`,
+        buttons: [...columns.filter(x => x !== col).map(x => [esc(x.label), 'col:' + x.key, 'btn-outline btn-sm']), ['Close', 'cancel', 'btn-sm']] });
+      if (r?.startsWith('col:')) { move(c, r.slice(4), laneOf(c)); DS.toast(`${esc(c.id)} moved to <b>${esc(columns.find(x => x.key === c.status).label)}</b>`, 'success'); } else el(c.id)?.focus();
+    };
+    root.addEventListener('input', e => {
+      if (e.target.type === 'search') { term = e.target.value.trim().toLowerCase(); render(); }
+      if (e.target.tagName === 'SELECT') { groupBy = e.target.value; collapsed.clear(); render(); }
+    });
+    root.addEventListener('click', e => {
+      const lb = e.target.closest('.board-lane-head button'), cb = e.target.closest('[data-b=collapse]'), ce = e.target.closest('.board-card');
+      if (lb) { const o = lb.getAttribute('aria-expanded') !== 'true', v = lb.closest('.board-lane').dataset.lane; o ? collapsed.delete(v) : collapsed.add(v); render(); $(`.board-lane[data-lane="${CSS.escape(v)}"] .board-lane-head button`, inner).focus(); }
+      if (cb) { const ls = lanes(), all = ls.every(v => collapsed.has(v)); ls.forEach(v => all ? collapsed.delete(v) : collapsed.add(v)); render(); }
+      if (ce && !grabbed) details(byId(ce.dataset.id));
+    });
+    root.addEventListener('keydown', e => {
+      const ce = e.target.closest?.('.board-card'); if (!ce) return;
+      const c = byId(ce.dataset.id), cell = ce.closest('.board-cell'), lane = ce.closest('.board-lane'), ci = columns.findIndex(x => x.key === cell.dataset.col);
+      const cellAt = (ln, i) => ln && $(`.board-cell[data-col="${CSS.escape(columns[i].key)}"]`, ln);
+      const k = e.key, ls = visibleLanes(), lnI = ls.indexOf(lane), idx = cellIds(cell).indexOf(c.id);
+      if (k === 'Tab' && grabbed) { grabbed = snapshot = null; ce.classList.remove('is-grabbed'); say(`${c.id} dropped. ${where(c)}`); return; }
+      if (!k.startsWith('Arrow') && k !== ' ' && k !== 'Enter' && k !== 'Escape') return;
+      e.preventDefault();
+      if (!grabbed) {
+        if (k === ' ') { grabbed = c.id; snapshot = cards.map(x => ({ ...x })); ce.classList.add('is-grabbed'); say(`${c.id} picked up. ${where(c)}. Use the arrow keys to move it, Space to drop, Escape to cancel.`); }
+        else if (k === 'Enter') details(c);
+        else if (k === 'ArrowUp' || k === 'ArrowDown') { // previous / next card in the same column, across lanes
+          const col = $$(`.board-cell[data-col="${CSS.escape(cell.dataset.col)}"] .board-card`, inner).filter(x => !x.closest('[hidden]'));
+          col[col.indexOf(ce) + (k === 'ArrowUp' ? -1 : 1)]?.focus();
+        } else if (k === 'ArrowLeft' || k === 'ArrowRight') { // nearest card in the next non-empty column of this lane
+          for (let i = ci + (k === 'ArrowLeft' ? -1 : 1); i >= 0 && i < columns.length; i += k === 'ArrowLeft' ? -1 : 1) {
+            const t = $$('.board-card', cellAt(lane, i)); if (t.length) { t[Math.min(idx, t.length - 1)].focus(); break; }
+          }
+        }
+        return;
+      }
+      if (k === ' ' || k === 'Enter') { grabbed = snapshot = null; ce.classList.remove('is-grabbed'); say(`${c.id} dropped. ${where(c)}`); return; }
+      if (k === 'Escape') { cards = snapshot; grabbed = snapshot = null; render(); el(c.id)?.focus(); say(`Move cancelled. ${where(byId(c.id))}`); return; }
+      let t;
+      if (k === 'ArrowLeft' && ci > 0) t = target(cellAt(lane, ci - 1), idx);
+      if (k === 'ArrowRight' && ci < columns.length - 1) t = target(cellAt(lane, ci + 1), idx);
+      if (k === 'ArrowUp') t = idx > 0 ? target(cell, idx - 1) : lnI > 0 ? target(cellAt(ls[lnI - 1], ci), 1e9) : null;
+      if (k === 'ArrowDown') t = idx < cellIds(cell).length - 1 ? target(cell, idx + 1) : lnI < ls.length - 1 ? target(cellAt(ls[lnI + 1], ci), 0) : null;
+      if (!t) return;
+      move(c, t.status, t.lane, t.before); say(where(c));
+    });
+    inner.addEventListener('dragstart', e => { const ce = e.target.closest('.board-card'); if (!ce) return; drag = ce.dataset.id; e.dataTransfer.setData('text/plain', drag); e.dataTransfer.effectAllowed = 'move'; requestAnimationFrame(() => ce.classList.add('is-dragging')); });
+    inner.addEventListener('dragend', () => { drag = null; $$('.is-dragging, .drop-target', inner).forEach(x => x.classList.remove('is-dragging', 'drop-target')); });
+    inner.addEventListener('dragover', e => { const cell = e.target.closest('.board-cell'); if (!cell || !drag) return; e.preventDefault(); $$('.drop-target', inner).forEach(x => x !== cell && x.classList.remove('drop-target')); cell.classList.add('drop-target'); });
+    inner.addEventListener('drop', e => {
+      const cell = e.target.closest('.board-cell'); if (!cell || !drag) return; e.preventDefault();
+      const before = $$('.board-card', cell).find(x => x.dataset.id !== drag && e.clientY < x.getBoundingClientRect().top + x.offsetHeight / 2);
+      const c = byId(drag); drag = null; move(c, cell.dataset.col, cell.closest('.board-lane').dataset.lane, before?.dataset.id); say(`${c.id} moved. ${where(c)}`);
+    });
+    render();
+    return { get cards() { return cards.map(c => ({ ...c })); } };
+  };
+  const bd = $('#board-demo');
+  bd && DS.board(bd, {
+    columns: [{ key: 'todo', label: 'To do' }, { key: 'progress', label: 'In progress', limit: 3 }, { key: 'review', label: 'In review', limit: 3 }, { key: 'done', label: 'Done' }],
+    cards: [
+      ['DS-101', 'Design the checkout summary', 'todo', 'story', 'high', 'Ada Lovelace', 'Checkout', 5, ['ux']],
+      ['DS-102', 'Card payment fails for amounts over 10 000', 'progress', 'bug', 'highest', 'Ada Lovelace', 'Checkout', 3],
+      ['DS-103', 'Add VAT line to the receipt', 'review', 'task', 'medium', 'Ada Lovelace', 'Checkout', 2],
+      ['DS-104', 'Welcome email with the first steps', 'progress', 'story', 'medium', 'Alan Turing', 'Onboarding', 3, ['email']],
+      ['DS-105', 'Sign-up form forgets the phone number', 'todo', 'bug', 'high', 'Alan Turing', 'Onboarding', 1],
+      ['DS-106', 'Product tour for new users', 'done', 'story', 'low', 'Alan Turing', 'Onboarding', 8],
+      ['DS-107', 'Search results sorted by Norwegian rules (æ, ø, å)', 'progress', 'story', 'high', 'Grace Hopper', 'Search', 5, ['i18n']],
+      ['DS-108', 'Index product descriptions', 'progress', 'task', 'medium', 'Grace Hopper', 'Search', 3],
+      ['DS-109', 'Empty search shows an error', 'done', 'bug', 'medium', 'Grace Hopper', 'Search', 1],
+      ['DS-110', 'Upgrade the build tools', 'todo', 'task', 'low', '', '', 2, ['tech debt']],
+      ['DS-111', 'Filter search by category', 'todo', 'story', 'medium', '', 'Search', 5],
+      ['DS-112', 'Accessibility review of the checkout', 'review', 'task', 'high', 'Margaret Hamilton', 'Checkout', 3, ['a11y']],
+    ].map(([id, title, status, type, priority, assignee, epic, points, labels]) => ({ id, title, status, type, priority, assignee, epic, points, labels })),
+  });
+
   /* --- generated, on-brand images (self-contained SVG) --- */
   const art = (i, w = 800, h = 600) => {
     const c = ['--primary', '--secondary', '--accent', '--extra1', '--extra2', '--primary-300', '--accent-300'].map(css);

@@ -15,6 +15,7 @@ These are the original requirements, and where the template meets each one. Use 
 | Dual list selector (accumulator): two lists with filters, add/remove selected or all, optional ordering, locked items, keyboard, drag and drop, validation | `#forms` (`<select multiple data-dual-list>`, `DS.dualList`) |
 | Buttons: styles, sizes, states, icons, text, both; hover message | `#buttons`. Tooltips via `data-tip` |
 | Tables: styles, sizes, states, header row, responsive, filter and sort in the header, pagination in the footer | `#tables` plus `DS.dataTable`, stacked cards under 768px |
+| Board with swimlanes: status columns with WIP limits, lanes grouped by assignee, epic or priority (collapsible), cards with type, key, epic, labels, points, priority and avatar, filter, drag and drop between columns and lanes, keyboard moves with announcements, details dialog with move buttons for touch | `#board` plus `DS.board`, horizontal scroll with snap on small screens |
 | Header: logo, menu with dropdowns, search, hamburger on mobile, sticky, visually distinct, the site's icons and logo | `.site-header`, menu labels and states from the site |
 | Footer with copyright | `.site-footer` |
 | Modals: OK/Cancel, confirm, alert, form with validation | `#modals` (`<dialog>`, `DS.modal`) |
@@ -23,4 +24,4 @@ These are the original requirements, and where the template meets each one. Use 
 | Dashboard: panels, charts, tables | `#dashboard` |
 | WCAG 2: aria attributes, contrast, focus states, keyboard support | Throughout. `build.mjs` warns about low contrast |
 
-JS API on `window.DS`: `toast(msg, type)`, `modal({...})`, `loading(ms, text)`, `validate(form)`, `dataTable(el, cols, rows)`, `dualList(select)`.
+JS API on `window.DS`: `toast(msg, type)`, `modal({...})`, `loading(ms, text)`, `validate(form)`, `dataTable(el, cols, rows)`, `dualList(select)`, `board(el, { columns, cards, groupBy })` (returns `{ cards }` with the current state).
