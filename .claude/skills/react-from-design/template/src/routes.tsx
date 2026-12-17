@@ -10,6 +10,7 @@ import ButtonsPage from './pages/Buttons/ButtonsPage';
 import TabsPage from './pages/Tabs/TabsPage';
 import FormsPage from './pages/Forms/FormsPage';
 import TablePage from './pages/Table/TablePage';
+import BoardPage from './pages/Board/BoardPage';
 import ModalsPage from './pages/Modals/ModalsPage';
 import SpinnerPage from './pages/Spinner/SpinnerPage';
 import PanelsPage from './pages/Panels/PanelsPage';
@@ -18,7 +19,7 @@ import DashboardPage from './pages/Dashboard/DashboardPage';
 import HeaderFooterPage from './pages/HeaderFooter/HeaderFooterPage';
 
 export const PAGES: Record<string, ComponentType> = {
-  colors: ColorsPage, typography: TypographyPage, grid: GridPage, buttons: ButtonsPage, tabs: TabsPage, forms: FormsPage, table: TablePage,
+  colors: ColorsPage, typography: TypographyPage, grid: GridPage, buttons: ButtonsPage, tabs: TabsPage, forms: FormsPage, table: TablePage, board: BoardPage,
   modals: ModalsPage, spinner: SpinnerPage, panels: PanelsPage, media: MediaPage, dashboard: DashboardPage, headerFooter: HeaderFooterPage,
 };
 

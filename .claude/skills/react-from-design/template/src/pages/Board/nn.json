@@ -1,0 +1,30 @@
+{
+  "title": "Tavle med symjebaner",
+  "intro": "Ei oppgåvetavle: statuskolonnar med grense for arbeid i gang, og symjebaner grupperte etter ansvarleg, epos eller prioritet. Dra kort mellom kolonnar og baner; slepper du eit kort i ei anna bane, blir ansvarleg, epos eller prioritet endra. Tavla ligg i Redux-storen, så flyttingane blir med når du går frå sida.",
+  "keyboard": "Tastatur: piltastane flyttar mellom korta. Mellomrom plukkar opp eit kort, piltastane flyttar det (venstre og høgre byter kolonne, opp og ned endrar rekkjefølgje og bane), mellomrom slepper det og Escape avbryt. Enter eller eit klikk opnar kortet, der du òg kan flytte det på ein berøringsskjerm.",
+  "col": {
+    "todo": "Å gjere",
+    "progress": "Pågår",
+    "review": "Til gjennomgang",
+    "done": "Ferdig"
+  },
+  "epics": {
+    "checkout": "Kasse",
+    "onboarding": "Innføring",
+    "search": "Søk"
+  },
+  "cards": {
+    "DS-101": "Design oppsummeringa i kassa",
+    "DS-102": "Kortbetaling feilar for beløp over 10 000",
+    "DS-103": "Legg mva-linje på kvitteringa",
+    "DS-104": "Velkomst-e-post med dei første stega",
+    "DS-105": "Registreringsskjemaet gløymer telefonnummeret",
+    "DS-106": "Omvising i produktet for nye brukarar",
+    "DS-107": "Søkjeresultat sorterte etter norske reglar (æ, ø, å)",
+    "DS-108": "Indekser produktskildringar",
+    "DS-109": "Tomt søk gjev ein feil",
+    "DS-110": "Oppgrader byggjeverktøya",
+    "DS-111": "Filtrer søk etter kategori",
+    "DS-112": "Gjennomgang av universell utforming i kassa"
+  }
+}

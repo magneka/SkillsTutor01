@@ -12,6 +12,7 @@
     "tabs": "Keyboard-friendly tabs.",
     "forms": "Validation, error messages and saving.",
     "table": "10,000 rows with search, sort and paging.",
+    "board": "Task board with swimlanes, WIP limits and drag and drop.",
     "modals": "Confirmations, alerts and forms in dialogs.",
     "spinner": "Loading indicators and overlay.",
     "panels": "Panels, alerts, jumbotrons and toasts.",
