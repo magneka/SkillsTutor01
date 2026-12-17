@@ -1,5 +1,6 @@
 //! One routed page per component family. Each folder: `mod.rs` renders, `logic.rs` holds the page's data,
 //! state and rules (tested), and `nb/nn/en.json` its texts.
+pub mod board;
 pub mod buttons;
 pub mod colors;
 pub mod dashboard;

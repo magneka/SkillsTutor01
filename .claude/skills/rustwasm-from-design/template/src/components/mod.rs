@@ -1,5 +1,6 @@
 //! Reusable components: one folder per family, each with the component(s) (`mod.rs`), styles (`<family>.css`,
 //! generated from the design system by scaffold.mjs) and tests (the `tests` module at the bottom of `mod.rs`).
+pub mod board;
 pub mod buttons;
 pub mod colors;
 pub mod dashboard;

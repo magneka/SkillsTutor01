@@ -21,6 +21,8 @@ pub enum Route {
     Forms,
     #[at("/table")]
     Table,
+    #[at("/board")]
+    Board,
     #[at("/modals")]
     Modals,
     #[at("/spinner")]
@@ -49,6 +51,7 @@ pub fn switch(route: Route) -> Html {
         Route::Tabs => html! { <pages::tabs::TabsPage /> },
         Route::Forms => html! { <pages::forms::FormsPage /> },
         Route::Table => html! { <pages::table::TablePage /> },
+        Route::Board => html! { <pages::board::BoardPage /> },
         Route::Modals => html! { <pages::modals::ModalsPage /> },
         Route::Spinner => html! { <pages::spinner::SpinnerPage /> },
         Route::Panels => html! { <pages::panels::PanelsPage /> },

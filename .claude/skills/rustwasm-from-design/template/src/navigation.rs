@@ -26,6 +26,7 @@ pub const NAV: &[NavEntry] = &[
             page("tabs", Route::Tabs),
             page("forms", Route::Forms),
             page("table", Route::Table),
+            page("board", Route::Board),
             page("modals", Route::Modals),
             page("spinner", Route::Spinner),
         ],

@@ -1,4 +1,5 @@
 //! Shared state, one file per slice. Each slice is a `Reducible` provided as a context by [`StoreProvider`].
+pub mod board;
 pub mod demo_data;
 pub mod forms;
 pub mod language;
@@ -6,6 +7,7 @@ pub mod table;
 pub mod ui;
 
 use crate::theme::config;
+use board::{BoardState, BoardStore};
 use forms::{FormsState, FormsStore};
 use language::{LanguageState, LanguageStore};
 use table::{TableAction, TableState, TableStore};
@@ -28,6 +30,7 @@ pub fn StoreProvider(props: &StoreProviderProps) -> Html {
     let ui = use_reducer(UiState::default);
     let forms = use_reducer(FormsState::default);
     let table = use_reducer(TableState::default);
+    let board = use_reducer(BoardState::default);
     {
         let table = table.dispatcher();
         use_effect_with(language.current, move |lang| {
@@ -42,7 +45,9 @@ pub fn StoreProvider(props: &StoreProviderProps) -> Html {
             <ContextProvider<UiStore> context={ui}>
                 <ContextProvider<FormsStore> context={forms}>
                     <ContextProvider<TableStore> context={table}>
-                        { props.children.clone() }
+                        <ContextProvider<BoardStore> context={board}>
+                            { props.children.clone() }
+                        </ContextProvider<BoardStore>>
                     </ContextProvider<TableStore>>
                 </ContextProvider<FormsStore>>
             </ContextProvider<UiStore>>

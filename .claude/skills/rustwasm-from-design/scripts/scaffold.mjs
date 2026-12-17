@@ -42,7 +42,7 @@ const MAP = [
   [/^Base components/, 'src/styles/global.css'], [/^Header/, `${C}/header/header.css`], [/^Page navigation/, `${C}/header/header.css`],
   [/^Showcase layout/, 'src/styles/layout.css'], [/^Grid demo/, `${C}/grid/grid.css`], [/^Colours/, `${C}/colors/colors.css`],
   [/^Fonts/, `${C}/typography/typography.css`], [/^Buttons/, `${C}/buttons/buttons.css`], [/^Panels/, `${C}/panels/panels.css`],
-  [/^Tabs/, `${C}/tabs/tabs.css`], [/^Forms/, `${C}/forms/forms.css`], [/^Tables/, `${C}/table/table.css`],
+  [/^Tabs/, `${C}/tabs/tabs.css`], [/^Forms/, `${C}/forms/forms.css`], [/^Tables/, `${C}/table/table.css`], [/^Board/, `${C}/board/board.css`],
   [/^Modals/, `${C}/modal/modal.css`], [/^Spinner/, `${C}/spinner/spinner.css`], [/^Media/, `${C}/media/media.css`],
   [/^Dashboard/, `${C}/dashboard/dashboard.css`], [/^Footer/, `${C}/footer/footer.css`], [/^Site surfaces|^site surfaces/, 'src/styles/surfaces.css'],
   [/^theme\.css/, 'src/styles/theme.css'],
