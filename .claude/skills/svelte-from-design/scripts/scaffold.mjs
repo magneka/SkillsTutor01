@@ -39,7 +39,7 @@ const MAP = [
   [/^Base components/, 'src/styles/global.css'], [/^Header/, 'src/lib/components/Header/Header.css'], [/^Page navigation/, 'src/lib/components/Header/Header.css'],
   [/^Showcase layout/, 'src/styles/layout.css'], [/^Grid demo/, 'src/lib/components/Grid/Grid.css'], [/^Colours/, 'src/lib/components/Colors/Colors.css'],
   [/^Fonts/, 'src/lib/components/Typography/Typography.css'], [/^Buttons/, 'src/lib/components/Buttons/Buttons.css'], [/^Panels/, 'src/lib/components/Panels/Panels.css'],
-  [/^Tabs/, 'src/lib/components/Tabs/Tabs.css'], [/^Forms/, 'src/lib/components/Forms/Forms.css'], [/^Tables/, 'src/lib/components/Table/Table.css'],
+  [/^Tabs/, 'src/lib/components/Tabs/Tabs.css'], [/^Forms/, 'src/lib/components/Forms/Forms.css'], [/^Tables/, 'src/lib/components/Table/Table.css'], [/^Board/, 'src/lib/components/Board/Board.css'],
   [/^Modals/, 'src/lib/components/Modal/Modal.css'], [/^Spinner/, 'src/lib/components/Spinner/Spinner.css'], [/^Media/, 'src/lib/components/Media/Media.css'],
   [/^Dashboard/, 'src/lib/components/Dashboard/Dashboard.css'], [/^Footer/, 'src/lib/components/Footer/Footer.css'], [/^Site surfaces|^site surfaces/, 'src/styles/surfaces.css'],
   [/^theme\.css/, 'src/styles/theme.css'],

@@ -1,0 +1,30 @@
+{
+  "title": "Board with swimlanes",
+  "intro": "A task board: status columns with work-in-progress limits, and swimlanes grouped by assignee, epic or priority. Drag cards between columns and lanes; dropping a card in another lane changes its assignee, epic or priority. The board lives in a shared store, so moves are kept when you leave the page.",
+  "keyboard": "Keyboard: the arrow keys move between cards. Space picks a card up, the arrow keys then move it (left and right change the column, up and down change the order and the lane), Space drops it and Escape cancels. Enter or a click opens the card, where you can also move it on a touch screen.",
+  "col": {
+    "todo": "To do",
+    "progress": "In progress",
+    "review": "In review",
+    "done": "Done"
+  },
+  "epics": {
+    "checkout": "Checkout",
+    "onboarding": "Onboarding",
+    "search": "Search"
+  },
+  "cards": {
+    "DS-101": "Design the checkout summary",
+    "DS-102": "Card payment fails for amounts over 10,000",
+    "DS-103": "Add VAT line to the receipt",
+    "DS-104": "Welcome email with the first steps",
+    "DS-105": "Sign-up form forgets the phone number",
+    "DS-106": "Product tour for new users",
+    "DS-107": "Search results sorted by Norwegian rules (æ, ø, å)",
+    "DS-108": "Index product descriptions",
+    "DS-109": "Empty search shows an error",
+    "DS-110": "Upgrade the build tools",
+    "DS-111": "Filter search by category",
+    "DS-112": "Accessibility review of the checkout"
+  }
+}

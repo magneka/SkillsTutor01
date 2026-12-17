@@ -1,0 +1,30 @@
+{
+  "title": "Tavle med svømmebaner",
+  "intro": "En oppgavetavle: statuskolonner med grense for arbeid i gang, og svømmebaner gruppert etter ansvarlig, epos eller prioritet. Dra kort mellom kolonner og baner; slipper du et kort i en annen bane, endres ansvarlig, epos eller prioritet. Tavla ligger i en delt store, så flyttingene blir med når du går fra siden.",
+  "keyboard": "Tastatur: piltastene flytter mellom kortene. Mellomrom plukker opp et kort, piltastene flytter det (venstre og høyre bytter kolonne, opp og ned endrer rekkefølge og bane), mellomrom slipper det og Escape avbryter. Enter eller et klikk åpner kortet, der du også kan flytte det på en berøringsskjerm.",
+  "col": {
+    "todo": "Å gjøre",
+    "progress": "Pågår",
+    "review": "Til gjennomgang",
+    "done": "Ferdig"
+  },
+  "epics": {
+    "checkout": "Kasse",
+    "onboarding": "Innføring",
+    "search": "Søk"
+  },
+  "cards": {
+    "DS-101": "Design oppsummeringen i kassen",
+    "DS-102": "Kortbetaling feiler for beløp over 10 000",
+    "DS-103": "Legg mva-linje på kvitteringen",
+    "DS-104": "Velkomst-e-post med de første stegene",
+    "DS-105": "Registreringsskjemaet glemmer telefonnummeret",
+    "DS-106": "Omvisning i produktet for nye brukere",
+    "DS-107": "Søkeresultater sortert etter norske regler (æ, ø, å)",
+    "DS-108": "Indekser produktbeskrivelser",
+    "DS-109": "Tomt søk gir en feil",
+    "DS-110": "Oppgrader byggeverktøyene",
+    "DS-111": "Filtrer søk etter kategori",
+    "DS-112": "Gjennomgang av universell utforming i kassen"
+  }
+}

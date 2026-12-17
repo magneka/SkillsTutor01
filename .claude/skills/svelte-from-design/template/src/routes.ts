@@ -8,6 +8,7 @@ import ButtonsPage from './pages/Buttons/ButtonsPage.svelte';
 import TabsPage from './pages/Tabs/TabsPage.svelte';
 import FormsPage from './pages/Forms/FormsPage.svelte';
 import TablePage from './pages/Table/TablePage.svelte';
+import BoardPage from './pages/Board/BoardPage.svelte';
 import ModalsPage from './pages/Modals/ModalsPage.svelte';
 import SpinnerPage from './pages/Spinner/SpinnerPage.svelte';
 import PanelsPage from './pages/Panels/PanelsPage.svelte';
@@ -17,7 +18,7 @@ import HeaderFooterPage from './pages/HeaderFooter/HeaderFooterPage.svelte';
 
 /** Page component per navigation key (see navigation.ts). */
 export const PAGES: Record<string, Component> = {
-  colors: ColorsPage, typography: TypographyPage, grid: GridPage, buttons: ButtonsPage, tabs: TabsPage, forms: FormsPage, table: TablePage,
+  colors: ColorsPage, typography: TypographyPage, grid: GridPage, buttons: ButtonsPage, tabs: TabsPage, forms: FormsPage, table: TablePage, board: BoardPage,
   modals: ModalsPage, spinner: SpinnerPage, panels: PanelsPage, media: MediaPage, dashboard: DashboardPage, headerFooter: HeaderFooterPage,
 };
 
