@@ -41,7 +41,7 @@ const MAP = [
   [/^Base components/, `${S}/global.css`], [/^Header/, `${C}/header.css`], [/^Page navigation/, `${C}/header.css`],
   [/^Showcase layout/, `${S}/layout.css`], [/^Grid demo/, `${C}/grid.css`], [/^Colours/, `${C}/colors.css`],
   [/^Fonts/, `${C}/typography.css`], [/^Buttons/, `${C}/buttons.css`], [/^Panels/, `${C}/panels.css`],
-  [/^Tabs/, `${C}/tabs.css`], [/^Forms/, `${C}/forms.css`], [/^Tables/, `${C}/table.css`],
+  [/^Tabs/, `${C}/tabs.css`], [/^Forms/, `${C}/forms.css`], [/^Tables/, `${C}/table.css`], [/^Board/, `${C}/board.css`],
   [/^Modals/, `${C}/modal.css`], [/^Spinner/, `${C}/spinner.css`], [/^Media/, `${C}/media.css`],
   [/^Dashboard/, `${C}/dashboard.css`], [/^Footer/, `${C}/footer.css`], [/^Site surfaces|^site surfaces/, `${S}/surfaces.css`],
   [/^theme\.css/, `${S}/theme.css`],

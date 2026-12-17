@@ -1,0 +1,15 @@
+@* Test host: a controlled Board wired to local state, like BoardPage wires it to the store. *@
+@using DesignSystem.Components.Board
+<Board Columns="Columns" Cards="Cards" GroupBy="GroupBy" Collapsed="Collapsed" Filter="@Filter"
+       OnMove="m => { Moves.Add(m); Cards = BoardModel.Moved(Cards, m, GroupBy); }" OnRestore="c => Cards = [.. c]"
+       OnGroupBy="g => { GroupBy = g; Collapsed = []; }" OnToggleLane="v => { if (!Collapsed.Remove(v)) Collapsed.Add(v); }"
+       OnCollapse="l => Collapsed = [.. l]" OnFilter="f => Filter = f" />
+
+@code {
+    [Parameter] public IReadOnlyList<BoardColumn> Columns { get; set; } = [];
+    [Parameter] public List<BoardCard> Cards { get; set; } = [];
+    [Parameter] public GroupBy GroupBy { get; set; } = GroupBy.Assignee;
+    public List<string> Collapsed { get; private set; } = [];
+    public string Filter { get; private set; } = "";
+    public List<BoardMove> Moves { get; } = [];
+}

@@ -1,0 +1,129 @@
+@* Task board with swimlanes. Logic in Board.razor.cs and BoardModel.cs; styled by the design system's own Board CSS (board.css). *@
+@inherits DsComponent
+@{ var open = OpenCard; }
+<div @ref="_root" class="board">
+    <div class="board-toolbar">
+        <input type="search" placeholder="@T["board.filter"]" aria-label="@T["board.filter"]" value="@Filter" @oninput="e => OnFilter.InvokeAsync(e.Value?.ToString() ?? string.Empty)" />
+        <label>@T["board.groupBy"] <select @onchange="e => OnGroupBy.InvokeAsync(BoardModel.ParseGroupBy(e.Value?.ToString()))">
+            @foreach (var g in BoardModel.GroupByOptions)
+            {
+                <option @key="g" value="@g.Key()" selected="@(g == GroupBy)">@T[$"board.group.{(g == GroupBy.None ? "none" : g.Key())}"]</option>
+            }
+        </select></label>
+        <Button Appearance="ghost" Size="sm" Disabled="@(GroupBy == GroupBy.None)" OnClick="ToggleAll">@T[AllCollapsed ? "board.expandAll" : "board.collapseAll"]</Button>
+        <span class="badge badge-neutral">@T.T("board.issues", ("count", _shown.Count))</span>
+    </div>
+    <div class="board-scroll">
+        <div class="board-inner" style="@($"--cols:{Columns.Count}")">
+            <div class="board-row board-head">
+                @foreach (var col in Columns)
+                {
+                    var n = Count(col);
+                    var overLimit = col.Limit is { } l && n > l;
+                    <div @key="col.Key" class="@Cx("board-col-head", overLimit ? "is-over-limit" : null)"><span>@col.Label</span>
+                        <span class="board-count">@n@if (col.Limit is { } max){<small>@(" / " + T.T("board.max", ("n", max)))</small>}@if (overLimit){<span class="sr-only">@T["board.overLimit"]</span>}</span>
+                    </div>
+                }
+            </div>
+            @for (var li = 0; li < _lanes.Count; li++)
+            {
+                var v = _lanes[li];
+                var isOpen = !Collapsed.Contains(v);
+                var rowId = $"{_uid}-l{li}";
+                <section @key="@("l" + v)" class="board-lane" aria-label="@LaneLabel(v)">
+                    @if (GroupBy != GroupBy.None)
+                    {
+                        <h3 class="board-lane-head"><button type="button" aria-expanded="@(isOpen ? "true" : "false")" aria-controls="@rowId" @onclick="() => Toggle(v)"><Icon Name="chevron" />@LaneLead(v)<span class="board-lane-name">@LaneLabel(v)</span><span class="board-lane-count">@T.T("board.issues", ("count", _shown.Count(c => BoardModel.LaneOf(c, GroupBy) == v)))</span></button></h3>
+                    }
+                    <div class="board-row" id="@rowId" hidden="@(!isOpen)">
+                        @for (var ci = 0; ci < Columns.Count; ci++)
+                        {
+                            var col = Columns[ci];
+                            var key = CellKey(v, col.Key);
+                            var done = ci == Columns.Count - 1;
+                            <ul @key="col.Key" class="@Cx("board-cell", _over == key ? "drop-target" : null)" aria-label="@($"{LaneLabel(v)}, {col.Label}")"
+                                @ondragover="() => DragOver(key)" @ondragover:preventDefault="@(_drag is not null)" @ondrop="e => Drop(v, col.Key, e)" @ondrop:preventDefault>
+                                @foreach (var c in InCell(v, col.Key))
+                                {
+                                    @Card(c, done)
+                                }
+                            </ul>
+                        }
+                    </div>
+                </section>
+            }
+            @if (_shown.Count == 0){<p class="board-empty text-muted">@T["board.noMatch"]</p>}
+        </div>
+    </div>
+    <p class="sr-only" id="@($"{_uid}-help")">@T["board.help"]</p>
+    <div class="sr-only" aria-live="assertive">@_announce</div>
+    <Modal Open="@(open is not null)" Title="@(open is null ? "" : $"{open.Id}: {open.Title}")" OnClose="CloseCard" Footer="@(open is null ? null : MoveButtons(open))">
+        @if (open is not null)
+        {
+            <dl class="board-details">
+                <dt>@T["board.status"]</dt><dd>@ColLabel(open.Status)</dd>
+                <dt>@T["board.typeLabel"]</dt><dd>@T[$"board.type.{open.Type.Key()}"]</dd>
+                <dt>@T["board.group.assignee"]</dt><dd>@(open.Assignee ?? T["board.unassigned"])</dd>
+                <dt>@T["board.epic"]</dt><dd>@(open.Epic is { } e ? Epic(e) : T["board.none"])</dd>
+                <dt>@T["board.group.priority"]</dt><dd>@(open.Priority is { } p ? T[$"board.priority.{p.Key()}"] : T["board.none"])</dd>
+                <dt>@T["board.points"]</dt><dd>@(open.Points?.ToString(T.Culture) ?? "–")</dd>
+            </dl>
+        }
+    </Modal>
+</div>
+
+@code {
+    private RenderFragment Card(BoardCard c, bool done) =>
+        @<li @key="c.Id" data-id="@c.Id" tabindex="0" draggable="true" aria-describedby="@($"{_uid}-help")"
+             class="@Cx("board-card", done ? "is-done" : null, _grabbed == c.Id ? "is-grabbed" : null, _drag == c.Id ? "is-dragging" : null)"
+             @onkeydown="e => OnKey(c, e)" @onclick="() => OnCardClick(c)" @ondragstart="() => DragStart(c)" @ondragend="DragEnd">
+            <p class="board-card-title">@c.Title</p>
+            @if (c.Epic is not null || c.Labels.Count > 0)
+            {
+                <div class="board-card-tags">
+                    @if (c.Epic is { } epic){<span class="epic-tag" style="@($"--e:var(--{BoardModel.Tone(epic)})")"><span class="sr-only">@($"{T["board.epic"]}: ")</span>@Epic(epic)</span>}
+                    @foreach (var l in c.Labels){<span @key="l" class="badge badge-neutral">@l</span>}
+                </div>
+            }
+            <div class="board-card-meta">
+                <span class="@($"issue-type type-{c.Type.Key()}")" title="@T[$"board.type.{c.Type.Key()}"]"><Icon Name="@TypeIcon(c.Type)" /><span class="sr-only">@T[$"board.type.{c.Type.Key()}"]</span></span>
+                <span class="board-key">@c.Id</span><span class="board-spacer"></span>
+                @if (c.Points is { } pts){<span class="board-points" title="@T["board.points"]"><span class="sr-only">@($"{T["board.points"]}: ")</span>@pts</span>}
+                @Prio(c.Priority?.Key())@Avatar(c.Assignee)
+            </div>
+        </li>;
+
+    private RenderFragment Avatar(string? name) => string.IsNullOrEmpty(name)
+        ? @<span class="avatar avatar-empty" title="@T["board.unassigned"]"><Icon Name="user" /><span class="sr-only">@T["board.unassigned"]</span></span>
+        : @<span class="avatar" style="@($"--av:var(--{BoardModel.Tone(name)});--avf:var(--{BoardModel.Tone(name)}-fg)")" title="@name"><span aria-hidden="true">@BoardModel.Initials(name)</span><span class="sr-only">@T.T("board.assignee", ("name", name))</span></span>;
+
+    private RenderFragment Prio(string? p) => string.IsNullOrEmpty(p)
+        ? _ => { }
+        : @<span class="@($"priority priority-{p}")" title="@PriorityOf(p)"><Icon Name="@PrioIcon(p)" /><span class="sr-only">@PriorityOf(p)</span></span>;
+
+    private RenderFragment LaneLead(string v) => GroupBy switch
+    {
+        GroupBy.Assignee => Avatar(v),
+        GroupBy.Priority => Prio(v),
+        _ when v.Length > 0 => @<span class="epic-dot" style="@($"--e:var(--{BoardModel.Tone(v)})")"></span>,
+        _ => _ => { },
+    };
+
+    private RenderFragment MoveButtons(BoardCard c) =>
+        @<text>
+            <span class="board-move-label">@T["board.moveTo"]</span>
+            @foreach (var col in Columns.Where(x => x.Key != c.Status))
+            {
+                <Button @key="col.Key" Appearance="outline" Size="sm" OnClick="() => MoveOpenCard(c, col.Key)">@col.Label</Button>
+            }
+        </text>;
+
+    private static string TypeIcon(IssueType t) => t switch { IssueType.Story => "bookmark", IssueType.Bug => "bug", _ => "check" };
+
+    private static string PrioIcon(string p) => BoardModel.ParsePriority(p) switch
+    {
+        Priority.Highest => "chevrons",
+        Priority.High or Priority.Low => "chevron",
+        _ => "equal",
+    };
+}

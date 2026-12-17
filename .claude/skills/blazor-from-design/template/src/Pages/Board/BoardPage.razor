@@ -1,0 +1,9 @@
+@page "/board"
+@inherits PageBase
+<PageShell Title="@T["title"]" Intro="@T["intro"]">
+    <p>@T["keyboard"]</p>
+    <div class="demo mb-5" style="border-radius:var(--radius-lg)">
+        <Board Columns="Columns" Cards="Cards" GroupBy="Store.GroupBy" Collapsed="Store.Collapsed" Filter="@Store.Filter" EpicName="EpicName"
+               OnMove="Store.Move" OnRestore="Restore" OnGroupBy="Store.SetGroupBy" OnToggleLane="Store.ToggleLane" OnCollapse="Store.SetCollapsed" OnFilter="Store.SetFilter" />
+    </div>
+</PageShell>

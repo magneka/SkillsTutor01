@@ -13,7 +13,7 @@ public static class Navigation
     public static readonly IReadOnlyList<NavEntry> Nav =
     [
         new("foundations", Children: [new("colors", "/colors"), new("typography", "/typography"), new("grid", "/grid")]),
-        new("components", Children: [new("buttons", "/buttons"), new("tabs", "/tabs"), new("forms", "/forms"), new("table", "/table"), new("modals", "/modals"), new("spinner", "/spinner")]),
+        new("components", Children: [new("buttons", "/buttons"), new("tabs", "/tabs"), new("forms", "/forms"), new("table", "/table"), new("board", "/board"), new("modals", "/modals"), new("spinner", "/spinner")]),
         new("content", Children: [new("panels", "/panels"), new("media", "/media")]),
         new("dashboard", "/dashboard"),
         new("headerFooter", "/header-footer"),

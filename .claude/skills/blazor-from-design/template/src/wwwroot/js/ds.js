@@ -25,11 +25,12 @@
       if (open && !el.open) el.showModal(); else if (!open && el.open) el.close();
     },
 
-    /** Blazor can't prevent the default of some keys only: do it here (e.g. arrows in a listbox, but not Tab). */
-    preventKeys(el, keys) {
+    /** Blazor can't prevent the default of some keys only: do it here (e.g. arrows in a listbox, but not Tab). With a selector: only for keys on matching elements inside el. */
+    preventKeys(el, keys, selector) {
       if (!el || el.__dsKeys) return;
       el.__dsKeys = keys;
       el.addEventListener('keydown', (e) => {
+        if (selector && !e.target.matches?.(selector)) return;
         const k = (e.ctrlKey || e.metaKey) && e.key.length === 1 ? `Ctrl+${e.key.toUpperCase()}` : e.shiftKey && e.key === 'F10' ? 'Shift+F10' : e.key;
         if (el.__dsKeys.includes(k)) e.preventDefault();
       });
@@ -54,6 +55,15 @@
 
     scrollIntoView(id) { document.getElementById(id)?.scrollIntoView?.({ block: 'nearest' }); },
     focusFirst(el, selector) { el?.querySelector(selector)?.focus(); },
+    /** Like focusFirst, after the current render batch (e.g. once a dialog has closed and given focus back). */
+    focusSoon(el, selector) { setTimeout(() => el?.querySelector(selector)?.focus(), 0); },
+
+    /** Board drop: the id of the first card (other than id) in the cell under the pointer whose middle is below y, or null (last). */
+    cardBefore(x, y, id) {
+      const cell = document.elementFromPoint(x, y)?.closest('.board-cell');
+      const card = [...(cell?.querySelectorAll('.board-card') ?? [])].find((c) => c.dataset.id !== id && y < c.getBoundingClientRect().top + c.offsetHeight / 2);
+      return card?.dataset.id ?? null;
+    },
     rect(el) { const r = el.getBoundingClientRect(); return { left: r.left, top: r.top, width: r.width, height: r.height }; },
 
     /** Keeps a positioned menu inside the viewport and focuses its first item. */

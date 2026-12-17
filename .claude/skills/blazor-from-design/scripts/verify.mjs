@@ -5,7 +5,7 @@
 // 1. dotnet build (C# + every .razor file, warnings are errors), 2. dotnet test (xUnit + bUnit),
 // 3. dotnet publish to dist/ (trimmed WebAssembly), serves dist/wwwroot and drives headless Chrome/Edge:
 // every route via the Blazor router (no reloads), theme colour, active menu, raw text keys, table (10,000 rows, Norwegian sorting, search),
-// language switch without reload, form validation + drafts, dual list, modal + toast, tabs keyboard, mobile menu, overflow, console errors, screenshots.
+// language switch without reload, form validation + drafts, dual list, board (swimlanes, keyboard move, lane collapse), modal + toast, tabs keyboard, mobile menu, overflow, console errors, screenshots.
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
@@ -76,7 +76,7 @@ const server = http.createServer((req, res) => {
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const base = `http://127.0.0.1:${server.address().port}`;
 const config = JSON.parse(fs.readFileSync(path.join(src, 'design.config.json'), 'utf8'));
-const routes = ['/', '/colors', '/typography', '/grid', '/buttons', '/tabs', '/forms', '/table', '/modals', '/spinner', '/panels', '/media', '/dashboard', '/header-footer'];
+const routes = ['/', '/colors', '/typography', '/grid', '/buttons', '/tabs', '/forms', '/table', '/board', '/modals', '/spinner', '/panels', '/media', '/dashboard', '/header-footer'];
 
 const page = await launch({ width: 1440, height: 900 });
 const errors = [];
@@ -106,7 +106,7 @@ try {
     await nav(r);
     const res = await ev(`() => ({ h1: !!document.querySelector('main h1, main h2'), primary: getComputedStyle(document.documentElement).getPropertyValue('--primary').trim().toUpperCase(),
       cur: !!document.querySelector('.main-nav [aria-current]') || location.pathname === '/', spa: window.__spa === 1,
-      raw: (document.querySelector('main').innerText.match(/\\b(common|form|table|menu|dualList|app|actions)\\.[a-z]\\w+/g) || []).slice(0, 3) })`);
+      raw: (document.querySelector('main').innerText.match(/\\b(common|form|table|menu|dualList|board|app|actions)\\.[a-z]\\w+/g) || []).slice(0, 3) })`);
     if (!res.h1) bad.push(`${r}: no heading`);
     if (res.primary !== config.colors.primary.toUpperCase()) bad.push(`${r}: --primary ${res.primary} ≠ config ${config.colors.primary}`);
     if (!res.cur) bad.push(`${r}: no active menu item`);
@@ -158,6 +158,19 @@ try {
     w.querySelector('.dl-a [role=option]').click(); await new Promise(r => setTimeout(r, 150)); w.querySelector('[data-dl=add]').click(); await new Promise(r => setTimeout(r, 200));
     return { found: true, styled, moved: w.querySelectorAll('.dl-b [role=option]').length }; }`);
   (dl.found && dl.styled && dl.moved === 1 ? ok : fail).push(`dual list ${!dl.found ? 'missing' : !dl.styled ? 'unstyled (no .dual-list CSS from the design system?)' : dl.moved === 1 ? 'moves items' : 'did not move the item'}`);
+
+  // board: swimlanes styled by the design system's CSS, keyboard move (Space, ArrowRight, Space), lane collapse.
+  // Blazor renders after each event asynchronously and focuses a moved card after the render, so give every step time.
+  await nav('/board', 300);
+  const bd = await ev(`async () => { const w = document.querySelector('main .board'); if (!w) return { found: false }; const tick = () => new Promise(r => setTimeout(r, 250));
+    const k = (key) => document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+    const lanes = w.querySelectorAll('.board-lane').length, styled = getComputedStyle(w.querySelector('.board-row')).display === 'grid';
+    const cols = w.querySelectorAll('.board-col-head').length, c = w.querySelector('.board-cell .board-card'), id = c.dataset.id, from = c.closest('ul').getAttribute('aria-label');
+    c.focus(); k(' '); await tick(); k('ArrowRight'); await tick(); const focused = document.activeElement?.dataset?.id === id; k(' '); await tick();
+    const to = w.querySelector('.board-card[data-id="' + id + '"]')?.closest('ul').getAttribute('aria-label');
+    const b = w.querySelector('.board-lane-head button'); b.click(); await tick(); const collapsed = b.getAttribute('aria-expanded') === 'false'; b.click(); await tick();
+    return { found: true, lanes, styled, moved: from !== to, focused, collapsed, cols }; }`);
+  (bd.found && bd.styled && bd.lanes >= 3 && bd.moved && bd.focused && bd.collapsed ? ok : fail).push(bd.found ? `board: ${bd.lanes} swimlanes, ${bd.cols} columns${bd.styled ? '' : ', UNSTYLED (no Board CSS from the design system?)'}${bd.moved ? ', keyboard move' : ', keyboard move FAILED'}${bd.focused ? ', focus follows the card' : ', focus LOST after the move'}${bd.collapsed ? ', lane collapses' : ', collapse FAILED'}` : 'board missing');
 
   // modal: opens, closes with a result, toasts it
   await nav('/modals', 200);

@@ -15,7 +15,7 @@ public static partial class T
     public static Texts Text(string lang) => new(Catalog, lang);
 
     /// <summary>i18n keys that leaked into the output untranslated, e.g. "form.required" or "menu.colors".</summary>
-    [GeneratedRegex(@"\b(common|form|table|menu|dualList|app|actions|lang)\.[a-z]\w+")] public static partial Regex RawKey();
+    [GeneratedRegex(@"\b(common|form|table|menu|dualList|board|app|actions|lang)\.[a-z]\w+")] public static partial Regex RawKey();
 }
 
 /// <summary>

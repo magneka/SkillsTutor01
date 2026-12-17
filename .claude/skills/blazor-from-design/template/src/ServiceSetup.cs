@@ -1,5 +1,6 @@
 using DesignSystem.Config;
 using DesignSystem.I18n;
+using DesignSystem.Stores.Board;
 using DesignSystem.Stores.Forms;
 using DesignSystem.Stores.Language;
 using DesignSystem.Stores.Table;
@@ -23,6 +24,7 @@ public static class ServiceSetup
         services.AddSingleton<ToastStore>();
         services.AddSingleton<FormStore>();
         services.AddSingleton<TableStore>();
+        services.AddSingleton<BoardStore>();
         return services;
     }
 }

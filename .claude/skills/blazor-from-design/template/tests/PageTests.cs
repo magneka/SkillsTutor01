@@ -1,4 +1,5 @@
 using DesignSystem.Layout;
+using DesignSystem.Pages.Board;
 using DesignSystem.Pages.Buttons;
 using DesignSystem.Pages.Colors;
 using DesignSystem.Pages.Dashboard;
@@ -13,18 +14,20 @@ using DesignSystem.Pages.Spinner;
 using DesignSystem.Pages.Table;
 using DesignSystem.Pages.Tabs;
 using DesignSystem.Pages.Typography;
+using DesignSystem.Stores.Board;
 using DesignSystem.Stores.Language;
 using DesignSystem.Stores.Table;
 using DesignSystem.Stores.Toasts;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Rendering;
+using Microsoft.AspNetCore.Components.Web;
 
 namespace DesignSystem.Tests;
 
 public class PageTests : DsTest
 {
     public static readonly Type[] Pages = [typeof(HomePage), typeof(ColorsPage), typeof(TypographyPage), typeof(GridPage), typeof(ButtonsPage), typeof(TabsPage), typeof(FormsPage),
-        typeof(TablePage), typeof(ModalsPage), typeof(SpinnerPage), typeof(PanelsPage), typeof(MediaPage), typeof(DashboardPage), typeof(HeaderFooterPage)];
+        typeof(TablePage), typeof(BoardPage), typeof(ModalsPage), typeof(SpinnerPage), typeof(PanelsPage), typeof(MediaPage), typeof(DashboardPage), typeof(HeaderFooterPage)];
 
     public static TheoryData<string, string> PagesAndLanguages()
     {
@@ -80,6 +83,28 @@ public class PageTests : DsTest
         Assert.True(cut.FindAll(".field-error").Count > 5); // a failed submit shows every error
         var again = Render(page);
         Assert.Equal("K", again.Find("input[name=name]").GetAttribute("value"));
+    }
+
+    [Fact]
+    public void Board_page_sorts_lanes_for_the_language_and_keeps_moves_in_the_store()
+    {
+        RenderFragment page = b => { b.OpenComponent<CascadingValue<DesignSystem.I18n.Texts>>(0); b.AddAttribute(1, "Value", SetLang("nb"));
+            b.AddAttribute(2, "ChildContent", (RenderFragment)(c => { c.OpenComponent<BoardPage>(0); c.CloseComponent(); })); b.CloseComponent(); };
+        var cut = Render(page);
+        Assert.Equal(["Ada Lovelace", "Alan Turing", "Grace Hopper", "Margaret Hamilton", "Ikke tildelt"], cut.FindAll(".board-lane").Select(l => l.GetAttribute("aria-label")));
+        var progress = cut.FindAll(".board-col-head")[1];
+        Assert.Contains("is-over-limit", progress.ClassName);
+        Assert.Equal("Pågår", progress.QuerySelector("span")!.TextContent);
+        Assert.Equal("4 / maks 3", progress.QuerySelector(".board-count")!.TextContent.Replace(", over grensen", ""));
+        Assert.Equal("Design oppsummeringen i kassen", cut.Find(".board-card[data-id='DS-101'] .board-card-title").TextContent);
+        Assert.Equal("Kasse", cut.Find(".board-card[data-id='DS-101'] .epic-tag").TextContent.Replace("Epos: ", ""));
+        cut.Find(".board-card[data-id='DS-101']").KeyDown(new KeyboardEventArgs { Key = " " });
+        cut.Find(".board-card[data-id='DS-101']").KeyDown(new KeyboardEventArgs { Key = "ArrowRight" });
+        cut.Find(".board-card[data-id='DS-101']").KeyDown(new KeyboardEventArgs { Key = " " });
+        Assert.Equal("progress", Get<BoardStore>().Cards.Single(c => c.Id == "DS-101").Status);
+        Assert.Null(Get<BoardStore>().Cards.Single(c => c.Id == "DS-101").Title); // titles are not stored
+        var again = Render(page);
+        Assert.Equal("Ada Lovelace, Pågår", again.Find(".board-card[data-id='DS-101']").ParentElement!.GetAttribute("aria-label"));
     }
 
     [Fact]
