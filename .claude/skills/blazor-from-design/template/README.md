@@ -5,7 +5,7 @@ Generated from `{{SOURCE}}` by the blazor-from-design skill. .NET 10, Blazor Web
 - `dotnet watch --project src` – start with hot reload (http://localhost:5080)
 - `dotnet test` – unit, component and page tests (xUnit + bUnit)
 - `dotnet publish src -c Release -o dist` – static site in `dist/wwwroot` (any static host with SPA fallback to index.html)
-- VS Code: F5 ("Debug app") – needs the C# Dev Kit extension
+- VS Code: F5 ("Debug app") – needs the C# extension (`ms-dotnettools.csharp`) and the Blazor WASM debugging companion (`ms-dotnettools.blazorwasm-companion`). C# Dev Kit is optional; if you install it, it must be on the same release channel (release or pre-release) as C#, or neither extension starts.
 
 Change colours, fonts, corner radius, table page sizes and languages in **src/design.config.json** (compiled in: rebuild or let `dotnet watch` restart).
 Texts: `src/I18n/locales/*.json` (shared) and `src/Pages/<Page>/{nb,nn,en}.json` (per page).
