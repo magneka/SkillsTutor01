@@ -1,0 +1,6 @@
+psycopg[binary]>=3.2
+PyMySQL>=1.1
+pymssql>=2.3
+oracledb>=2.4
+ibm_db>=3.2
+sqlglot>=26,<28
